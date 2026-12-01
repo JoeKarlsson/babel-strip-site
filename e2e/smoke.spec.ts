@@ -109,9 +109,12 @@ test.describe('layout and controls the reviewers measured', () => {
 });
 
 test('the strip labels never cover each other, at 320 px or on a computer', async ({ page }) => {
+	// The font arrives late on a slow connection (and on CI): labels measured in the fallback font grow when it swaps in
+	await page.route('**/fonts/*.woff2', async (route) => { await new Promise((r) => setTimeout(r, 800)); await route.continue(); });
 	for (const [width, path] of [[320, '/films/the-godfather-part-ii-1974/'], [320, '/films/munich-2005/'], [320, '/films/reds-1981/'], [1440, '/films/reds-1981/']]) {
 		await page.setViewportSize({ width: +width, height: 900 });
 		await page.goto(String(path));
+		await page.evaluate(() => document.fonts.load('800 17px "Bricolage Grotesque"'));
 		const boxes = await page.locator('.flab').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
 		expect(boxes.length, String(path)).toBeGreaterThan(0);
 		const overlaps = boxes.flatMap((a, i) => boxes.slice(i + 1).filter((b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom));

@@ -99,6 +99,8 @@ function layout() {
 	}));
 }
 watchSize(wrap, layout);
+// The labels are measured to place them, so measure again once the font arrives: a narrower fallback (Linux's) grows on the swap
+document.fonts.load('800 17px "Bricolage Grotesque"').then(layout);
 const scrub = (e) => { const r = c.getBoundingClientRect(); at((e.clientX - r.left - c.clientLeft) / pxPerSec); };
 c.addEventListener('pointermove', scrub);
 c.addEventListener('pointerdown', scrub);

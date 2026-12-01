@@ -334,3 +334,5 @@ function renderFilm() {
 }
 
 render();
+// The film view's language labels are measured to place them: place them again once the font arrives
+document.fonts.load('800 20px "Bricolage Grotesque"').then(() => redrawStage?.());
