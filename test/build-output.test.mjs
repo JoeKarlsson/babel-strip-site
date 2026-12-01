@@ -99,6 +99,12 @@ test('every film has its stills, and no page loads an image from another site', 
 	for (const { path, html } of pages) assert.doesNotMatch(html, /<img[^>]+src="https?:/, `${path}: an image from another site`);
 });
 
+test("the privacy page carries TMDB's required credit and logo, since the stills come from its API", () => {
+	const html = pages.find((p) => p.path === '/privacy/').html;
+	assert.match(html, /This product uses the TMDB API but is not endorsed or certified by TMDB\./);
+	assert.match(html, /<img src="\/tmdb-logo\.svg"/);
+});
+
 test('every slider ships with its value, before any script runs', () => {
 	// axe flagged the film strip on a busy iPhone run: its value was only set once film.js ran
 	for (const { path, html } of pages) {
