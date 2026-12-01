@@ -2,6 +2,13 @@
 
 Joe's verdicts on the site's design, newest first. Each one stands until he changes it.
 
+## 2026-12-01: numbers page round 2: richer hover cards, a key for every colour, a clearer ceremony chart
+
+- Hover should show more than the name: "having a picture or a screenshot or the movie poster" and "more detailed information". Clicking through to the film page is good.
+- The director chart's colours had no key: "There should be like a legend." Every chart needs its encodings explained: "You're weirdly missing a lot of details that makes clarity about what these things mean tricky."
+- "Each ceremony's nominees thing is kind of weird." The international members line "is like fine" but "still not super clear what's going on there". Three replacements mocked up.
+- The site isn't live yet ("The site's not live yet"), so nothing waits on the Nightingale date before launch.
+
 ## 2026-12-01: a numbers page that shows the data, not an analysis
 
 - Of 15 section ideas for a numbers page like Punc's and Bechdel's, Joe picked 12: the typical film vs the tail over the years, when the Academy changed, IMDb's list vs what you hear, page vs screen, where in the film, how far to trust these, by genre, by director, by decade, the languages, concentration, and records. Winners vs nominees, set abroad, and the results that didn't hold are out.
