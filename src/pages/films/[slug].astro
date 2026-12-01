@@ -6,7 +6,7 @@ import Awards from '../../components/Awards.astro';
 import { datasetFile, films, jsonForScriptElement } from '../../lib/film-index.mjs';
 import { othersOf, stretchesOf } from '../../lib/film.mjs';
 import { dur, eraOf, filmPath, hms, pct, stillSrcset, stillUrl } from '../../lib/format.mjs';
-import { langName, ownName, sayLanguage, sayLine } from '../../lib/languages.mjs';
+import { langName, ownName, plainCaption, sayLanguage, sayLine } from '../../lib/languages.mjs';
 import media from '../../data/media.json';
 import { directorPath, directors, genrePath, genres } from '../../lib/groups.mjs';
 import { awardsOf } from '../../lib/awards.mjs';
@@ -93,7 +93,7 @@ const description = `${f.title} (${f.year}): ${say} Its language minute by minut
 		</div>
 		<div class="screen"><img src={stillUrl(f)} srcset={stillSrcset(f)} width="1280" height="720" sizes="(max-width: 760px) calc(100vw - 32px), min(46vw, 760px)" fetchpriority="high" alt={`A still from ${f.title}`} /><span class="tc">{hms(start)} of {hms(total)}</span><div class="sub" set:html={startCaption} /></div>
 		<div class="strip-sec">
-			<div class="stripwrap"><div class="labels"></div><canvas class="strip" tabindex="0" role="slider" aria-label="Moment in the film" aria-valuemin="0" aria-valuemax={Math.round(total)} aria-valuenow={Math.round(start)} aria-valuetext={`${hms(start)}, ${startCaption.replace(/<[^>]*>/g, ' ').trim()}`}></canvas><div class="playhead"></div></div>
+			<div class="stripwrap"><div class="labels"></div><canvas class="strip" tabindex="0" role="slider" aria-label="Moment in the film" aria-valuemin="0" aria-valuemax={Math.round(total)} aria-valuenow={Math.round(start)} aria-valuetext={`${hms(start)}, ${plainCaption(startCaption)}`}></canvas><div class="playhead"></div></div>
 			<div class="hours"></div>
 			<div class="talkwrap"><p class="lane-title">How much is said <span>words spoken each minute</span></p><canvas class="talk" aria-hidden="true"></canvas><i class="talkhead"></i></div>
 			<p class="film-key"><span><i class="bg-white"></i>English</span><span><i class="hatch"></i>Unclear</span><span><i class="bg-band"></i>No one talking</span></p>
@@ -110,7 +110,7 @@ const description = `${f.title} (${f.year}): ${say} Its language minute by minut
 					{r.stretches
 						? <button type="button" class="nmb" data-step={r.code}><i class={`sw ${fill(r.code)}`}></i>{r.name}{r.own !== r.name && <> <small lang={r.code}>{r.own}</small></>}</button>
 						: <span class="nmb"><i class={`sw ${fill(r.code)}`}></i>{r.name}{r.own !== r.name && <> <small lang={r.code}>{r.own}</small></>}</span>}
-					<span class="stepnote small"></span>
+					<span class="stepnote small" role="status"></span>
 				</span>
 				<span class="min" role="cell">{dur(r.seconds)}</span>
 				<span class="share" role="cell"><span class="bar"><i class={fill(r.code, true)} data-w={(r.share * 100).toFixed(2)}></i></span><span class="pc">{pct(r.share)}</span></span>

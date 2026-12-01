@@ -228,8 +228,11 @@ test('a genre page and a director page list their films, each strip drawn', asyn
 	await expect(page.locator('.frows a')).toHaveCount(18);
 	await page.goto('/directors/francis-ford-coppola/');
 	await expect(page.locator('.frows a')).toHaveCount(5);
-	// an undrawn canvas keeps the browser's default 300 px bitmap width
-	await expect.poll(() => page.$$eval('.frows canvas', (cs) => cs.every((c) => c.width !== 300))).toBe(true);
+	// strips draw as they near the screen; an undrawn canvas keeps the browser's default 300 px bitmap width
+	const drawn = (i: number) => page.locator('.frows canvas').nth(i).evaluate((c: HTMLCanvasElement) => c.width !== 300);
+	await expect.poll(() => drawn(0)).toBe(true);
+	await page.locator('.frows canvas').last().scrollIntoViewIfNeeded();
+	await expect.poll(() => drawn(4)).toBe(true);
 });
 
 test("a film page's words-per-minute lane moves the playhead too", async ({ page }) => {
@@ -247,4 +250,11 @@ test("a scene card moves the still to that minute's saved frame and the film's o
 	await expect(page.locator('.screen img')).toHaveAttribute('src', /^\/frames\/tt6155172\/\d+\.webp$/);
 	await expect(page.locator('.screen .sub')).toContainText('in Spanish');
 	await expect(page.locator('.screen .sub')).not.toContainText('[speaking');
+});
+
+test("the strip's spoken value reads a subtitle as text, apostrophes and all", async ({ page }) => {
+	await page.goto('/films/anatomy-of-a-fall-2023/');
+	const value = await page.locator('canvas.strip').getAttribute('aria-valuetext');
+	expect(value).not.toMatch(/&(amp|#39|lt|gt|quot);/);
+	expect(value).toMatch(/, in French, \d+ words that minute$/);
 });

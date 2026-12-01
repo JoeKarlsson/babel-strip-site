@@ -5,10 +5,13 @@ import { css, drawStrip, fit, minuteColor, watchSize } from './strip.js';
 import { eraOf } from '../lib/format.mjs';
 
 const index = await loadFilmIndex();
-document.querySelectorAll('canvas[data-strip]').forEach((c) => {
-	const f = index.byId[c.dataset.strip];
-	watchSize(c, () => drawStrip(c, f, c.clientWidth, 20, index.maxMinutes));
-});
+// Each strip is drawn as it nears the screen: drawing Drama's 322 at once held a phone's main thread for 383 ms
+const nearing = new IntersectionObserver((entries) => entries.forEach(({ isIntersecting, target: c }) => {
+	if (!isIntersecting) return;
+	nearing.unobserve(c);
+	watchSize(c, () => drawStrip(c, index.byId[c.dataset.strip], c.clientWidth, 20, index.maxMinutes));
+}), { rootMargin: '400px' });
+document.querySelectorAll('canvas[data-strip]').forEach((c) => nearing.observe(c));
 // every tile's wall is 110 px tall (reserved in CSS, so nothing jumps): a big genre packs its rows thinner, a small one
 // leaves paper under its rows
 const WALL_HEIGHT = 110, MAX_ROW = 4;

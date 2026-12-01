@@ -3,7 +3,7 @@
 import { eraOf, escapeHtml, filmPath, hms, pct } from '../lib/format.mjs';
 import { minuteLanguages } from '../lib/data.mjs';
 import { LANG_COLORS, stretchesOf } from '../lib/film.mjs';
-import { langName, sayLanguage, sayLine } from '../lib/languages.mjs';
+import { langName, plainCaption, sayLanguage, sayLine } from '../lib/languages.mjs';
 import { loadFilmIndex } from './film-index.js';
 import { css, drawStrip, fit, nearScreen, prefersReducedMotion, standLabels, watchSize } from './strip.js';
 
@@ -36,6 +36,16 @@ const lineAt = (sec) => page.captions.find(([a]) => Math.floor(a / 60) === Math.
 // frames, it's the frame from that minute
 const still = screen.querySelector('img');
 let moved = false;
+// One frame request at a time: a fast drag asks for the minute it ends on, not all 200 it passed (a megabyte on a phone)
+let frameShown = -1, frameLoading = false, frameWanted = -1;
+function showFrame(minute) {
+	frameWanted = minute;
+	if (frameLoading || minute === frameShown) return;
+	frameLoading = true; frameShown = minute;
+	still.src = `/frames/${page.id}/${minute}.webp`;
+	// a frame that fails to load rejects here and reaches the error reporter (analytics.js) as an unhandled rejection
+	still.decode().finally(() => { frameLoading = false; if (frameWanted !== frameShown) showFrame(frameWanted); });
+}
 function move(sec) {
 	if (!moved && page.frames) { moved = true; still.removeAttribute('srcset'); still.removeAttribute('sizes'); still.alt = 'A frame from this minute of the film'; }
 	at(sec);
@@ -45,7 +55,7 @@ function at(sec) {
 	const w = windowAt(cur);
 	const line = w && w[2] !== 'en' && w[2] !== 'uncertain' && lineAt(cur);
 	sub.innerHTML = line ? sayLine(line[2], line[3], line[4]) : w ? caption(w[2]) : sayLanguage(null);
-	if (moved) still.src = `/frames/${page.id}/${Math.min(page.frames - 1, Math.floor(cur / 60))}.webp`;
+	if (moved) showFrame(Math.min(page.frames - 1, Math.floor(cur / 60)));
 	tc.textContent = `${hms(cur)} of ${hms(total)}`;
 	playhead.style.display = 'block';
 	playhead.style.translate = c.offsetLeft + c.clientLeft + cur * pxPerSec - 1.5 + 'px 0';
@@ -53,7 +63,7 @@ function at(sec) {
 	talkhead.style.height = talk.offsetHeight + 'px';
 	talkhead.style.translate = talk.offsetLeft + talk.clientLeft + cur * (talk.clientWidth / total) - 1.5 + 'px 0';
 	c.setAttribute('aria-valuenow', String(Math.round(cur)));
-	c.setAttribute('aria-valuetext', `${hms(cur)}, ${sub.textContent}, ${page.talk[Math.floor(cur / 60)] ?? 0} words that minute`);
+	c.setAttribute('aria-valuetext', `${hms(cur)}, ${plainCaption(sub.innerHTML)}, ${page.talk[Math.floor(cur / 60)] ?? 0} words that minute`);
 }
 const hatchPattern = (ctx) => {
 	const tile = document.createElement('canvas');
