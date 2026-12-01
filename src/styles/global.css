@@ -402,5 +402,8 @@ footer .reel canvas { height: 40px; }
 .award svg { width: 18px; height: 18px; flex: none; }
 .award.icon { padding: 2px; margin-right: 4px; }
 .film-top .awards { margin: -4px 0 12px; }
+.hc .awards { margin: 0 0 6px; }
+.hc .award { font-size: 13px; padding: 1px 8px 1px 4px; }
+.hc .award svg { width: 15px; height: 15px; }
 .siblings a .sib-awards { position: absolute; left: 8px; top: 8px; z-index: 1; display: flex; }
 .frows .nm .award { margin-top: 4px; }

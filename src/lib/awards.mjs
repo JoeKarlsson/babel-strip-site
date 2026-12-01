@@ -11,3 +11,13 @@ export function awardsOf(film) {
 		...(cannes ? [['palme', cannes < 1975 ? `Cannes Grand Prix, ${cannes}` : `Palme d’Or, ${cannes}`]] : []),
 	];
 }
+
+const ICONS = {
+	bp: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#111"/><path d="M10 3.6l1.9 4 4.3.5-3.2 3 .9 4.3L10 13.2l-3.9 2.2.9-4.3-3.2-3 4.3-.5z" fill="#ffd23f"/></svg>',
+	palme: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 19V9" stroke="#111" stroke-width="1.8"/><path d="M10 9C9 5 6 3 2.5 3.5 5 4.5 7 6.5 10 9zM10 9c1-4 4-6 7.5-5.5C15 4.5 13 6.5 10 9zM10 9C8 7 4.5 7 2 9c3 0 5.5 0 8 0zM10 9c2-2 5.5-2 8 0-3 0-5.5 0-8 0zM10 9c0-3 0-5.5 0-8 1.4 2.4 1.4 5.2 0 8z" fill="#c99700" stroke="#111" stroke-width="0.8"/></svg>',
+};
+
+/** A film's prize marks as HTML, for pages and scripts alike: chips with their labels, or icons named for screen readers */
+export const awardsHtml = (awards, iconOnly = false) => awards.map(([kind, label]) => iconOnly
+	? `<span class="award icon" role="img" aria-label="${label}" title="${label}">${ICONS[kind]}</span>`
+	: `<span class="award">${ICONS[kind]}${label}</span>`).join('');

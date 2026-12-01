@@ -2,6 +2,7 @@
 // the dock for a pinned minute, and "Guess first".
 import { ERAS, eraOf, escapeHtml, filmPath, hm, pct, stillSrcset, stillUrl } from '../lib/format.mjs';
 import { langName, ownName, sayLanguage } from '../lib/languages.mjs';
+import { awardsHtml } from '../lib/awards.mjs';
 import { loadFilmIndex } from './film-index.js';
 import { css, drawStrip, fit, minuteColor, nearScreen, prefersReducedMotion, spotlight, standLabels, watchSize, zoomStrip } from './strip.js';
 
@@ -29,7 +30,7 @@ function showCard(f, m, x, below, above = below) {
 function buildCard(f) {
 	card.dataset.id = f.id;
 	card.innerHTML = `<div class="shot"><img src="${stillUrl(f)}" alt=""><span class="tc"></span><div class="sub"></div></div>
-		<div class="in"><h3>${escapeHtml(f.title)}</h3><p class="meta">${f.year}. ${f.won ? 'Won Best Picture' : 'Nominated'}. ${escapeHtml(f.director)}. ${f.runtime} min.</p><canvas></canvas><p class="zoom"></p>
+		<div class="in"><h3>${escapeHtml(f.title)}</h3>${f.awards.length ? `<p class="awards">${awardsHtml(f.awards)}</p>` : ''}<p class="meta">${f.year}.${f.won ? '' : ' Nominated.'} ${escapeHtml(f.director)}. ${f.runtime} min.</p><canvas></canvas><p class="zoom"></p>
 		<ul class="bars">${breakdown(f).slice(0, 4).map(([name, , share]) => `<li><b>${name}</b><span class="t"><i data-w="${Math.max(share * 100, 1)}"></i></span><span class="p">${pct(share)}</span></li>`).join('')}</ul>
 		<div class="go"><span class="say-mouse">Click to pin this minute</span><span class="say-touch">Tap the lifted row again to pin this minute</span></div></div>`;
 	setWidths(card);
@@ -314,7 +315,7 @@ function renderWall() {
 
 function renderYear() {
 	const year = films.filter((f) => f.year === focus.year);
-	stage.innerHTML = `<div class="yearview">${year.map((f) => `<div class="yrow${f === focus ? ' on' : ''}" data-id="${f.id}"><img src="${stillUrl(f, 400)}" alt=""><div><h3><button type="button" class="ytitle">${escapeHtml(f.title)}</button></h3><p class="small">${f.won ? 'Won Best Picture' : 'Nominated'}. ${pct(f.share)} not in English. <a href="${filmPath(f.slug)}">Film page</a></p><canvas aria-hidden="true"></canvas></div></div>`).join('')}</div>
+	stage.innerHTML = `<div class="yearview">${year.map((f) => `<div class="yrow${f === focus ? ' on' : ''}" data-id="${f.id}"><img src="${stillUrl(f, 400)}" alt=""><div><h3><button type="button" class="ytitle">${escapeHtml(f.title)}</button></h3><p class="small">${awardsHtml(f.awards, true)}${pct(f.share)} not in English. <a href="${filmPath(f.slug)}">Film page</a></p><canvas aria-hidden="true"></canvas></div></div>`).join('')}</div>
 		<p class="small">The ${focus.year} nominees on one scale. <span class="say-mouse">Click</span><span class="say-touch">Tap</span> a minute to pin it, or a title to climb down to that film.</p>`;
 	const rows = [...stage.querySelectorAll('.yrow')];
 	const draw = () => rows.forEach((row) => { const f = byId[row.dataset.id], c = row.querySelector('canvas'); drawStrip(c, f, c.clientWidth, 34, MAXMIN, pinned?.f === f ? pinned.m : -1); });

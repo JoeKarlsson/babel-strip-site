@@ -2,6 +2,7 @@
 // and the film page's ranking. Each film's minutes become one character per minute ('e' English, '.' no one
 // talking, any other character a language in `chars`), which keeps the whole list near 60 KB.
 import data from '../data/generated/films.json';
+import { awardsOf } from './awards.mjs';
 
 const ENGLISH = 'e', SILENT = '.';
 const CHAR_POOL = 'abcdfghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
@@ -24,6 +25,7 @@ export function buildFilmIndex() {
 			title: f.title,
 			year: f.year,
 			won: f.won,
+			awards: awardsOf(f),
 			runtime: f.runtime,
 			director: f.director,
 			share: f.share,
