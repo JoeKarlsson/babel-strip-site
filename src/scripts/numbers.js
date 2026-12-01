@@ -39,19 +39,31 @@ const charts = {
 		return svg(W, H, b + step('median', 'Median') + step('mean', 'Mean', true));
 	},
 	'c-cer'(W) {
-		// each mostly-foreign nominee's still at its ceremony; a still that would cover another rises a row, its line
-		// still pointing at its ceremony
+		// each mostly-foreign nominee's still over its ceremony, with a line down to it. Placed latest first: a still
+		// that would cover another slides left (up to 1.6 widths, never across the 2016 line), else rises a row; the
+		// stills shrink until the crowded 2020s stack at most MAX_ROWS high.
 		const cs = D.ceremonies, first = cs[0].c, col = W / cs.length, x = (c) => (c - first) * col + col / 2;
-		const tw = Math.round(Math.max(48, Math.min(84, col * 2.6))), th = Math.round(tw * 9 / 16), rowRights = [];
-		const placed = cs.flatMap(({ c, foreign }) => foreign.map((f) => {
-			const left = Math.min(Math.max(0, x(c) - tw / 2), W - tw);
-			let row = rowRights.findIndex((right) => left >= right + 4);
-			if (row < 0) row = rowRights.push(0) - 1;
-			rowRights[row] = left + tw;
-			return { f, c, left, row };
-		}));
-		const top = 26, base = top + rowRights.length * (th + 6), H = base + 66;
-		const { rules, recruiting } = D.academy;
+		const { rules, recruiting } = D.academy, rx = x(recruiting) - col / 2;
+		const MAX_ROWS = 4, MIN_WIDTH = W < 500 ? 30 : 44, GAP = 3;
+		const layout = (tw) => {
+			const rowLefts = [];
+			const placed = cs.toReversed().flatMap(({ c, foreign }) => foreign.map((f) => {
+				const lo = c >= recruiting ? rx + GAP : 0, hi = c >= recruiting ? W : rx - GAP;
+				for (let row = 0; ; row++) {
+					const right = Math.min(hi, (rowLefts[row] ?? Infinity) - GAP), left = Math.max(lo, Math.min(x(c) - tw / 2, right - tw));
+					// an empty row always takes it, so a still wider than its side of the 2016 line can't loop forever
+					if (rowLefts[row] === undefined || (left + tw <= right && x(c) - (left + tw / 2) <= tw * 1.6)) {
+						rowLefts[row] = left;
+						return { f, c, left, row };
+					}
+				}
+			}));
+			return { tw, placed, rows: rowLefts.length };
+		};
+		let fit = layout(Math.round(Math.max(48, Math.min(84, col * 2.6))));
+		while (fit.rows > MAX_ROWS && fit.tw > MIN_WIDTH) fit = layout(Math.max(MIN_WIDTH, fit.tw - 4));
+		const { tw, placed } = fit, th = Math.round(tw * 9 / 16);
+		const top = 26, base = top + fit.rows * (th + 6), H = base + 66;
 		let b = `<line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="${INK}" stroke-width="2"/>`;
 		// the first and last ceremonies and the decades between, each kept only if it doesn't crowd the one before
 		const years = [];
@@ -61,11 +73,10 @@ const charts = {
 			const left = x(a) - col / 2 + 1, w = (z - a + 1) * col - 2;
 			return `<rect x="${left}" y="${base + 28}" width="${w}" height="22" fill="${PAPER}" stroke="${INK}" stroke-width="2"${mark(`Ceremonies ${a}–${z}`, [`Best Picture nominated ${l === '5 to 10' ? '5 to 10 films' : l.startsWith('5') ? '5 films' : '10 films'} a year`])}/>${w > 40 ? `<text class="lab" x="${left + 6}" y="${base + 44}" pointer-events="none">${l}</text>` : ''}`;
 		}).join('');
-		const rx = x(recruiting) - col / 2;
 		b += `<line x1="${rx}" x2="${rx}" y1="${top - 14}" y2="${base}" stroke="${INK}" stroke-width="2" stroke-dasharray="5 4"/><text class="lab" x="${rx - 6}" y="${top - 4}" text-anchor="end">${W < 500 ? '2016: recruiting abroad' : '2016: the Academy starts recruiting abroad'}</text>`;
 		for (const { f, c, left, row } of placed) {
 			const y = base - (row + 1) * (th + 6) + 2;
-			b += `<line x1="${x(c)}" x2="${x(c)}" y1="${y + th}" y2="${base}" stroke="${INK}" stroke-width="1"/>`;
+			b += `<line x1="${left + tw / 2}" x2="${x(c)}" y1="${y + th}" y2="${base}" stroke="${INK}" stroke-width="1"/>`;
 			const lines = [`${c} ceremony: ${pct(f.s)} not in English${f.won ? ', won' : ''}`];
 			b += f.backdrop ? `<image href="${stillUrl(f, 400)}" x="${left}" y="${y}" width="${tw}" height="${th}" preserveAspectRatio="xMidYMid slice"${mark(f.t, lines, f.slug)}/>` : `<rect x="${left}" y="${y}" width="${tw}" height="${th}" fill="${INK}"${mark(f.t, lines, f.slug)}/>`;
 			b += `<rect x="${left}" y="${y}" width="${tw}" height="${th}" fill="none" stroke="${INK}" stroke-width="2" pointer-events="none"/>`;
