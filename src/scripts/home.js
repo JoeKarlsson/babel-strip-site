@@ -3,7 +3,7 @@
 import { ERAS, eraOf, escapeHtml, filmPath, hm, pct, stillSrcset, stillUrl } from '../lib/format.mjs';
 import { langName, ownName, sayLanguage } from '../lib/languages.mjs';
 import { loadFilmIndex } from './film-index.js';
-import { css, drawStrip, fit, minuteColor, nearScreen, prefersReducedMotion, spotlight, watchSize, zoomStrip } from './strip.js';
+import { css, drawStrip, fit, minuteColor, nearScreen, prefersReducedMotion, spotlight, standLabels, watchSize, zoomStrip } from './strip.js';
 
 const { films, byId, chars, codeOf, maxMinutes: MAXMIN } = await loadFilmIndex();
 const say = (f, m) => sayLanguage(codeOf(f.minutes[m]));
@@ -111,18 +111,7 @@ dockStrip.addEventListener('click', (e) => { const r = dockStrip.getBoundingClie
 		}
 		labs.innerHTML = notes.map(([i, ch]) => `<span data-m="${i}">${hm(i)}<small><i></i>${label(ch)}</small></span>`).join('');
 		labs.querySelectorAll('i').forEach((i, k) => { i.style.background = swatch(notes[k][1]); });
-		// two rows of labels: each goes in the first row it fits without touching the one before, or is left out
-		const rowEnds = [-Infinity, -Infinity];
-		labs.querySelectorAll('span').forEach((s) => {
-			s.style.left = `${(s.dataset.m / ms.length) * 100}%`;
-			let left = s.offsetLeft, right = left + s.offsetWidth;
-			if (right > labs.clientWidth) { s.classList.add('flip'); right = left; left -= s.offsetWidth; }
-			const row = rowEnds.findIndex((end) => left > end + 8);
-			if (row < 0) return s.remove();
-			rowEnds[row] = right;
-			// the low row in front, so a tall label's line passes behind its neighbour's words
-			s.style.height = `${36 + row * 44}px`; s.style.zIndex = 2 - row;
-		});
+		standLabels([...labs.children].map((s) => [s, (s.dataset.m / ms.length) * labs.clientWidth]), labs.clientWidth, [36, 80]);
 	}
 	// its own colours, not drawStrip's: a spotlit language on the wall shouldn't recolour the strip the labels describe
 	function draw() {

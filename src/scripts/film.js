@@ -4,7 +4,7 @@ import { eraOf, escapeHtml, filmPath, hms, pct } from '../lib/format.mjs';
 import { LANG_COLORS, stretchesOf } from '../lib/film.mjs';
 import { langName, sayLanguage } from '../lib/languages.mjs';
 import { loadFilmIndex } from './film-index.js';
-import { css, drawStrip, fit, nearScreen, prefersReducedMotion, watchSize } from './strip.js';
+import { css, drawStrip, fit, nearScreen, prefersReducedMotion, standLabels, watchSize } from './strip.js';
 
 const page = JSON.parse(document.getElementById('film-data').textContent);
 const { total, windows, year } = page;
@@ -60,28 +60,18 @@ const when = (sec) => sec < 3600 ? `${Math.floor(sec / 60)}:${String(Math.floor(
 function layout() {
 	paint();
 	const w = c.clientWidth;
-	// each language named once, where it's first heard, as on the home page: the time, a swatch and the name, its left
-	// edge the line down to the strip. Three rows, each label in the lowest it fits; one that fits none is left out,
-	// since the table below names every language (DECISIONS.md)
-	const rowEnds = [-Infinity, -Infinity, -Infinity];
-	labels.replaceChildren();
-	['en', ...page.others.map(([code]) => code)]
-		.map((code) => [code, stretchesOf(windows, code)[0]?.[0]]).filter(([, sec]) => sec !== undefined).sort((p, q) => p[1] - q[1])
-		.forEach(([code, sec]) => {
-			const el = document.createElement('button');
-			el.type = 'button'; el.className = 'flab'; el.dataset.step = code;
-			el.innerHTML = `<span class="t"><b>${when(sec)}</b><span class="n"><i class="${fillClass(code)}"></i>${code === 'en' ? 'English' : langName(code)}</span></span>`;
-			labels.append(el);
-			let left = c.clientLeft + sec * pxPerSec - 1, right = left + el.offsetWidth;
-			el.style.left = left + 'px';
-			if (right > w) { el.classList.add('flip'); right = left; left -= el.offsetWidth; }
-			const row = rowEnds.findIndex((end) => left > end + 8);
-			if (row < 0) return el.remove();
-			rowEnds[row] = right;
-			// the low row in front, so a taller label's line passes behind its neighbour's words; the top row's box fills
-			// .labels' 128 px
-			el.style.height = 40 + row * 44 + 'px'; el.style.zIndex = String(3 - row);
-		});
+	// each language named once, where it's first heard, as on the home page: the time, a swatch and the name. Three
+	// rows, the top one filling .labels' 128 px; one that fits none is left out, since the table below names every
+	// language (DECISIONS.md)
+	const firsts = ['en', ...page.others.map(([code]) => code)]
+		.map((code) => [code, stretchesOf(windows, code)[0]?.[0]]).filter(([, sec]) => sec !== undefined).sort((p, q) => p[1] - q[1]);
+	labels.replaceChildren(...firsts.map(([code, sec]) => {
+		const el = document.createElement('button');
+		el.type = 'button'; el.className = 'flab'; el.dataset.step = code;
+		el.innerHTML = `<span class="t"><b>${when(sec)}</b><span class="n"><i class="${fillClass(code)}"></i>${code === 'en' ? 'English' : langName(code)}</span></span>`;
+		return el;
+	}));
+	standLabels([...labels.children].map((el, k) => [el, c.clientLeft + firsts[k][1] * pxPerSec - 1]), w, [40, 84, 128]);
 	hours.replaceChildren(...[0, 60, 120, 180].filter((m) => m * 60 < total).map((m) => {
 		const span = document.createElement('span');
 		span.textContent = m ? m / 60 + ' h' : '0 min';
