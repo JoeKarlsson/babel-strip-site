@@ -2,6 +2,12 @@
 
 Joe's verdicts on the site's design, newest first. Each one stands until he changes it.
 
+## 2026-12-01: a numbers page that shows the data, not an analysis
+
+- Of 15 section ideas for a numbers page like Punc's and Bechdel's, Joe picked 12: the typical film vs the tail over the years, when the Academy changed, IMDb's list vs what you hear, page vs screen, where in the film, how far to trust these, by genre, by director, by decade, the languages, concentration, and records. Winners vs nominees, set abroad, and the results that didn't hold are out.
+- "I don't want to do an analysis on it... just give the data and visualize it in our site style": no hypothesis verdicts or tests on the page, just the data, charted. Mockup first.
+- The mockup (`.mockups/numbers/`): "lgtm".
+
 ## 2026-12-01: one template for genre, director and year pages; the film page's bar charts go
 
 Joe said the genre page "is especially bad" and the group pages "look different than the other pages". He wanted hover effects, better internal linking, a page for each year's nominees, and "more interesting" charts than bars on the film page. His picks from the mockup:
