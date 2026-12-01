@@ -2,6 +2,15 @@
 
 Joe's verdicts on the site's design, newest first. Each one stands until he changes it.
 
+## 2026-12-01: a film page's strip moves up into its era-coloured band, with the home page's labels
+
+Of three film-page directions (home-style labels with nothing else moved, a white page laid out like the home page, the strip moved up into the band), Joe picked the strip in the band (option C).
+
+- The era-coloured field stays. The strip, its hour marks and its key move up inside it, under the title and the still, so a film page reads as one block.
+- On a phone the strip comes before the still, so it's on the first screen; before, it started below the fold.
+- The labels work like the home page's: each one straight above where its language is first heard, English included, with the time, a swatch in that language's colour and the name, in up to three rows, as many as fit. The old row of labels at the far left with elbow lines is gone. The language's own name stays in the table below, which lists every language.
+- A label still lights its language up on the strip, and pressing it again steps through its scenes.
+
 ## 2026-12-01: the header and first screen are "How to read a strip"
 
 Of six header directions (letterbox film frame, a wordmark built from the 351 strips, the films stacked as a tower, every language set at the size of its minutes, a labeled strip diagram, and a scroll through 55 years), Joe picked the labeled strip diagram (option E).

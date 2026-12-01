@@ -115,10 +115,17 @@ test('the strip labels never cover each other, at 320 px or on a computer', asyn
 		await page.setViewportSize({ width: +width, height: 900 });
 		await page.goto(String(path));
 		await page.evaluate(() => document.fonts.load('800 17px "Bricolage Grotesque"'));
-		const boxes = await page.locator('.flab').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
+		// the words, not the whole label: a label's box runs down to the strip, behind the labels in the rows below it
+		const boxes = await page.locator('.flab .t').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
 		expect(boxes.length, String(path)).toBeGreaterThan(0);
 		const overlaps = boxes.flatMap((a, i) => boxes.slice(i + 1).filter((b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom));
 		expect(overlaps, `${path} at ${width}`).toEqual([]);
+		// and no taller label's box, which reaches down to the strip, is painted over another label's words
+		const covered = await page.locator('.flab .t').evaluateAll((els) => els.filter((el) => {
+			const r = el.getBoundingClientRect();
+			return !el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+		}).map((el) => el.textContent));
+		expect(covered, `${path} at ${width}`).toEqual([]);
 	}
 });
 

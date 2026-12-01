@@ -93,8 +93,11 @@ main { padding: 0 var(--gutter) 32px; min-height: 100svh; }
 .screen { position: relative; border: var(--rule); box-shadow: 10px 10px 0 var(--ink); background: var(--ink); aspect-ratio: 16 / 9; overflow: hidden; } /* design-ok: brutalist hard shadow */
 .screen img { width: 100%; height: 100%; object-fit: cover; }
 .screen .sub { font-size: clamp(18px, 2vw, 28px); }
-.strip-sec { border-bottom: var(--rule); margin: 0 calc(-1 * var(--gutter)); padding: 20px var(--gutter) 24px; }
-.strip-sec p.hint { margin: 0 0 6px; font-weight: 600; }
+/* the strip sits in the band, under the title and the still (DECISIONS.md) */
+.strip-sec { grid-column: 1 / -1; }
+/* the muted grey is for white ground; on the era colours it fails contrast (orange most) */
+.film-top .small { color: var(--ink); font-weight: 400; }
+.strip-sec p.hint { margin: 6px 0 0; font-weight: 600; }
 .stripwrap { position: relative; padding-top: 64px; }
 .stripwrap canvas.strip { display: block; width: 100%; cursor: crosshair; touch-action: pan-y; border: 2px solid var(--ink); }
 .runlab { position: absolute; font-weight: 800; font-size: 20px; line-height: 1; white-space: nowrap; border-left: 2px solid var(--ink); padding-left: 6px; }
@@ -145,11 +148,20 @@ h2.sec { font-weight: 800; font-size: clamp(28px, 3vw, 40px); margin: 44px 0 6px
 .slope { max-width: 720px; }
 @media (max-width: 760px) { .hbar { grid-template-columns: 110px 1fr 70px; font-size: 15px; } }
 /* film page: one colour per language, shared by the strip, its labels and the table */
-.labels { position: absolute; left: 0; right: 0; top: 0; height: 100px; }
-.labels svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.flab { position: absolute; min-height: 24px; display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 17px; line-height: 1; white-space: nowrap; background: var(--band); padding: 2px 4px 2px 0; cursor: pointer; border: 0; color: inherit; font-family: inherit; }
-.flab small { font-weight: 400; font-size: 14px; }
-.flab i, .lrow .sw { display: inline-block; width: 16px; height: 16px; border: 2px solid var(--ink); flex: none; }
+/* a label stands on the strip: its left border is the line down to where its language is first heard, and its words
+   sit at the top of its box, which is taller for each row up */
+.labels { position: absolute; left: 0; right: 0; top: 0; height: 128px; }
+.flab { position: absolute; bottom: 0; display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; padding: 0 4px 0 6px; border: 0; border-left: 2px solid var(--ink); background: var(--band); color: inherit; font: inherit; line-height: 1.1; white-space: nowrap; text-align: left; cursor: pointer; }
+.flab.flip { border-left: 0; border-right: 2px solid var(--ink); padding: 0 6px 0 4px; translate: -100% 0; align-items: flex-end; text-align: right; }
+.flab b { font-size: 14px; font-weight: 700; }
+.flab .n { display: flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 800; }
+.flab.flip .n { flex-direction: row-reverse; }
+/* the band stays behind a pressed or hovered label; a dark fill would cover its whole tall box */
+.flab:hover:not(:disabled) { background: var(--band); color: inherit; }
+.flab:hover .n { text-decoration: underline; text-decoration-thickness: 2px; }
+.flab:active:not(:disabled) { scale: none; }
+.flab i { display: inline-block; width: 16px; height: 12px; border: 2px solid var(--ink); flex: none; }
+.lrow .sw { display: inline-block; width: 16px; height: 16px; border: 2px solid var(--ink); flex: none; }
 .hatch { background: #d4d4d4 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M0 6L6 0' stroke='%23111' stroke-width='1'/%3E%3C/svg%3E"); }
 .lrows { border: var(--rule); max-width: 1100px; margin-top: 18px; }
 .lrow { display: grid; grid-template-columns: minmax(220px, 1.3fr) 90px minmax(180px, 2fr); gap: 16px; align-items: center; padding: 12px 14px; border-bottom: 2px solid var(--ink); }
@@ -286,8 +298,10 @@ footer .reel canvas { display: block; width: 100%; border: 2px solid var(--paper
   .results { left: 0; right: 0; width: auto; }
   .search { flex: 1 1 140px; }
   :root { --gutter: 16px; }
-  .film-top, .strip-sec { margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
+  .film-top { margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
   .film-top { grid-template-columns: minmax(0, 1fr); }
+  /* on a phone the strip comes before the still, so it is on the first screen */
+  .film-top .strip-sec { order: 1; } .film-top .screen { order: 2; }
   .axis, .era { grid-template-columns: 1fr; }
   .axis > div:first-child { display: none; }
   .era .lab { padding: 8px 12px; font-size: 22px; }
@@ -325,8 +339,8 @@ footer .reel canvas { display: block; width: 100%; border: 2px solid var(--paper
 .lost p { font-size: clamp(20px, 1.9vw, 26px); max-width: 34ch; margin: 0 0 18px; font-weight: 600; }
 main:focus { outline: none; }
 /* the film page's strip leaves room above it for the language labels and their leader lines */
-.strip-sec .stripwrap { padding-top: 104px; }
-.strip-sec .playhead { top: 104px; }
+.strip-sec .stripwrap { padding-top: 128px; }
+.strip-sec .playhead { top: 128px; }
 /* each canvas's drawn height (plus its border), reserved before its script draws it, so nothing below it jumps */
 .strip-sec canvas.strip { height: 114px; }
 canvas[data-v=among] { height: 220px; }

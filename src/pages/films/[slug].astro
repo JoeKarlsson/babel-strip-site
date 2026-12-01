@@ -76,12 +76,12 @@ const description = `${f.title} (${f.year}): ${say} Its language minute by minut
 			<p class="say">{say}</p>
 		</div>
 		<div class="screen"><img src={stillUrl(f)} srcset={stillSrcset(f)} width="1280" height="720" sizes="(max-width: 760px) calc(100vw - 32px), min(46vw, 760px)" fetchpriority="high" alt={`A still from ${f.title}`} /><span class="tc">{hms(start)} of {hms(total)}</span><div class="sub" set:html={startCaption} /></div>
-	</section>
-	<section class="strip-sec">
-		<p class="hint"><span class="say-mouse">Move along</span><span class="say-touch">Touch</span> the strip to see what's spoken at each moment; the still above shows it. <span class="say-mouse">Click</span><span class="say-touch">Tap</span> a language to light it up.</p>
-		<div class="stripwrap"><div class="labels"><svg aria-hidden="true"></svg></div><canvas class="strip" tabindex="0" role="slider" aria-label="Moment in the film" aria-valuemin="0" aria-valuemax={Math.round(total)} aria-valuenow={Math.round(start)} aria-valuetext={`${hms(start)}, ${startCaption.replace(/<[^>]*>/g, ' ').trim()}`}></canvas><div class="playhead"></div></div>
-		<div class="hours"></div>
-		<p class="film-key"><span><i class="bg-white"></i>English</span><span><i class="hatch"></i>Unclear</span><span><i class="bg-band"></i>No one talking</span><span class="small">Every stretch of talking, to the second.</span></p>
+		<div class="strip-sec">
+			<div class="stripwrap"><div class="labels"></div><canvas class="strip" tabindex="0" role="slider" aria-label="Moment in the film" aria-valuemin="0" aria-valuemax={Math.round(total)} aria-valuenow={Math.round(start)} aria-valuetext={`${hms(start)}, ${startCaption.replace(/<[^>]*>/g, ' ').trim()}`}></canvas><div class="playhead"></div></div>
+			<div class="hours"></div>
+			<p class="film-key"><span><i class="bg-white"></i>English</span><span><i class="hatch"></i>Unclear</span><span><i class="bg-band"></i>No one talking</span><span class="small">Every stretch of talking, to the second.</span></p>
+			<p class="hint"><span class="say-mouse">Move along</span><span class="say-touch">Touch</span> the strip to see what's spoken at each moment; the still shows it. <span class="say-mouse">Click</span><span class="say-touch">Tap</span> a language to light it up.</p>
+		</div>
 	</section>
 	<h2 class="sec">How much of it is in each language</h2>
 	<p class="small">Of its {f.runtime} minutes, {speechMinutes} have someone talking; the rest is music, action or silence. <span class="say-mouse">Click</span><span class="say-touch">Tap</span> a language to light it up on the strip, and again to step through its scenes.</p>

@@ -2,7 +2,7 @@
 // that light up and step through their scenes; the ranking among all 351; the other nominees' strips.
 import { eraOf, escapeHtml, filmPath, hms, pct } from '../lib/format.mjs';
 import { LANG_COLORS, stretchesOf } from '../lib/film.mjs';
-import { langName, ownName, sayLanguage } from '../lib/languages.mjs';
+import { langName, sayLanguage } from '../lib/languages.mjs';
 import { loadFilmIndex } from './film-index.js';
 import { css, drawStrip, fit, nearScreen, prefersReducedMotion, watchSize } from './strip.js';
 
@@ -10,7 +10,6 @@ const page = JSON.parse(document.getElementById('film-data').textContent);
 const { total, windows, year } = page;
 const view = document.getElementById('view');
 const colorOf = Object.fromEntries(page.others.map(([code, color]) => [code, LANG_COLORS[color]]));
-const nameOf = (code) => code === 'en' ? ['English', 'English'] : code === 'uncertain' ? ['Unclear', 'Unclear'] : [langName(code), ownName(code)];
 const fillClass = (code) => code === 'en' ? 'bg-white' : code === 'uncertain' ? 'hatch' : `c${page.others.find(([c]) => c === code)?.[1] ?? 0}`;
 
 // the bars and scene blocks the page renders with their sizes in data attributes, which the CSP lets only a script apply
@@ -20,8 +19,7 @@ view.querySelectorAll('[data-left]').forEach((el) => { el.style.left = el.datase
 // ---------- the strip, the playhead and the still's caption ----------
 const screen = view.querySelector('.screen'), sub = screen.querySelector('.sub'), tc = screen.querySelector('.tc');
 const c = view.querySelector('canvas.strip'), wrap = view.querySelector('.stripwrap'), playhead = view.querySelector('.playhead');
-const labels = view.querySelector('.labels'), svg = labels.querySelector('svg'), hours = view.querySelector('.hours');
-const LABEL_H = 104, LANE = 26; // four lanes of labels above the strip, as .strip-sec .stripwrap's padding in global.css
+const labels = view.querySelector('.labels'), hours = view.querySelector('.hours');
 let pxPerSec = 1, lit = null, cur = page.start;
 const step = {};
 const windowAt = (sec) => windows.find(([a, b]) => sec >= a && sec < b);
@@ -55,42 +53,35 @@ function paint() {
 	}
 	at(cur);
 }
-/** The lane and left edge where a label `lw` wide, wanted at `x`, fits without touching a label already placed */
-const fitLane = (laneEnd, x, lw, w) => {
-	for (let lane = 0; lane < laneEnd.length; lane++) {
-		const left = Math.min(Math.max(x, laneEnd[lane] + 8), w - lw);
-		if (left >= laneEnd[lane] + 8) return [lane, left];
-	}
-	return null;
-};
+/** '1:24' under an hour, '2:02:23' after */
+const when = (sec) => sec < 3600 ? `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}` : hms(sec);
 // The labels and hour marks, laid out again only when the width changes: rebuilding them on a click would take away
 // the focus of the label just pressed
 function layout() {
 	paint();
 	const w = c.clientWidth;
-	// each language named once, at its first stretch, with a line that lands exactly on it
-	labels.querySelectorAll('.flab').forEach((x) => x.remove());
-	let lines = '';
-	const laneEnd = [-Infinity, -Infinity, -Infinity, -Infinity];
-	page.others.forEach(([code]) => {
-		const first = stretchesOf(windows, code)[0];
-		if (!first) return;
-		const x = first[0] * pxPerSec, [name, own] = nameOf(code), el = document.createElement('button');
-		el.type = 'button'; el.className = 'flab'; el.dataset.step = code;
-		el.innerHTML = `<i class="${fillClass(code)}"></i>${name}${own !== name ? ` <small lang="${code}">${own}</small>` : ''}`;
-		labels.append(el);
-		// no lane with room: drop the language's own name (the table below has it), then, as a last resort, share the
-		// lane that ends first
-		let spot = fitLane(laneEnd, x, el.offsetWidth, w);
-		if (!spot && el.querySelector('small')) { el.querySelector('small').remove(); spot = fitLane(laneEnd, x, el.offsetWidth, w); }
-		const lane = spot?.[0] ?? laneEnd.indexOf(Math.min(...laneEnd));
-		const lw = el.offsetWidth, left = spot?.[1] ?? Math.min(Math.max(x, laneEnd[lane] + 8), w - lw), top = lane * LANE;
-		el.style.left = left + 'px'; el.style.top = top + 'px';
-		laneEnd[lane] = left + lw;
-		const yb = top + el.offsetHeight;
-		lines += `<polyline points="${left + 1},${yb} ${x + 1},${yb} ${x + 1},${LABEL_H}" fill="none" stroke="#111" stroke-width="2"/>`;
-	});
-	svg.innerHTML = lines;
+	// each language named once, where it's first heard, as on the home page: the time, a swatch and the name, its left
+	// edge the line down to the strip. Three rows, each label in the lowest it fits; one that fits none is left out,
+	// since the table below names every language (DECISIONS.md)
+	const rowEnds = [-Infinity, -Infinity, -Infinity];
+	labels.replaceChildren();
+	['en', ...page.others.map(([code]) => code)]
+		.map((code) => [code, stretchesOf(windows, code)[0]?.[0]]).filter(([, sec]) => sec !== undefined).sort((p, q) => p[1] - q[1])
+		.forEach(([code, sec]) => {
+			const el = document.createElement('button');
+			el.type = 'button'; el.className = 'flab'; el.dataset.step = code;
+			el.innerHTML = `<span class="t"><b>${when(sec)}</b><span class="n"><i class="${fillClass(code)}"></i>${code === 'en' ? 'English' : langName(code)}</span></span>`;
+			labels.append(el);
+			let left = c.clientLeft + sec * pxPerSec - 1, right = left + el.offsetWidth;
+			el.style.left = left + 'px';
+			if (right > w) { el.classList.add('flip'); right = left; left -= el.offsetWidth; }
+			const row = rowEnds.findIndex((end) => left > end + 8);
+			if (row < 0) return el.remove();
+			rowEnds[row] = right;
+			// the low row in front, so a taller label's line passes behind its neighbour's words; the top row's box fills
+			// .labels' 128 px
+			el.style.height = 40 + row * 44 + 'px'; el.style.zIndex = String(3 - row);
+		});
 	hours.replaceChildren(...[0, 60, 120, 180].filter((m) => m * 60 < total).map((m) => {
 		const span = document.createElement('span');
 		span.textContent = m ? m / 60 + ' h' : '0 min';
