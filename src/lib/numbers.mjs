@@ -14,7 +14,7 @@ export const imdbCodes = (names) => [...new Set(names.map((n) => CODE_OF[n.toLow
 export const ACADEMY_INTERNATIONAL = [[2016, 0.13], [2019, 0.2], [2020, 0.22], [2025, 0.21], [2026, 0.22]];
 
 /** Rule changes marked on the ceremony chart, by ceremony year */
-export const ACADEMY_CHANGES = [[2010, 'Up to 10 nominees'], [2016, 'Academy recruits abroad'], [2020, 'Parasite wins'], [2022, 'Back to a fixed 10']];
+export const ACADEMY_CHANGES = [[2010, 'Ten nominees'], [2016, 'Academy recruits abroad'], [2020, 'Parasite wins'], [2022, 'Back to a fixed 10']];
 
 export const DECADES = ['1970s', '1980s', '1990s', '2000s', '2010s', '2020-25'];
 export const decadeOf = (year) => year >= 2020 ? '2020-25' : `${Math.floor(year / 10) * 10}s`;
@@ -24,8 +24,6 @@ const ONE_MINUTE = 60;
 const otherSeconds = (f) => f.languages.reduce((sum, [, seconds]) => sum + seconds, 0);
 const median = (xs) => { const s = [...xs].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
-/** Share of a group's talk not in English, weighted by talk, as groups.mjs groupShare */
-const talkShare = (group) => group.reduce((s, f) => s + otherSeconds(f), 0) / group.reduce((s, f) => s + f.speech - f.unclear, 0);
 
 /** Share of a film's non-English talk in each twentieth of its runtime; a window running past the end counts in the last */
 export function positionOf(windows, duration, bins = POSITION_BINS) {
@@ -55,15 +53,6 @@ export function runsOf(minutes) {
 		previous = english;
 	}
 	return { longest, switches };
-}
-
-function groupsBy(films, keysOf) {
-	const groups = new Map();
-	for (const f of films) for (const key of keysOf(f)) groups.set(key, [...(groups.get(key) ?? []), f]);
-	return [...groups].filter(([, g]) => g.length >= 3).map(([name, g]) => ({
-		name, n: g.length, share: talkShare(g), oneMinute: g.filter((f) => otherSeconds(f) >= ONE_MINUTE).length,
-		films: g.map((f) => ({ t: f.title, y: f.year, s: f.share, slug: f.slug })).sort((a, b) => a.y - b.y),
-	})).sort((a, b) => b.share - a.share);
 }
 
 /**
@@ -111,9 +100,7 @@ export function numbersOf(films, windowsOf, trust) {
 		listed,
 		scripts: films.filter((f) => f.script).map((f) => ({ t: f.title, y: f.year, p: f.script[0], m: f.script[1], committed: otherSeconds(f) >= ONE_MINUTE, slug: f.slug })),
 		position, positionFilms: committed.length,
-		trust: trust.agreement.map((a, i) => ({ ...a, uncertain: trust.uncertain[i].share })),
-		genres: groupsBy(films, (f) => f.genres),
-		directors: groupsBy(films, (f) => f.director.split(', ').filter(Boolean)),
+		trust: trust.agreement.map((a) => ({ ...a, uncertain: trust.uncertain.find((u) => u.decade === a.decade).share })),
 		decades: DECADES.map((d) => {
 			const g = films.filter((f) => decadeOf(f.year) === d), langs = new Map();
 			for (const f of g) for (const [c, s] of f.languages) langs.set(c, (langs.get(c) ?? 0) + s);

@@ -6,10 +6,13 @@ import '../styles/numbers.css';
 import data from '../data/generated/films.json';
 import { films, jsonForScriptElement } from '../lib/film-index.mjs';
 import { filmPath, pct, stillSrcset, stillUrl } from '../lib/format.mjs';
+import { directors, genres } from '../lib/groups.mjs';
 import { numbersOf } from '../lib/numbers.mjs';
 
 const windowsOf = (id) => JSON.parse(readFileSync(join(process.cwd(), 'src/data/generated/films', `${id}.json`), 'utf8')).windows;
-const n = numbersOf(data.films, windowsOf, data.trust);
+// genres and directors come grouped as on their own pages; the charts want each film's share and the films with a minute or more
+const chartGroup = (g) => ({ name: g.name, n: g.films.length, share: g.share, oneMinute: g.films.filter((f) => f.languages.reduce((s, [, v]) => s + v, 0) >= 60).length, films: g.films.map((f) => ({ t: f.title, y: f.year, s: f.share, slug: f.slug })) });
+const n = { ...numbersOf(data.films, windowsOf, data.trust), genres: genres.map(chartGroup), directors: [...directors].sort((a, b) => b.share - a.share).map(chartGroup) };
 const t = n.totals;
 const maxMean = Math.max(...n.decades.map((d) => d.mean));
 const byId = new Map(films.map((f) => [f.id, f]));
