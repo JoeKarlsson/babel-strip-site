@@ -68,7 +68,7 @@ const description = `${f.title} (${f.year}): ${say} Which language is spoken, mo
 			<p class="meta">{f.year}. {f.won ? 'Won Best Picture' : 'Nominated for Best Picture'}. {f.director}. {f.runtime} minutes.</p>
 			<p class="say">{say}</p>
 		</div>
-		<div class="screen"><img src={stillUrl(f.backdrop, 'w1280')} alt={`A still from ${f.title}`} /><span class="tc">{hms(start)} of {hms(total)}</span><div class="sub" set:html={startCaption} /></div>
+		<div class="screen"><img src={stillUrl(f.backdrop, 'w780')} srcset={['w300', 'w780', 'w1280'].map((w) => `${stillUrl(f.backdrop, w)} ${w.slice(1)}w`).join(', ')} sizes="(max-width: 760px) calc(100vw - 32px), min(46vw, 760px)" fetchpriority="high" alt={`A still from ${f.title}`} /><span class="tc">{hms(start)} of {hms(total)}</span><div class="sub" set:html={startCaption} /></div>
 	</section>
 	<section class="strip-sec">
 		<p class="hint">Move along the strip to see what's spoken at each moment; the still above shows it. Click a language to light it up.</p>

@@ -52,6 +52,7 @@ jobs:
         run: npm run e2e
 
       # Lighthouse runs the image's Chromium; the container runs as root, where Chrome needs --no-sandbox
+      # lighthouserc skips is-crawlable: robots.txt disallows everything until launch, on purpose; drop the skip with it
       - name: Lighthouse (mobile, every category 90 or above)
         run: |
           export CHROME_PATH="$(node -e "console.log(require('playwright').chromium.executablePath())")"

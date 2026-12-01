@@ -8,7 +8,12 @@
 				"/films/parasite-2019/",
 				"/how-it-works/"
 			],
-			"numberOfRuns": 3
+			"numberOfRuns": 3,
+			"settings": {
+				"skipAudits": [
+					"is-crawlable"
+				]
+			}
 		},
 		"assert": {
 			"aggregationMethod": "median",
