@@ -4,6 +4,8 @@ import { defineConfig } from 'astro/config';
 export default defineConfig({
 	site: 'https://babel.joekarlsson.com',
 	trailingSlash: 'always',
+	// a film page's HTML is fetched while the pointer rests on its link, so the click opens it at once
+	prefetch: { defaultStrategy: 'hover', prefetchAll: true },
 	build: {
 		format: 'directory',
 		// Every stylesheet is a hashed file, so the CSP can allow styles from 'self' without 'unsafe-inline'
