@@ -10,7 +10,7 @@ interface Props {
 	imageAlt?: string;
 	noindex?: boolean;
 	/** Which nav link is the current page */
-	nav?: 'films' | 'how';
+	nav?: 'films' | 'numbers' | 'how';
 	/** The era colour behind a film page's header and strip */
 	band?: 'e1' | 'e2' | 'e3';
 	/** JSON-LD for the page, without @context */
@@ -88,6 +88,7 @@ const CSP = [
 			<a class="mark" href="/"><svg viewBox="0 0 34 14" aria-hidden="true"><rect x="1" y="1" width="32" height="12" fill="#fff" stroke="#111" stroke-width="2" /><rect x="5" y="1" width="5" height="12" fill="#111" /><rect x="15" y="1" width="3" height="12" fill="#4db3ff" /><rect x="22" y="1" width="7" height="12" fill="#111" /></svg>Babel Strip</a>
 			<nav aria-label="Site">
 				<a href="/films/" aria-current={nav === 'films' ? 'page' : undefined}>Films</a>
+				<a href="/numbers/" aria-current={nav === 'numbers' ? 'page' : undefined}>Numbers</a>
 				<a href="/how-it-works/" aria-current={nav === 'how' ? 'page' : undefined}>How it works</a>
 			</nav>
 			<search class="search">
@@ -103,7 +104,7 @@ const CSP = [
 		<footer>
 			<p class="fmark">Babel <span>Strip</span></p>
 			<div class="fcols">
-				<div><h2>Explore</h2><a href="/films/">Every film</a><a href="/genres/">Genres</a><a href="/directors/">Directors</a><a href="/how-it-works/">How it works</a><a href="/privacy/">Privacy</a></div>
+				<div><h2>Explore</h2><a href="/films/">Every film</a><a href="/genres/">Genres</a><a href="/directors/">Directors</a><a href="/numbers/">The numbers</a><a href="/how-it-works/">How it works</a><a href="/privacy/">Privacy</a></div>
 				<div><h2>Data</h2><a href="https://github.com/JoeKarlsson/babel-strip-data">The dataset on GitHub</a><p>MIT licensed: use it, credit it.</p><a href={datasetRaw('analysis/shares.csv')}>Download every film's shares (CSV)</a><a href="https://github.com/JoeKarlsson/babel-strip-data/blob/main/analysis/DATA.md">What every field means</a><a href="https://github.com/JoeKarlsson/babel-strip-data/blob/main/CITATION.cff">How to cite it</a></div>
 				<div><h2>About</h2><p>Which language is spoken, minute by minute, in all 351 Best Picture nominees released from 1970 to 2025, heard from the audio. Made by <a href="https://www.joekarlsson.com" target="_blank" rel="noopener">Joe Karlsson</a>.</p></div>
 			</div>

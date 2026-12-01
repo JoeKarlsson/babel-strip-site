@@ -1,0 +1,105 @@
+---
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import Base from '../layouts/Base.astro';
+import '../styles/numbers.css';
+import data from '../data/generated/films.json';
+import { films, jsonForScriptElement } from '../lib/film-index.mjs';
+import { filmPath, pct, stillSrcset, stillUrl } from '../lib/format.mjs';
+import { numbersOf } from '../lib/numbers.mjs';
+
+const windowsOf = (id) => JSON.parse(readFileSync(join(process.cwd(), 'src/data/generated/films', `${id}.json`), 'utf8')).windows;
+const n = numbersOf(data.films, windowsOf, data.trust);
+const t = n.totals;
+const maxMean = Math.max(...n.decades.map((d) => d.mean));
+const byId = new Map(films.map((f) => [f.id, f]));
+---
+
+<Base title="The numbers" description={`All ${t.films} Best Picture nominees from 1970 to 2025, charted: ${Math.round(t.otherHours)} of ${Math.round(t.hours)} hours of talk aren't in English, by year, ceremony, language, genre and director.`} nav="numbers">
+	<script type="application/json" id="numbers-data" is:inline set:html={jsonForScriptElement(n)} slot="head" />
+	<div class="lede"><h1>The numbers</h1></div>
+	<div class="tiles">
+		<div><strong>{t.films}</strong><span>nominees, 1970–2025</span></div>
+		<div><strong>{Math.round(t.hours)}</strong><span>hours of talk</span></div>
+		<div><strong>{Math.round(t.otherHours)}</strong><span>hours not in English</span></div>
+		<div><strong>{t.none}</strong><span>films with none</span></div>
+	</div>
+
+	<section class="box"><h2>Every film, by year</h2><div class="body">
+		<p class="say">Each dot is a film: the share of its talk that isn't in English.</p>
+		<div class="chart" id="c-year" role="img" aria-label="Every nominee's share of talk not in English, by release year, with the median and mean for each decade."></div>
+		<div class="legend"><span><i class="dot"></i>A film</span><span><i class="line"></i>Median, by decade</span><span><i class="dash"></i>Mean, by decade</span></div>
+	</div></section>
+
+	<section class="box"><h2>Each ceremony's nominees</h2><div class="body">
+		<p class="say">One square per nominee. Black: mostly not in English.</p>
+		<div class="chart" id="c-cer" role="img" aria-label="The Best Picture nominees of every ceremony from 1971 to 2026, with the ones mostly in another language filled in."></div>
+		<div class="chart" id="c-intl" role="img" aria-label={`The Academy's international share of members: ${n.academy.international.map(([y, v]) => `${Math.round(v * 100)}% in ${y}`).join(', ')}.`}></div>
+		<p class="src">Members: the Academy, via <a href="https://www.screendaily.com/news/is-the-academy-on-track-to-meet-its-diversity-targets/5140952.article">Screen Daily</a> and <a href="https://ny1.com/nyc/all-boroughs/ap-top-news/2026/06/24/film-academy-invites-529-new-members-including-jenna-ortega-the-safdie-brothers-and-jacob-elordi">AP</a>.</p>
+	</div></section>
+
+	<section class="box"><h2>IMDb's languages, by minutes heard</h2><div class="body">
+		<p class="say">Every non-English language IMDb lists for a nominee, sorted by how long you hear it.</p>
+		<div class="chart" id="c-imdb" role="img" aria-label={`${n.listed.length} languages IMDb lists; ${n.listed.filter((l) => l.sec === 0).length} are never heard and ${n.listed.filter((l) => l.sec < 60).length} are heard for under a minute.`}></div>
+	</div></section>
+
+	<div class="grid2">
+		<section class="box"><h2>Page vs screen</h2><div class="body">
+			<p class="say">The script's share marked as another language, against the film's.</p>
+			<div class="chart" id="c-page" role="img" aria-label={`${n.scripts.length} films with an aligned script: the share of dialogue the script marks as another language against the share measured on screen.`}></div>
+			<div class="legend"><span><i class="dot"></i>1 min or more not in English</span><span><i class="dot open"></i>Less</span></div>
+		</div></section>
+		<section class="box"><h2>Where in the film</h2><div class="body">
+			<p class="say">The {n.positionFilms} films with a minute or more not in English: how that talk spreads over the runtime.</p>
+			<div class="chart" id="c-pos" role="img" aria-label="Share of non-English talk in each twentieth of the runtime, from opening to end."></div>
+			<div class="legend"><span><i class="dash"></i>An even spread</span></div>
+		</div></section>
+	</div>
+
+	<section class="box"><h2>The languages</h2><div class="body">
+		<p class="say">Minutes heard across all {t.films}, split by era.</p>
+		<div class="chart" id="c-lang" role="img" aria-label={`Minutes heard per language: ${n.languages.slice(0, 5).map((l) => `${l.name} ${Math.round(l.total)}`).join(', ')}, and more.`}></div>
+		<div class="legend"><span><i class="bg-e1"></i>1970–1989</span><span><i class="bg-e2"></i>1990–2009</span><span><i class="bg-e3"></i>2010–2025</span></div>
+	</div></section>
+
+	<section class="box"><h2>Where the minutes are</h2><div class="body">
+		<p class="say" id="conc-say"></p>
+		<div class="chart" id="c-conc" role="img" aria-label="Every film's minutes not in English as one bar, biggest first."></div>
+	</div></section>
+
+	<section class="box"><h2 id="by-decade">By decade</h2><div class="body tablewrap" tabindex="0" role="region" aria-labelledby="by-decade"><table class="dec">
+		<thead><tr><th scope="col">Decade</th><th scope="col" class="n">Films</th><th scope="col">Median</th><th scope="col">Mean</th><th scope="col" class="n">Over 10%</th><th scope="col" class="n">None</th><th scope="col">Most heard</th></tr></thead>
+		<tbody>{n.decades.map((d) => (
+			<tr><th scope="row">{d.d}</th><td class="n">{d.n}</td><td>{pct(d.median)}</td><td><svg class="mb" width={Math.max(2, Math.round(d.mean / maxMean * 90))} height="12" aria-hidden="true"><rect width="100%" height="12" /></svg>{pct(d.mean)}</td><td class="n">{d.over10}</td><td class="n">{d.none}</td>
+				<td>{d.top.map(([l, m], i) => <>{i > 0 && ', '}{l} <span class="muted">{m} min</span></>)}</td></tr>
+		))}</tbody>
+	</table></div></section>
+
+	<div class="grid2">
+		<section class="box"><h2>By genre</h2><div class="body">
+			<p class="say">Share of each genre's talk not in English.</p>
+			<div class="chart" id="c-genre" role="img" aria-label={`Share of talk not in English by genre, from ${n.genres[0].name} (${pct(n.genres[0].share)}) down.`}></div>
+		</div></section>
+		<section class="box"><h2>By director</h2><div class="body">
+			<p class="say">Directors with three or more nominees. One dot per film.</p>
+			<div class="chart" id="c-dir" role="img" aria-label="Each film's share of talk not in English, grouped by director."></div>
+		</div></section>
+	</div>
+
+	<section class="box"><h2>Records</h2><div class="body"><ul class="recs">
+		{n.records.map((r) => { const f = byId.get(r.id); return (
+			<li><a href={filmPath(r.slug)}>{f.backdrop ? <img src={stillUrl(f, 400)} srcset={stillSrcset(f)} sizes="(max-width: 700px) 100vw, 33vw" alt="" width="400" height="225" loading="lazy" decoding="async" /> : <span class="noimg"></span>}
+				<div class="in"><strong>{r.big}{r.unit && <small>{r.unit}</small>}</strong><p>{r.label}</p><div class="t">{r.t} <span class="muted">{r.y}</span></div>{r.extra && <div class="muted">{r.extra}</div>}</div></a></li>
+		); })}
+	</ul></div></section>
+
+	<section class="box"><h2>How far to trust these</h2><div class="body">
+		<p class="say">Clips I labeled by ear, and how often the pipeline agreed.</p>
+		<div class="chart" id="c-trust" role="img" aria-label={`Agreement with hand labels by decade: ${n.trust.map((a) => `${a.decade} ${a.agree} of ${a.clear}`).join(', ')}.`}></div>
+		<p class="src"><a href="/how-it-works/">How it works</a></p>
+	</div></section>
+	<div class="tip" aria-hidden="true" slot="after-main"></div>
+	<script>
+		import '../scripts/numbers.js';
+	</script>
+</Base>

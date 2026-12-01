@@ -1,0 +1,184 @@
+// The numbers page's charts: SVG drawn at the chart's own width, redrawn when it changes. Every mark has a hover card
+// and opens its film.
+import { css, watchSize } from './strip.js';
+import { escapeHtml as esc, filmPath, pct } from '../lib/format.mjs';
+
+const D = JSON.parse(document.getElementById('numbers-data').textContent);
+const INK = css('--ink'), PAPER = css('--paper'), ERA = [css('--e1'), css('--e2'), css('--e3')];
+const mins = (m) => m < 1 ? `${Math.round(m * 60)} s` : `${Math.round(m)} min`;
+const eraOf = (y) => y < 1990 ? 0 : y < 2010 ? 1 : 2;
+// most shares sit near 0, so share axes are square-root
+const sq = Math.sqrt;
+const SHARE_TICKS = [0, 0.01, 0.05, 0.1, 0.25, 0.5, 1];
+const label = (s) => `${Math.round(s * 1000) / 10}%`;
+/** a mark's hover card (title, then lines) and the film it opens */
+const mark = (title, lines, slug) => ` data-tip="${esc(`<b>${esc(title)}</b>${lines.map(esc).join('<br>')}`)}"${slug ? ` data-href="${filmPath(slug)}"` : ''}`;
+const svg = (w, h, body) => `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">${body}</svg>`;
+const grid = (x1, x2, y1, y2) => `<line x1="${x1}" x2="${x2}" y1="${y1}" y2="${y2}" stroke="${INK}" stroke-opacity="0.15"/>`;
+const tick = (x, y, text, anchor = 'start') => `<text class="tick" x="${x}" y="${y}" text-anchor="${anchor}">${text}</text>`;
+
+const charts = {
+	'c-year'(W) {
+		const H = Math.round(Math.max(260, Math.min(420, W * 0.4))), L = 48, R = 8, T = 10, B = 28;
+		const x = (y) => L + (y - 1970) / 56 * (W - L - R), y = (s) => T + (1 - sq(s)) * (H - T - B);
+		let b = [[1970, 1990], [1990, 2010], [2010, 2026]].map(([a, z], i) => `<rect x="${x(a)}" y="${T}" width="${x(z) - x(a)}" height="${H - T - B}" fill="${ERA[i]}" opacity="0.25"/>`).join('');
+		b += SHARE_TICKS.map((s) => grid(L, W - R, y(s), y(s)) + tick(L - 6, y(s) + 4, label(s), 'end')).join('');
+		b += (W < 500 ? [1970, 1990, 2010] : [1970, 1980, 1990, 2000, 2010, 2020]).map((d) => tick(x(d), H - 8, d)).join('');
+		// a steady spread inside each year, so films of one year don't stack on one line
+		const jitter = (id) => ([...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7) % 100) / 100 - 0.5;
+		b += D.dots.map((f) => `<circle cx="${x(f.y + 0.5 + jitter(f.id) * 0.7)}" cy="${y(f.s)}" r="${W < 600 ? 3.5 : 5}" fill="${INK}" stroke="${PAPER}" stroke-width="1.5"${mark(`${f.t} (${f.y})`, [`${pct(f.s)} not in English`], f.slug)}/>`).join('');
+		const step = (key, name, dash) => D.decades.map((d, i) => {
+			const a = 1970 + i * 10, z = i === 5 ? 2026 : a + 10;
+			return `<line x1="${x(a)}" x2="${x(z)}" y1="${y(d[key])}" y2="${y(d[key])}" stroke="${INK}" stroke-width="4"${dash ? ' stroke-dasharray="8 5"' : ''}${mark(d.d, [`${name}: ${pct(d[key])}`])}/>`;
+		}).join('');
+		return svg(W, H, b + step('median', 'Median') + step('mean', 'Mean', true));
+	},
+	'c-cer'(W) {
+		const cs = D.ceremonies, col = W / cs.length, sz = Math.max(3, Math.min(14, col - 2)), H = 10 * (sz + 2) + 130, base = H - 26;
+		const x = (c) => (c - cs[0].c) * col;
+		const changes = D.academy.changes;
+		let b = changes.map(([c], i) => `<line x1="${x(c) - 1}" x2="${x(c) - 1}" y1="${6 + i * 20}" y2="${base}" stroke="${INK}" stroke-width="2"/>`).join('');
+		b += changes.map(([c, l], i) => `<text x="${x(c) - 6}" y="${17 + i * 20}" class="lab" text-anchor="end" paint-order="stroke" stroke="${PAPER}" stroke-width="5">${l}</text>`).join('');
+		for (const { c, films } of cs) films.forEach((f, i) => {
+			b += `<rect x="${x(c) + (col - sz) / 2}" y="${base - (i + 1) * (sz + 2)}" width="${sz}" height="${sz}" fill="${f.s > 0.5 ? INK : PAPER}" stroke="${INK}" stroke-width="${sz > 6 ? 2 : 1}"${mark(f.t, [`${c} ceremony`, `${pct(f.s)} not in English`, ...(f.won ? ['Won'] : [])], f.slug)}/>`;
+		});
+		b += cs.filter(({ c }) => c % (W < 500 ? 20 : 10) === 0 || c === cs[0].c).map(({ c }) => tick(x(c) + col / 2, H - 6, c, 'middle')).join('');
+		return svg(W, H, b);
+	},
+	'c-intl'(W) {
+		const cs = D.ceremonies, col = W / cs.length, x = (c) => (c - cs[0].c) * col + col / 2, h = 120, y = (v) => h - 20 - v / 0.25 * (h - 50), pts = D.academy.international;
+		const first = pts[0][0], narrow = x(first) < 260;
+		let s = `<text class="lab" x="${narrow ? 0 : x(first) - 12}" y="${narrow ? 14 : y(0.1)}" text-anchor="${narrow ? 'start' : 'end'}">${narrow ? 'Academy members from abroad' : 'International members of the Academy'}</text>`;
+		if (!narrow) s += tick(x(first) - 12, y(0.1) + 18, 'not published before 2016', 'end');
+		s += grid(x(first), W, y(0), y(0)) + `<polyline fill="none" stroke="${INK}" stroke-width="2" points="${pts.map(([c, v]) => `${x(c)},${y(v)}`).join(' ')}"/>`;
+		s += pts.map(([c, v], i) => `<circle cx="${x(c)}" cy="${y(v)}" r="5" fill="${INK}" stroke="${PAPER}" stroke-width="2"${mark(String(c), [`${Math.round(v * 100)}% of members`])}/>`
+			+ ((narrow ? i === pts.length - 1 : i === 0 || i === 2 || i === pts.length - 1) ? tick(x(c), y(v) - 10, `${Math.round(v * 100)}%`, 'middle') : '')).join('');
+		return svg(W, h, s);
+	},
+	'c-imdb'(W) {
+		const buckets = [['Not heard', (s) => s === 0], ['Under 10 s', (s) => s > 0 && s < 10], ['10 s – 1 min', (s) => s >= 10 && s < 60], ['1–10 min', (s) => s >= 60 && s < 600], ['10 min +', (s) => s >= 600]];
+		// on a phone the labels go above the squares instead of beside them
+		const L = W < 600 ? 0 : 150, per = Math.max(10, Math.floor((W - L) / 12)), sz = Math.min(12, (W - L) / per - 2);
+		let yy = 6, b = '';
+		for (const [name, test] of buckets) {
+			const items = D.listed.filter((l) => test(l.sec)).sort((a, z) => a.sec - z.sec);
+			b += L ? `<text class="lab" x="0" y="${yy + 11}">${name}</text>${tick(0, yy + 27, items.length)}` : `<text class="lab" x="0" y="${yy + 11}">${name} <tspan font-weight="400">${items.length}</tspan></text>`;
+			if (!L) yy += 20;
+			items.forEach((l, i) => { b += `<rect x="${L + (i % per) * (sz + 2)}" y="${yy + Math.floor(i / per) * (sz + 2)}" width="${sz}" height="${sz}" fill="${l.sec >= 60 ? INK : PAPER}" stroke="${INK}" stroke-width="1.5"${mark(`${l.lang} in ${l.t} (${l.y})`, [l.sec ? mins(l.sec / 60) : 'not heard'], l.slug)}/>`; });
+			yy += Math.max(L ? 34 : 0, Math.ceil(items.length / per) * (sz + 2)) + 14;
+		}
+		return svg(W, yy, b);
+	},
+	'c-page'(W) {
+		const H = Math.round(Math.min(W, 380)), L = 44, B = 30, T = 8, R = 10;
+		const x = (v) => L + sq(Math.min(v, 0.1)) / sq(0.1) * (W - L - R), y = (v) => H - B - sq(v) * (H - B - T);
+		let b = [0, 0.01, 0.05, 0.1].map((t) => grid(x(t), x(t), T, H - B) + tick(x(t), H - B + 16, label(t), 'middle')).join('');
+		b += SHARE_TICKS.map((t) => grid(L, W - R, y(t), y(t)) + tick(L - 6, y(t) + 4, label(t), 'end')).join('');
+		b += `<polyline fill="none" stroke="${INK}" stroke-width="2" stroke-dasharray="6 5" points="${Array.from({ length: 21 }, (_, i) => `${x(i / 200)},${y(i / 200)}`).join(' ')}"/>${tick(x(0.1), y(0.1) + 18, 'same on page and screen', 'end')}`;
+		b += `<text class="lab" x="${W - R}" y="${H - 2}" text-anchor="end">In the script →</text><text class="lab" x="${L + 6}" y="${T + 12}">On screen ↑</text>`;
+		b += [...D.scripts].sort((a, z) => a.committed - z.committed).map((f) => `<circle cx="${x(f.p)}" cy="${y(f.m)}" r="5" fill="${f.committed ? INK : PAPER}" stroke="${f.committed ? PAPER : INK}" stroke-width="1.5"${mark(`${f.t} (${f.y})`, [`Script ${pct(f.p)}, screen ${pct(f.m)}`], f.slug)}/>`).join('');
+		return svg(W, H, b);
+	},
+	'c-pos'(W) {
+		const H = Math.round(Math.min(W * 0.8, 300)), L = 36, B = 26, T = 8, n = D.position.length, max = 0.08, bw = (W - L) / n;
+		const y = (v) => H - B - v / max * (H - B - T);
+		let b = [0, 0.02, 0.04, 0.06, 0.08].map((t) => grid(L, W, y(t), y(t)) + tick(L - 6, y(t) + 4, label(t), 'end')).join('');
+		b += D.position.map((v, i) => `<rect x="${L + i * bw + 1}" y="${y(v)}" width="${bw - 2}" height="${y(0) - y(v)}" fill="${INK}"${mark(`${i * 5}–${i * 5 + 5}% of the runtime`, [`${pct(v)} of the non-English talk`])}/>`).join('');
+		b += `<line x1="${L}" x2="${W}" y1="${y(1 / n)}" y2="${y(1 / n)}" stroke="${PAPER}" stroke-width="5"/><line x1="${L}" x2="${W}" y1="${y(1 / n)}" y2="${y(1 / n)}" stroke="${INK}" stroke-width="3" stroke-dasharray="8 5"/>`;
+		b += [['Opening', 'start'], ['Middle', 'middle'], ['End', 'end']].map(([l, a], i) => tick(L + i * (W - L) / 2, H - 6, l, a)).join('');
+		return svg(W, H, b);
+	},
+	'c-lang'(W) {
+		const top = D.languages.slice(0, 14), rest = D.languages.slice(14), L = W < 600 ? 104 : 150, rh = 24;
+		const rows = [...top, { name: `${rest.length} more`, eras: [0, 1, 2].map((i) => rest.reduce((s, l) => s + l.eras[i], 0)), total: rest.reduce((s, l) => s + l.total, 0) }];
+		const max = Math.max(...rows.map((l) => l.total)), x = (m) => m / max * (W - L - 70);
+		let b = '';
+		rows.forEach((l, r) => {
+			const yy = r * (rh + 6);
+			b += `<text class="lab" x="0" y="${yy + 17}">${esc(l.name)}</text>`;
+			let at = L;
+			l.eras.forEach((m, i) => {
+				if (m <= 0) return;
+				const w = Math.max(2, x(m));
+				b += `<rect x="${at}" y="${yy}" width="${w}" height="${rh}" fill="${ERA[i]}" stroke="${INK}" stroke-width="2"${mark(l.name, [['1970–1989', '1990–2009', '2010–2025'][i], mins(m)])}/>`;
+				at += w + 2;
+			});
+			b += tick(at + 6, yy + 17, mins(l.total));
+		});
+		return svg(W, rows.length * (rh + 6), b);
+	},
+	'c-conc'(W) {
+		const films = D.minutes, total = films.reduce((s, f) => s + f.min, 0), tenth = Math.round(D.dots.length / 10);
+		const topShare = films.slice(0, tenth).reduce((s, f) => s + f.min, 0) / total;
+		document.getElementById('conc-say').textContent = `All ${Math.round(total / 60)} hours not in English, one block per film, biggest first. The top ${tenth} films hold ${Math.round(topShare * 100)}%.`;
+		const H = 150, T = 34;
+		let at = 0, b = '';
+		films.forEach((f, i) => {
+			const w = f.min / total * W;
+			b += `<rect x="${at}" y="${T}" width="${Math.max(w - (w > 3 ? 2 : 0), 0.6)}" height="56" fill="${i < tenth ? INK : '#8a8a8a'}"${mark(`${f.t} (${f.y})`, [`${mins(f.min)} not in English`], f.slug)}/>`;
+			if (i < 3) b += `<line x1="${at + 1}" x2="${at + 1}" y1="${T + 56}" y2="${T + 66 + i * 16}" stroke="${INK}" stroke-width="2"/><text class="lab" x="${at + 5}" y="${T + 70 + i * 16}" paint-order="stroke" stroke="${PAPER}" stroke-width="4">${esc(f.t)}</text>`;
+			at += w;
+		});
+		const edge = topShare * W - 2;
+		b += `<line x1="0" x2="${edge}" y1="18" y2="18" stroke="${INK}" stroke-width="3"/><line x1="${edge}" x2="${edge}" y1="12" y2="${T - 4}" stroke="${INK}" stroke-width="3"/><text class="lab" x="0" y="12">Top ${tenth} films</text>`;
+		b += `<text class="lab" x="${W}" y="12" text-anchor="end">${films.length - tenth} more</text>`;
+		return svg(W, H, b);
+	},
+	'c-genre'(W) {
+		const L = 110, rh = 20, max = D.genres[0].share;
+		return svg(W, D.genres.length * (rh + 6), D.genres.map((g, i) => {
+			const yy = i * (rh + 6), w = g.share / max * (W - L - 60);
+			return `<text class="lab" x="0" y="${yy + 15}">${esc(g.name)}</text><rect x="${L}" y="${yy}" width="${Math.max(w, 2)}" height="${rh}" fill="${INK}"${mark(g.name, [`${g.n} films`, `${pct(g.share)} not in English`, `${g.oneMinute} with a minute or more`])}/>${tick(L + w + 6, yy + 15, pct(g.share))}`;
+		}).join(''));
+	},
+	'c-dir'(W) {
+		const L = W < 500 ? 130 : 180, rh = 22, x = (s) => L + sq(s) * (W - L - 10), H = D.directors.length * rh + 24, keep = L < 180 ? 16 : 24;
+		let b = SHARE_TICKS.filter((s) => W >= 500 || s !== 0.05).map((s) => grid(x(s), x(s), 0, H - 22) + tick(x(s), H - 6, label(s), 'middle')).join('');
+		D.directors.forEach((d, i) => {
+			const yy = i * rh + 11, name = d.name.length > keep ? `${d.name.slice(0, keep - 1)}…` : d.name;
+			b += `<text x="0" y="${yy + 5}" class="lab">${esc(name)}</text>${grid(L, W - 10, yy, yy)}`;
+			b += d.films.map((f) => `<circle cx="${x(f.s)}" cy="${yy}" r="6" fill="${ERA[eraOf(f.y)]}" stroke="${INK}" stroke-width="2"${mark(`${f.t} (${f.y})`, [d.name, `${pct(f.s)} not in English`], f.slug)}/>`).join('');
+		});
+		return svg(W, H, b);
+	},
+	'c-trust'(W) {
+		const L = 80, rh = 26, x = (v) => L + v * (W - L - (W < 500 ? 110 : 140));
+		let b = '';
+		D.trust.forEach((a, i) => {
+			const yy = i * (rh + 8), p = a.agree / a.clear;
+			b += `<text class="lab" x="0" y="${yy + 18}">${a.decade.replace(/-\d\d(\d\d)$/, '–$1')}</text><rect x="${L}" y="${yy}" width="${x(1) - L}" height="${rh}" fill="${PAPER}" stroke="${INK}" stroke-width="2"/>`;
+			b += `<rect x="${L}" y="${yy}" width="${x(p) - L}" height="${rh}" fill="${INK}"${mark(a.decade, [`${a.agree} of ${a.clear} clips agree, from ${a.films} films`, `Median talk left unsure: ${pct(a.uncertain)}`])}/>`;
+			b += tick(x(1) + 8, yy + 18, `${a.agree} of ${a.clear} (${Math.round(p * 100)}%)`);
+		});
+		return svg(W, D.trust.length * (rh + 8), b);
+	},
+};
+
+for (const [id, draw] of Object.entries(charts)) {
+	const el = document.getElementById(id);
+	watchSize(el, () => { el.innerHTML = draw(Math.round(el.clientWidth)); });
+}
+
+// The hover card follows the pointer; a click opens the mark's film. On touch, the first tap shows the card, the second opens it.
+// the site's .tip card, placed as film.js places it
+const tip = document.querySelector('.tip');
+let shown = null;
+function show(el, x, y) {
+	shown = el;
+	tip.innerHTML = el.dataset.tip;
+	tip.style.display = 'block';
+	tip.style.translate = `${Math.max(8, Math.min(x + 14, innerWidth - tip.offsetWidth - 8))}px ${y + 16 + tip.offsetHeight > innerHeight ? y - tip.offsetHeight - 10 : y + 16}px`;
+}
+const hide = () => { shown = null; tip.style.display = 'none'; };
+document.addEventListener('pointermove', (e) => {
+	if (e.pointerType !== 'mouse') return;
+	const el = e.target.closest?.('[data-tip]');
+	el ? show(el, e.clientX, e.clientY) : hide();
+});
+document.addEventListener('click', (e) => {
+	const el = e.target.closest?.('[data-tip]');
+	if (!el) return hide();
+	if (el.dataset.href && (shown === el || matchMedia('(hover: hover)').matches)) location.href = el.dataset.href;
+	else show(el, e.clientX, e.clientY);
+});
+addEventListener('scroll', () => { if (!matchMedia('(hover: hover)').matches) hide(); }, { passive: true });

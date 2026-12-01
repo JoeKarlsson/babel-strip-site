@@ -84,5 +84,11 @@ const slugs = new Set(films.map((f) => f.slug));
 if (slugs.size !== films.length) throw new Error('two films share a URL slug');
 films.sort((a, b) => a.year - b.year || a.title.localeCompare(b.title));
 // the dataset commit's date is when every page last changed: the sitemap's lastmod
-writeFileSync(join(out, 'films.json'), JSON.stringify({ commit: head, committed: git('show', '-s', '--format=%cs', head), films }));
+// how far to trust the labels, for the numbers page: hand labels against the pipeline, and the talk left unsure, by decade
+const confirm = json('analysis/confirm/results.json');
+const trust = {
+	agreement: Object.entries(confirm.hand_label_agreement_by_decade).map(([decade, v]) => ({ decade, films: v.films, clear: v.clear, agree: v.agree })),
+	uncertain: confirm.accuracy_by_decade.map((x) => ({ decade: x.decade, share: x.median_uncertain_share })),
+};
+writeFileSync(join(out, 'films.json'), JSON.stringify({ commit: head, committed: git('show', '-s', '--format=%cs', head), films, trust }));
 console.log(`${films.length} films from babel-strip-data@${head.slice(0, 7)}; every share matches analysis/shares.csv -> src/data/generated/`);
