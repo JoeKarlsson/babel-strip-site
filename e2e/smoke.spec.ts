@@ -138,8 +138,11 @@ test("the first screen's strip moves by keyboard, and its labels show once the p
 	await page.keyboard.press('End');
 	await expect(track).toHaveAttribute('aria-valuenow', '143');
 	await expect(page.locator('.hero .labs span.off')).toHaveCount(0);
+	// the film's link is the same element afterwards, so the hover prefetch Astro attached at load still applies
+	const filmLink = await page.locator('.hero .film a').elementHandle();
 	await page.getByRole('button', { name: 'Read another film' }).click();
 	await expect(page.getByRole('slider', { name: 'Minute of Inglourious Basterds' })).toBeVisible();
+	expect(await filmLink!.getAttribute('href')).toBe('/films/inglourious-basterds-2009/');
 });
 
 test('pinning a minute low on the screen scrolls it up out from under the dock', async ({ page, isMobile }) => {

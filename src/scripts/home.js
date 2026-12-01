@@ -96,7 +96,7 @@ dockStrip.addEventListener('click', (e) => { const r = dockStrip.getBoundingClie
 {
 	const hero = view.querySelector('.hero'), track = hero.querySelector('.track'), canvas = track.querySelector('canvas'), head = track.querySelector('.ph'), labs = hero.querySelector('.labs');
 	const img = hero.querySelector('.shot img'), timecode = hero.querySelector('.shot .tc'), caption = hero.querySelector('.shot .sub');
-	const reel = hero.dataset.films.split(' ').map((id) => byId[id]);
+	const reel = hero.dataset.films.split(' ').map((id) => byId[id]), filmLink = hero.querySelector('.film a');
 	let f = reel[0], shown = 0, m = 0, timer = 0;
 	const label = (ch) => ch === 'e' ? 'English' : ch === '.' ? 'no one talking' : langName(codeOf(ch));
 	// the same colours the strip uses, so each label's swatch says which blocks it means
@@ -144,7 +144,9 @@ dockStrip.addEventListener('click', (e) => { const r = dockStrip.getBoundingClie
 	function load(next) {
 		f = next;
 		img.srcset = stillSrcset(f); img.src = stillUrl(f); img.alt = `A still from ${f.title}`;
-		hero.querySelector('.film').innerHTML = `<a href="${filmPath(f.slug)}"><b>${escapeHtml(f.title)} (${f.year})</b></a>: ${f.minutes.length} blocks for ${f.minutes.length} minutes, ${pct(f.share)} of the talk not in English`;
+		// the same link element, with a new target: Astro's hover prefetch is attached to it once, at page load
+		filmLink.href = filmPath(f.slug); filmLink.firstChild.textContent = `${f.title} (${f.year})`;
+		filmLink.nextSibling.textContent = `: ${f.minutes.length} blocks for ${f.minutes.length} minutes, ${pct(f.share)} of the talk not in English`;
 		track.setAttribute('aria-label', `Minute of ${f.title}`); track.setAttribute('aria-valuemax', String(f.minutes.length - 1));
 		draw(); annotate(); at(0); play();
 	}

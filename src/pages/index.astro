@@ -36,9 +36,9 @@ const DESCRIPTION = 'Which language is spoken, minute by minute, in every Best P
 			<div><h1>Every minute of every Best Picture nominee, heard for its language</h1><p>351 films from 1970 to 2025, each drawn as a strip, one block per minute. Here's how to read one. <a href="/how-it-works/">How it was measured</a></p></div>
 			<div class="shot"><img src={stillUrl(lead, 800)} srcset={stillSrcset(lead)} sizes="(max-width: 760px) 100vw, 50vw" width="1280" height="720" fetchpriority="high" alt={`A still from ${lead.title}`} /><span class="tc">{hm(0)}</span><div class="sub" set:html={sayLanguage(lead.minutes[0], false)} /></div>
 		</div>
-		<div class="labs" aria-live="off"></div>
+		<div class="labs"></div>
 		<div class="track" tabindex="0" role="slider" aria-label={`Minute of ${lead.title}`} aria-valuemin="0" aria-valuemax={lead.minutes.length - 1} aria-valuenow="0" aria-valuetext={`0:00, ${sayLanguage(lead.minutes[0], false)}`}><canvas aria-hidden="true"></canvas><i class="ph"></i></div>
-		<div class="foot"><p class="film" aria-live="polite"><a href={filmPath(lead.slug)}><b>{lead.title} ({lead.year})</b></a>: {lead.minutes.length} blocks for {lead.minutes.length} minutes, {pct(lead.share)} of the talk not in English</p><div class="btns"><button type="button" data-next-film>Read another film</button><a class="to-wall" href="#wall">All 351 films</a></div></div>
+		<div class="foot"><p class="film" aria-live="polite"><a href={filmPath(lead.slug)}><b>{lead.title} ({lead.year})</b></a><span>: {lead.minutes.length} blocks for {lead.minutes.length} minutes, {pct(lead.share)} of the talk not in English</span></p><div class="btns"><button type="button" data-next-film>Read another film</button><a class="to-wall" href="#wall">All 351 films</a></div></div>
 	</section>
 	<div class="controls" id="wall">
 		<h2 class="sr-only">All 351 films</h2>
