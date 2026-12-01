@@ -7,6 +7,7 @@ import { pct } from '../../lib/format.mjs';
 <Base title="Genres" description="The Best Picture nominees from 1970 to 2025 by genre, and how much of each genre's dialogue isn't in English." nav="films">
 	<div class="lede"><h1>Genres</h1>
 		<p>Each tile is every nominee in the genre, one row per film. Most talk not in English first.</p></div>
+	<p class="film-key"><span><i class="bg-white"></i>English</span><span><i class="bg-ink"></i>Another language</span><span><i class="bg-e1"></i><i class="bg-e2"></i><i class="bg-e3"></i>No one talking</span><span><i class="bg-grey"></i>Film over</span></p>
 	<ul class="gtiles">
 		{genres.map((g) => (
 			<li><a href={genrePath(g.slug)}><b>{g.name}</b><span class="num"><strong>{pct(g.share)}</strong> not in English, {g.films.length} films</span><canvas data-wall={g.films.map((f) => f.id).join(' ')} aria-hidden="true"></canvas></a></li>

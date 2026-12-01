@@ -18,8 +18,11 @@ document.querySelectorAll('canvas[data-wall]').forEach((c) => {
 		const w = c.clientWidth, row = Math.min(MAX_ROW, WALL_HEIGHT / group.length), ctx = fit(c, w, WALL_HEIGHT), mw = w / index.maxMinutes;
 		ctx.fillStyle = css('--paper'); ctx.fillRect(0, 0, w, WALL_HEIGHT);
 		group.forEach((f, r) => {
-			ctx.fillStyle = css('--' + eraOf(f.year)[2]); ctx.fillRect(0, r * row, f.minutes.length * mw, row);
-			[...f.minutes].forEach((ch, m) => { if (ch === '.') return; ctx.fillStyle = minuteColor(ch); ctx.fillRect(m * mw, r * row, mw + 0.35, row); });
+			// whole-pixel rows: a big genre's sub-pixel rows would blend into pastel
+			const top = Math.round(r * row), height = Math.max(1, Math.round((r + 1) * row) - top);
+			ctx.fillStyle = '#d4d4d4'; ctx.fillRect(0, top, w, height);
+			ctx.fillStyle = css('--' + eraOf(f.year)[2]); ctx.fillRect(0, top, f.minutes.length * mw, height);
+			[...f.minutes].forEach((ch, m) => { if (ch === '.') return; ctx.fillStyle = minuteColor(ch); ctx.fillRect(m * mw, top, mw + 0.35, height); });
 		});
 	});
 });

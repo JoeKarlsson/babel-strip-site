@@ -1,7 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import FilmRows from '../../components/FilmRows.astro';
-import { genres } from '../../lib/groups.mjs';
+import { genres, groupShare } from '../../lib/groups.mjs';
+import { films } from '../../lib/film-index.mjs';
 import { pct } from '../../lib/format.mjs';
 
 export function getStaticPaths() {
@@ -14,7 +15,8 @@ const most = [...g.films].sort((a, b) => b.share - a.share)[0];
 <Base title={`${g.name} nominees`} description={`The ${g.films.length} ${g.name} films nominated for Best Picture from 1970 to 2025: ${pct(g.share)} of their dialogue isn't in English.`} nav="films">
 	<div class="lede grouphead"><div><p class="kicker"><a href="/genres/">Genres</a></p><h1>{g.name}</h1>
 		<p>{g.films.length} nominees, oldest first. The most not in English: {most.title}, {pct(most.share)}.</p></div>
-		<p class="bigstat"><strong>{pct(g.share)}</strong> of their talk isn't in English</p></div>
+		<p class="bigstat"><strong>{pct(g.share)}</strong> of their talk isn't in English, against {pct(groupShare(films))} across all 351</p></div>
+	<p class="film-key"><span><i class="bg-white"></i>English</span><span><i class="bg-ink"></i>Another language</span><span><i class="bg-e1"></i><i class="bg-e2"></i><i class="bg-e3"></i>No one talking</span><span><i class="bg-grey"></i>Film over</span></p>
 	<FilmRows films={g.films} />
 	<script>
 		import '../../scripts/groups.js';

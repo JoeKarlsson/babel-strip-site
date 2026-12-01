@@ -37,7 +37,8 @@ export const minuteColor = (ch) => ch === 'e' ? css(TINT) : spotlight.char && ch
 /** A film's strip, `scaleTo` minutes wide (the longest film, to compare films; its own length otherwise) */
 export function drawStrip(canvas, f, w, h, scaleTo = f.minutes.length, playhead = -1) {
 	const band = eraOf(f.year)[2], ctx = fit(canvas, w, h), mw = w / scaleTo, ms = f.minutes;
-	ctx.fillStyle = css('--paper'); ctx.fillRect(0, 0, w, h);
+	// past the film's end in grey, as zoomStrip does: paper would read as more English
+	ctx.fillStyle = '#d4d4d4'; ctx.fillRect(0, 0, w, h);
 	ctx.fillStyle = css('--' + band); ctx.fillRect(0, 0, ms.length * mw, h);
 	for (let m = 0; m < ms.length;) {
 		let end = m + 1;

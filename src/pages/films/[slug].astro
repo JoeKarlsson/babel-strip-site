@@ -96,7 +96,7 @@ const description = `${f.title} (${f.year}): ${say} Its language minute by minut
 			<div class="stripwrap"><div class="labels"></div><canvas class="strip" tabindex="0" role="slider" aria-label="Moment in the film" aria-valuemin="0" aria-valuemax={Math.round(total)} aria-valuenow={Math.round(start)} aria-valuetext={`${hms(start)}, ${startCaption.replace(/<[^>]*>/g, ' ').trim()}`}></canvas><div class="playhead"></div></div>
 			<div class="hours"></div>
 			<div class="talkwrap"><p class="lane-title">How much is said <span>words spoken each minute</span></p><canvas class="talk" aria-hidden="true"></canvas><i class="talkhead"></i></div>
-			<p class="film-key"><span><i class="bg-white"></i>English</span><span><i class="hatch"></i>Unclear</span><span><i class="bg-band"></i>No one talking</span><span class="small">Every stretch of talking, to the second.</span></p>
+			<p class="film-key"><span><i class="bg-white"></i>English</span><span><i class="hatch"></i>Unclear</span><span><i class="bg-band"></i>No one talking</span></p>
 			<p class="hint"><span class="say-mouse">Move along</span><span class="say-touch">Touch</span> the strip to see what's spoken at each moment; the still shows it. <span class="say-mouse">Click</span><span class="say-touch">Tap</span> a language to light it up.</p>
 		</div>
 	</section>
@@ -122,7 +122,7 @@ const description = `${f.title} (${f.year}): ${say} Its language minute by minut
 		{topScenes.length > 0 && (
 			<section class="mod">
 				<h2>Its longest {topScenes.length === 1 ? 'scene' : 'scenes'} in another language</h2>
-				<p class="lead">{scenes.length === 1 ? 'One stretch' : `${scenes.length} stretches`} in all{scenes.length > 1 && `, ${shortScenes} of them under a minute`}. The longest, in the order they come:</p>
+				<p class="lead">{scenes.length === 1 ? 'One stretch.' : `${scenes.length} stretches, ${shortScenes} under a minute. The ${topScenes.length} longest, in order:`}</p>
 				<div class="saxis" aria-hidden="true">{topScenes.map((s, i) => <b class={fill(s.code)} data-left={(s.a / total) * 100} data-w={Math.max(((s.b - s.a) / total) * 100, 0.8)}><span>{i + 1}</span></b>)}</div>
 				<ol class="scards">
 					{topScenes.map((s, i) => (

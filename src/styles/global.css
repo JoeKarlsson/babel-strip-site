@@ -137,7 +137,7 @@ h2.sec { font-weight: 800; font-size: clamp(28px, 3vw, 40px); margin: 44px 0 6px
 .scards .fr { position: relative; display: block; aspect-ratio: 320 / 174; background: var(--ink); border-bottom: var(--rule); overflow: hidden; }
 .scards .fr img { width: 100%; height: 100%; object-fit: cover; }
 .scards .fr .sub { font-size: 15px; bottom: 6%; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.scards .quote { padding: 10px 12px 0; font-size: 17px; font-style: italic; }
+.scards .quote { padding: 10px 12px 0; font-size: 17px; }
 .scards .when { margin-top: auto; padding: 8px 12px 10px; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; max-width: 1000px; }
 .chips { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
@@ -368,7 +368,7 @@ footer .reel canvas { height: 40px; }
 .filmlist li { break-inside: avoid; margin: 0 0 4px; }
 
 /* genre and director pages */
-.gtiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.gtiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; }
 .gtiles a { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 12px 14px 14px; border: var(--rule); text-decoration: none; background: var(--paper); }
 .gtiles a:hover, .gtiles a:focus-visible { background: var(--e3); }
 .gtiles b { font-size: 24px; line-height: 1.1; }
@@ -377,7 +377,8 @@ footer .reel canvas { height: 40px; }
 .gtiles canvas { display: block; width: 100%; margin-top: auto; border: 2px solid var(--ink); }
 .gnote { margin: 16px 0 48px; }
 .grouphead { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 24px; align-items: end; margin-bottom: 18px; }
-.grouphead .kicker { margin: 36px 0 0; font-weight: 700; font-size: 17px; }
+.grouphead .kicker { margin: 24px 0 0; font-weight: 700; font-size: 17px; }
+.grouphead .kicker a { display: inline-block; padding-block: 12px; }
 .grouphead h1 { margin-top: 4px; }
 .bigstat { margin: 0 0 24px; font-size: 18px; }
 .bigstat strong { display: block; font-size: clamp(48px, 6vw, 88px); line-height: 1; }
@@ -406,4 +407,4 @@ footer .reel canvas { height: 40px; }
 .hc .award { font-size: 13px; padding: 1px 8px 1px 4px; }
 .hc .award svg { width: 15px; height: 15px; }
 .siblings a .sib-awards { position: absolute; left: 8px; top: 8px; z-index: 1; display: flex; }
-.frows .nm .award { margin-top: 4px; }
+.frows .nm .award { margin: 0 0 0 8px; }

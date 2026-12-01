@@ -53,7 +53,7 @@ function at(sec) {
 	talkhead.style.height = talk.offsetHeight + 'px';
 	talkhead.style.translate = talk.offsetLeft + talk.clientLeft + cur * (talk.clientWidth / total) - 1.5 + 'px 0';
 	c.setAttribute('aria-valuenow', String(Math.round(cur)));
-	c.setAttribute('aria-valuetext', `${hms(cur)}, ${sub.textContent}`);
+	c.setAttribute('aria-valuetext', `${hms(cur)}, ${sub.textContent}, ${page.talk[Math.floor(cur / 60)] ?? 0} words that minute`);
 }
 const hatchPattern = (ctx) => {
 	const tile = document.createElement('canvas');
