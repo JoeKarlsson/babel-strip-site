@@ -150,6 +150,16 @@ test('pinning a minute low on the screen scrolls it up out from under the dock',
 	expect(await page.evaluate(([px, py]) => document.elementFromPoint(px, py)?.closest('.dock') === null, [x, y - moved])).toBe(true);
 });
 
+test("the wall's strips have their final height before they're drawn", async ({ page }) => {
+	await page.goto('/');
+	const heights = () => page.$$eval('canvas[data-era]', (cs) => cs.map((c) => Math.round(c.getBoundingClientRect().height)));
+	const beforeDrawing = await heights();
+	await page.locator('canvas[data-era]').last().scrollIntoViewIfNeeded();
+	// an undrawn canvas keeps the browser's default 300 px bitmap width
+	await expect.poll(() => page.$$eval('canvas[data-era]', (cs) => cs.every((c) => c.width !== 300))).toBe(true);
+	expect(await heights()).toEqual(beforeDrawing);
+});
+
 test("the other nominees' stills keep their 16:9 shape", async ({ page }) => {
 	await page.goto('/films/parasite-2019/');
 	const still = page.locator('.siblings img').first();

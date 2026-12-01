@@ -230,6 +230,7 @@ function renderWall() {
 	});
 	// the wall's 351 strips are the page's heaviest drawing: done once it nears the screen, not during load
 	const wall = stage.querySelector('.wall');
+	canvases.forEach((c, i) => { c.style.height = groups[i].length * ROW + 'px'; }); // final height before the late draw, so nothing jumps
 	nearScreen(wall).then(() => { if (wall.isConnected) watchStage(wall, draw); });
 	const minuteOf = (c, e, f) => Math.max(0, Math.min(f.minutes.length - 0.01, (e.clientX - c.getBoundingClientRect().left) / (c.clientWidth / MAXMIN)));
 	const at = (c, e) => {
