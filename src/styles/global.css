@@ -201,7 +201,7 @@ h2.sec { font-weight: 800; font-size: clamp(28px, 3vw, 40px); margin: 44px 0 6px
 /* R6 guess first */
 .guess .q { font-size: clamp(22px, 2.4vw, 32px); font-weight: 800; line-height: 1.15; margin: 0 0 16px; max-width: 30ch; }
 .gbar, .rbar { position: relative; height: 56px; border: var(--rule); background: var(--t1); cursor: ew-resize; touch-action: pan-y; }
-.gbar:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.gbar:has(.range:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
 .gbar i, .rbar i { position: absolute; inset: 0; transform-origin: left; background: var(--ink); }
 .gbar span, .rbar span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-weight: 800; font-size: 20px; color: var(--paper); mix-blend-mode: difference; } /* design-ok: label stays readable over both the ink fill and the tint */
 .rbar { background: var(--e3); cursor: default; margin-top: 18px; }
@@ -237,7 +237,7 @@ button:active:not(:disabled), .dock a:active { scale: 0.97; }
 .hero .labs small i { width: 16px; height: 12px; border: 2px solid var(--ink); flex: none; }
 .hero .labs span.flip small { flex-direction: row-reverse; }
 .hero .track { position: relative; cursor: ew-resize; touch-action: pan-y; }
-.hero .track:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+.hero .track:has(.range:focus-visible) { outline: 3px solid var(--ink); outline-offset: 4px; }
 .hero .track canvas { display: block; width: 100%; height: 114px; border: 2px solid var(--ink); }
 .hero .ph { position: absolute; top: -10px; bottom: -10px; width: 3px; margin-left: -1px; background: var(--ink); left: 0; pointer-events: none; }
 .hero .ph::after { content: ''; position: absolute; top: -8px; left: -6px; border: 7px solid transparent; border-top-color: var(--ink); }
@@ -410,3 +410,8 @@ footer .reel canvas { height: 40px; }
 .siblings a .sib-awards { position: absolute; left: 8px; top: 8px; z-index: 1; display: flex; }
 .frows .nm .award { margin: 0 0 0 8px; }
 .wallnote { margin: 12px 0 0; font-weight: 600; }
+
+/* each strip's native range input: invisible over its strip, so the keyboard and screen readers (VoiceOver's swipe up
+   and down included) get a real slider while the pointer keeps the canvas's hover and drag; the focus ring shows on the strip */
+.range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.stripwrap:has(.range:focus-visible) canvas.strip { outline: 3px solid var(--ink); outline-offset: 2px; }

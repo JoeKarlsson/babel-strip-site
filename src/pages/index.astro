@@ -40,7 +40,7 @@ const DESCRIPTION = 'Which language is spoken, minute by minute, in every Best P
 			<div class="shot"><img src={stillUrl(lead, 800)} srcset={stillSrcset(lead)} sizes="(max-width: 760px) 100vw, 50vw" width="1280" height="720" fetchpriority="high" alt={`A still from ${lead.title}`} /><span class="tc">{hm(0)}</span><div class="sub" set:html={sayLanguage(lead.minutes[0], false)} /></div>
 		</div>
 		<div class="labs"></div>
-		<div class="track" tabindex="0" role="slider" aria-label={`Minute of ${lead.title}`} aria-valuemin="0" aria-valuemax={lead.minutes.length - 1} aria-valuenow="0" aria-valuetext={`0:00, ${sayLanguage(lead.minutes[0], false)}`}><canvas aria-hidden="true"></canvas><i class="ph"></i></div>
+		<div class="track"><canvas aria-hidden="true"></canvas><i class="ph"></i><input type="range" class="range" min="0" max={lead.minutes.length - 1} step="1" value="0" aria-label={`Minute of ${lead.title}`} aria-valuetext={`0:00, ${sayLanguage(lead.minutes[0], false)}`} /></div>
 		<div class="foot"><p class="film" aria-live="polite"><a href={filmPath(lead.slug)}><b>{lead.title} ({lead.year})</b></a><span>: {lead.minutes.length} blocks for {lead.minutes.length} minutes, {pct(lead.share)} of the talk not in English</span></p><div class="btns"><button type="button" data-next-film>Read another film</button><a class="to-wall" href="#wall">All 351 films</a></div></div>
 	</section>
 	<div class="controls" id="wall">
@@ -58,7 +58,7 @@ const DESCRIPTION = 'Which language is spoken, minute by minute, in every Best P
 		<h2>Guess first</h2>
 		<div class="body">
 			<p class="q">How much of the dialogue in <b data-gt>{focus.title} ({focus.year})</b> isn't in English?</p>
-			<div class="gbar" tabindex="0" role="slider" aria-label="Your guess, percent of the dialogue not in English" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><i></i><span>Your guess: 50%</span></div>
+			<div class="gbar"><i></i><span aria-hidden="true">Your guess: 50%</span><input type="range" class="range" min="0" max="100" step="5" value="50" aria-label="Your guess, percent of the dialogue not in English" aria-valuetext="50%" /></div>
 			<p class="ghint">Drag the bar, or use the arrow keys, then check.</p>
 			<div class="gbtns"><button type="button" data-check>Show me</button><button type="button" data-another>Another film</button></div>
 			<div class="reveal" hidden><div class="rbar"><i></i><span></span></div><canvas aria-hidden="true"></canvas><p class="verdict"></p></div>

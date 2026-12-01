@@ -19,7 +19,7 @@ view.querySelectorAll('[data-left]').forEach((el) => { el.style.left = el.datase
 
 // ---------- the strip, the playhead and the still's caption ----------
 const screen = view.querySelector('.screen'), sub = screen.querySelector('.sub'), tc = screen.querySelector('.tc');
-const c = view.querySelector('canvas.strip'), wrap = view.querySelector('.stripwrap'), playhead = view.querySelector('.playhead');
+const c = view.querySelector('canvas.strip'), range = view.querySelector('.stripwrap .range'), wrap = view.querySelector('.stripwrap'), playhead = view.querySelector('.playhead');
 const labels = view.querySelector('.labels'), hours = view.querySelector('.hours');
 const talk = view.querySelector('canvas.talk'), talkhead = view.querySelector('.talkhead');
 const minuteCodes = minuteLanguages(windows.map(([start, end, label]) => ({ start, end, label })), total);
@@ -62,8 +62,8 @@ function at(sec) {
 	talkhead.style.display = 'block';
 	talkhead.style.height = talk.offsetHeight + 'px';
 	talkhead.style.translate = talk.offsetLeft + talk.clientLeft + cur * (talk.clientWidth / total) - 1.5 + 'px 0';
-	c.setAttribute('aria-valuenow', String(Math.round(cur)));
-	c.setAttribute('aria-valuetext', `${hms(cur)}, ${plainCaption(sub.innerHTML)}, ${page.talk[Math.floor(cur / 60)] ?? 0} words that minute`);
+	range.value = String(Math.round(cur));
+	range.setAttribute('aria-valuetext', `${hms(cur)}, ${plainCaption(sub.innerHTML)}, ${page.talk[Math.floor(cur / 60)] ?? 0} words that minute`);
 }
 const hatchPattern = (ctx) => {
 	const tile = document.createElement('canvas');
@@ -130,12 +130,8 @@ for (const lane of [c, talk]) {
 	lane.addEventListener('pointermove', scrub);
 	lane.addEventListener('pointerdown', scrub);
 }
-c.addEventListener('keydown', (e) => {
-	const delta = { ArrowLeft: -10, ArrowDown: -10, ArrowRight: 10, ArrowUp: 10, PageDown: 60, PageUp: -60 }[e.key];
-	if (delta) { e.preventDefault(); move(cur + delta); }
-	if (e.key === 'Home') { e.preventDefault(); move(0); }
-	if (e.key === 'End') { e.preventDefault(); move(total - 1); }
-});
+// the keyboard and screen readers move the strip through its native range input; the pointer works on the canvas
+range.addEventListener('input', () => move(+range.value));
 
 // a language's name lights it on the strip, and each click after steps to its next scene
 view.addEventListener('click', (e) => {

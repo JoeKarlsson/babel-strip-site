@@ -140,10 +140,10 @@ test("the first screen's strip moves by keyboard, and its labels show once the p
 	const track = page.getByRole('slider', { name: 'Minute of Babel' });
 	await track.focus();
 	await page.keyboard.press('Home');
-	await expect(track).toHaveAttribute('aria-valuenow', '0');
+	await expect(track).toHaveValue('0');
 	await expect(page.locator('.hero .labs span:not(.off)')).toHaveCount(1);
 	await page.keyboard.press('End');
-	await expect(track).toHaveAttribute('aria-valuenow', '143');
+	await expect(track).toHaveValue('143');
 	await expect(page.locator('.hero .labs span.off')).toHaveCount(0);
 	// the film's link is the same element afterwards, so the hover prefetch Astro attached at load still applies
 	const filmLink = await page.locator('.hero .film a').elementHandle();
@@ -241,7 +241,7 @@ test("a film page's words-per-minute lane moves the playhead too", async ({ page
 	await lane.scrollIntoViewIfNeeded();
 	const box = (await lane.boundingBox())!;
 	await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-	await expect(page.locator('canvas.strip')).toHaveAttribute('aria-valuenow', /^(5[0-9]{3}|6[0-1][0-9]{2})$/);
+	await expect(page.locator('.stripwrap .range')).toHaveValue(/^(5[0-9]{3}|6[0-1][0-9]{2})$/);
 });
 
 test("a scene card moves the still to that minute's saved frame and the film's own subtitle", async ({ page }) => {
@@ -254,7 +254,23 @@ test("a scene card moves the still to that minute's saved frame and the film's o
 
 test("the strip's spoken value reads a subtitle as text, apostrophes and all", async ({ page }) => {
 	await page.goto('/films/anatomy-of-a-fall-2023/');
-	const value = await page.locator('canvas.strip').getAttribute('aria-valuetext');
+	const value = await page.locator('.stripwrap .range').getAttribute('aria-valuetext');
 	expect(value).not.toMatch(/&(amp|#39|lt|gt|quot);/);
 	expect(value).toMatch(/, in French, \d+ words that minute$/);
+});
+
+test('the film strip and the guess bar are native sliders the keyboard moves', async ({ page }) => {
+	await page.goto('/films/roma-2018/');
+	const strip = page.getByRole('slider', { name: 'Moment in the film' });
+	await strip.focus();
+	await page.keyboard.press('Home');
+	await expect(strip).toHaveValue('0');
+	await page.keyboard.press('ArrowRight');
+	await expect(strip).toHaveValue('10');
+	await expect(page.locator('.screen .tc')).toHaveText(/^0:00:10 of /);
+	await page.goto('/');
+	const guess = page.getByRole('slider', { name: /Your guess/ });
+	await guess.focus();
+	await page.keyboard.press('End');
+	await expect(page.locator('.gbar span')).toHaveText('Your guess: 100%');
 });

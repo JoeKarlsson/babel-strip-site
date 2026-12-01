@@ -95,7 +95,7 @@ dockStrip.addEventListener('click', (e) => { const r = dockStrip.getBoundingClie
 
 // ---------- the first screen: how to read one strip (DECISIONS.md) ----------
 {
-	const hero = view.querySelector('.hero'), track = hero.querySelector('.track'), canvas = track.querySelector('canvas'), head = track.querySelector('.ph'), labs = hero.querySelector('.labs');
+	const hero = view.querySelector('.hero'), track = hero.querySelector('.track'), range = track.querySelector('.range'), canvas = track.querySelector('canvas'), head = track.querySelector('.ph'), labs = hero.querySelector('.labs');
 	const img = hero.querySelector('.shot img'), timecode = hero.querySelector('.shot .tc'), caption = hero.querySelector('.shot .sub');
 	const reel = hero.dataset.films.split(' ').map((id) => byId[id]), filmLink = hero.querySelector('.film a');
 	let f = reel[0], shown = 0, m = 0, timer = 0;
@@ -125,7 +125,7 @@ dockStrip.addEventListener('click', (e) => { const r = dockStrip.getBoundingClie
 		// by transform, not left: moving it fifteen times a second shouldn't re-lay out the page each time
 		head.style.translate = `${canvas.clientLeft + ((i + 0.5) / f.minutes.length) * canvas.clientWidth}px 0`;
 		timecode.textContent = hm(i); caption.textContent = words;
-		track.setAttribute('aria-valuenow', String(i)); track.setAttribute('aria-valuetext', `${hm(i)}, ${words}`);
+		range.value = String(i); range.setAttribute('aria-valuetext', `${hm(i)}, ${words}`);
 		labs.querySelectorAll('span').forEach((s) => s.classList.toggle('off', +s.dataset.m > i));
 	}
 	const stop = () => clearInterval(timer);
@@ -137,18 +137,14 @@ dockStrip.addEventListener('click', (e) => { const r = dockStrip.getBoundingClie
 		// the same link element, with a new target: Astro's hover prefetch is attached to it once, at page load
 		filmLink.href = filmPath(f.slug); filmLink.firstChild.textContent = `${f.title} (${f.year})`;
 		filmLink.nextSibling.textContent = `: ${f.minutes.length} blocks for ${f.minutes.length} minutes, ${pct(f.share)} of the talk not in English`;
-		track.setAttribute('aria-label', `Minute of ${f.title}`); track.setAttribute('aria-valuemax', String(f.minutes.length - 1));
+		range.setAttribute('aria-label', `Minute of ${f.title}`); range.max = String(f.minutes.length - 1);
 		draw(); annotate(); at(0); play();
 	}
 	const fromPointer = (e) => { stop(); const r = canvas.getBoundingClientRect(); at(Math.max(0, Math.min(f.minutes.length - 1, Math.floor(((e.clientX - r.left) / r.width) * f.minutes.length)))); };
 	track.addEventListener('pointermove', fromPointer);
 	track.addEventListener('pointerdown', fromPointer);
-	track.addEventListener('keydown', (e) => {
-		const step = { ArrowLeft: -1, ArrowRight: 1, PageDown: -10, PageUp: 10 }[e.key], end = { Home: 0, End: f.minutes.length - 1 }[e.key];
-		if (step === undefined && end === undefined) return;
-		e.preventDefault(); stop();
-		at(end ?? Math.max(0, Math.min(f.minutes.length - 1, m + step)));
-	});
+	// the keyboard and screen readers move the strip through its native range input; the pointer works on the canvas
+	range.addEventListener('input', () => { stop(); at(+range.value); });
 	hero.querySelector('[data-next-film]').addEventListener('click', () => load(reel[++shown % reel.length]));
 	watchSize(track, () => { draw(); annotate(); at(m); });
 	play();
@@ -157,25 +153,20 @@ dockStrip.addEventListener('click', (e) => { const r = dockStrip.getBoundingClie
 // ---------- Guess first, then see the strip ----------
 {
 	const GUESSABLE = films.filter((f) => f.share > 0.03 && f.share < 0.97);
-	const gbar = view.querySelector('.gbar'), reveal = view.querySelector('.reveal');
+	const gbar = view.querySelector('.gbar'), grange = gbar.querySelector('.range'), reveal = view.querySelector('.reveal');
 	let guessFilm = byId.tt0071562, guess = 50;
 	const setGuess = (value) => {
 		guess = Math.max(0, Math.min(100, Math.round(value)));
 		gbar.querySelector('i').style.scale = `${guess / 100} 1`;
 		gbar.querySelector('span').textContent = `Your guess: ${guess}%`;
-		gbar.setAttribute('aria-valuenow', String(guess));
-		gbar.setAttribute('aria-valuetext', `${guess}%`);
+		grange.value = String(guess);
+		grange.setAttribute('aria-valuetext', `${guess}%`);
 	};
 	const newGuess = (f) => { guessFilm = f; view.querySelector('[data-gt]').textContent = `${f.title} (${f.year})`; reveal.hidden = true; setGuess(50); };
 	const fromPointer = (e) => { const r = gbar.getBoundingClientRect(); setGuess(((e.clientX - r.left) / r.width) * 100); };
 	gbar.addEventListener('pointerdown', (e) => { gbar.setPointerCapture(e.pointerId); fromPointer(e); });
 	gbar.addEventListener('pointermove', (e) => { if (e.buttons) fromPointer(e); });
-	gbar.addEventListener('keydown', (e) => {
-		if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); setGuess(guess + 5); }
-		if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); setGuess(guess - 5); }
-		const jump = { Home: 0, End: 100, PageUp: guess + 20, PageDown: guess - 20 }[e.key];
-		if (jump !== undefined) { e.preventDefault(); setGuess(jump); }
-	});
+	grange.addEventListener('input', () => setGuess(+grange.value));
 	view.querySelector('[data-check]').addEventListener('click', () => {
 		const real = guessFilm.share * 100, off = Math.round(guess - real);
 		reveal.hidden = false;
