@@ -23,8 +23,7 @@ function showCard(f, m, x, below, above = below) {
 	const zoom = card.querySelector('canvas'), [z0, z1] = zoomStrip(zoom, f, m, zoom.clientWidth, 26);
 	card.querySelector('.zoom').textContent = `Close-up, ${hm(z0)} to ${hm(z1)}. The lifted row shows the whole film.`;
 	const w = card.offsetWidth, h = card.offsetHeight;
-	card.style.left = Math.max(8, Math.min(x - w / 2, innerWidth - w - 16)) + 'px';
-	card.style.top = (below + h + 16 <= innerHeight ? below : Math.max(8, above - h)) + 'px';
+	card.style.translate = `${Math.max(8, Math.min(x - w / 2, innerWidth - w - 16))}px ${below + h + 16 <= innerHeight ? below : Math.max(8, above - h)}px`;
 }
 // The card's film-wide parts, built once per film; moving along the same film only changes the minute
 function buildCard(f) {
@@ -140,9 +139,10 @@ view.querySelectorAll('.hero .still').forEach((still) => {
 	let guessFilm = byId.tt0071562, guess = 50;
 	const setGuess = (value) => {
 		guess = Math.max(0, Math.min(100, Math.round(value)));
-		gbar.querySelector('i').style.width = guess + '%';
+		gbar.querySelector('i').style.scale = `${guess / 100} 1`;
 		gbar.querySelector('span').textContent = `Your guess: ${guess}%`;
 		gbar.setAttribute('aria-valuenow', String(guess));
+		gbar.setAttribute('aria-valuetext', `${guess}%`);
 	};
 	const newGuess = (f) => { guessFilm = f; view.querySelector('[data-gt]').textContent = `${f.title} (${f.year})`; reveal.hidden = true; setGuess(50); };
 	const fromPointer = (e) => { const r = gbar.getBoundingClientRect(); setGuess(((e.clientX - r.left) / r.width) * 100); };
@@ -157,7 +157,7 @@ view.querySelectorAll('.hero .still').forEach((still) => {
 	view.querySelector('[data-check]').addEventListener('click', () => {
 		const real = guessFilm.share * 100, off = Math.round(guess - real);
 		reveal.hidden = false;
-		reveal.querySelector('i').style.width = real + '%';
+		reveal.querySelector('i').style.scale = `${real / 100} 1`;
 		reveal.querySelector('span').textContent = `Actually: ${pct(guessFilm.share)}`;
 		const c = reveal.querySelector('canvas'); drawStrip(c, guessFilm, c.clientWidth, 40);
 		reveal.querySelector('.verdict').textContent = Math.abs(off) <= 5 ? 'Within 5 points. Nice ear.' : `${Math.abs(off)} points ${off > 0 ? 'too high' : 'too low'}. The strip below is every minute of it.`;

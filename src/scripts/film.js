@@ -129,8 +129,7 @@ view.querySelectorAll('.scenes [data-a]').forEach((b) => b.addEventListener('cli
 const tip = document.querySelector('.tip');
 const showTip = (html, x, y) => {
 	tip.innerHTML = html; tip.style.display = 'block';
-	tip.style.left = Math.min(x + 14, innerWidth - tip.offsetWidth - 8) + 'px';
-	tip.style.top = (y + 16 + tip.offsetHeight > innerHeight ? y - tip.offsetHeight - 10 : y + 16) + 'px';
+	tip.style.translate = `${Math.min(x + 14, innerWidth - tip.offsetWidth - 8)}px ${y + 16 + tip.offsetHeight > innerHeight ? y - tip.offsetHeight - 10 : y + 16}px`;
 };
 const hideTip = () => { tip.style.display = 'none'; };
 
