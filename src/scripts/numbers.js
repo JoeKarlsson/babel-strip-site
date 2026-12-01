@@ -1,7 +1,10 @@
 // The numbers page's charts: SVG drawn at the chart's own width, redrawn when it changes. Every mark has a hover card
 // and opens its film.
-import { css, watchSize } from './strip.js';
-import { escapeHtml as esc, filmPath, pct } from '../lib/format.mjs';
+import { css, drawStrip, watchSize } from './strip.js';
+import { loadFilmIndex } from './film-index.js';
+import { escapeHtml as esc, filmPath, pct, stillUrl } from '../lib/format.mjs';
+import { langName } from '../lib/languages.mjs';
+import { awardsHtml } from '../lib/awards.mjs';
 
 const D = JSON.parse(document.getElementById('numbers-data').textContent);
 const INK = css('--ink'), PAPER = css('--paper'), ERA = [css('--e1'), css('--e2'), css('--e3')];
@@ -11,18 +14,19 @@ const eraOf = (y) => y < 1990 ? 0 : y < 2010 ? 1 : 2;
 const sq = Math.sqrt;
 const SHARE_TICKS = [0, 0.01, 0.05, 0.1, 0.25, 0.5, 1];
 const label = (s) => `${Math.round(s * 1000) / 10}%`;
-/** a mark's hover card (title, then lines) and the film it opens */
-const mark = (title, lines, slug) => ` data-tip="${esc(`<b>${esc(title)}</b>${lines.map(esc).join('<br>')}`)}"${slug ? ` data-href="${filmPath(slug)}"` : ''}`;
+/** a mark's hover text (title, then lines); a film's mark also names the film, whose card shows instead */
+const mark = (title, lines, slug) => ` data-tip="${esc(`<b>${esc(title)}</b>${lines.map(esc).join('<br>')}`)}"${slug ? ` data-slug="${slug}" data-line="${esc(lines.join('. '))}"` : ''}`;
 const svg = (w, h, body) => `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">${body}</svg>`;
 const grid = (x1, x2, y1, y2) => `<line x1="${x1}" x2="${x2}" y1="${y1}" y2="${y2}" stroke="${INK}" stroke-opacity="0.15"/>`;
 const tick = (x, y, text, anchor = 'start') => `<text class="tick" x="${x}" y="${y}" text-anchor="${anchor}">${text}</text>`;
 
 const charts = {
 	'c-year'(W) {
-		const H = Math.round(Math.max(260, Math.min(420, W * 0.4))), L = 48, R = 8, T = 10, B = 28;
+		const H = Math.round(Math.max(260, Math.min(420, W * 0.4))), L = 48, R = 8, T = 26, B = 28;
 		const x = (y) => L + (y - 1970) / 56 * (W - L - R), y = (s) => T + (1 - sq(s)) * (H - T - B);
 		let b = [[1970, 1990], [1990, 2010], [2010, 2026]].map(([a, z], i) => `<rect x="${x(a)}" y="${T}" width="${x(z) - x(a)}" height="${H - T - B}" fill="${ERA[i]}" opacity="0.25"/>`).join('');
 		b += SHARE_TICKS.map((s) => grid(L, W - R, y(s), y(s)) + tick(L - 6, y(s) + 4, label(s), 'end')).join('');
+		b += `<text class="axis-title" x="0" y="12">Share of the film's talk not in English ↑</text><text class="axis-title" x="${W - R}" y="${H - 8}" text-anchor="end">${W < 500 ? '' : 'Released →'}</text>`;
 		b += (W < 500 ? [1970, 1990, 2010] : [1970, 1980, 1990, 2000, 2010, 2020]).map((d) => tick(x(d), H - 8, d)).join('');
 		// a steady spread inside each year, so films of one year don't stack on one line
 		const jitter = (id) => ([...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7) % 100) / 100 - 0.5;
@@ -64,7 +68,7 @@ const charts = {
 			const items = D.listed.filter((l) => test(l.sec)).sort((a, z) => a.sec - z.sec);
 			b += L ? `<text class="lab" x="0" y="${yy + 11}">${name}</text>${tick(0, yy + 27, items.length)}` : `<text class="lab" x="0" y="${yy + 11}">${name} <tspan font-weight="400">${items.length}</tspan></text>`;
 			if (!L) yy += 20;
-			items.forEach((l, i) => { b += `<rect x="${L + (i % per) * (sz + 2)}" y="${yy + Math.floor(i / per) * (sz + 2)}" width="${sz}" height="${sz}" fill="${l.sec >= 60 ? INK : PAPER}" stroke="${INK}" stroke-width="1.5"${mark(`${l.lang} in ${l.t} (${l.y})`, [l.sec ? mins(l.sec / 60) : 'not heard'], l.slug)}/>`; });
+			items.forEach((l, i) => { b += `<rect x="${L + (i % per) * (sz + 2)}" y="${yy + Math.floor(i / per) * (sz + 2)}" width="${sz}" height="${sz}" fill="${l.sec >= 60 ? INK : PAPER}" stroke="${INK}" stroke-width="1.5"${mark(`${l.lang} in ${l.t} (${l.y})`, [`${l.lang} on IMDb's list: ${l.sec ? `heard ${mins(l.sec / 60)}` : 'never heard'}`], l.slug)}/>`; });
 			yy += Math.max(L ? 34 : 0, Math.ceil(items.length / per) * (sz + 2)) + 14;
 		}
 		return svg(W, yy, b);
@@ -80,11 +84,12 @@ const charts = {
 		return svg(W, H, b);
 	},
 	'c-pos'(W) {
-		const H = Math.round(Math.min(W * 0.8, 300)), L = 36, B = 26, T = 8, n = D.position.length, max = 0.08, bw = (W - L) / n;
+		const H = Math.round(Math.min(W * 0.8, 300)), L = 36, B = 26, T = 24, n = D.position.length, max = 0.08, bw = (W - L) / n;
 		const y = (v) => H - B - v / max * (H - B - T);
 		let b = [0, 0.02, 0.04, 0.06, 0.08].map((t) => grid(L, W, y(t), y(t)) + tick(L - 6, y(t) + 4, label(t), 'end')).join('');
 		b += D.position.map((v, i) => `<rect x="${L + i * bw + 1}" y="${y(v)}" width="${bw - 2}" height="${y(0) - y(v)}" fill="${INK}"${mark(`${i * 5}–${i * 5 + 5}% of the runtime`, [`${pct(v)} of the non-English talk`])}/>`).join('');
 		b += `<line x1="${L}" x2="${W}" y1="${y(1 / n)}" y2="${y(1 / n)}" stroke="${PAPER}" stroke-width="5"/><line x1="${L}" x2="${W}" y1="${y(1 / n)}" y2="${y(1 / n)}" stroke="${INK}" stroke-width="3" stroke-dasharray="8 5"/>`;
+		b += `<text class="axis-title" x="0" y="12">Share of the non-English talk ↑</text>`;
 		b += [['Opening', 'start'], ['Middle', 'middle'], ['End', 'end']].map(([l, a], i) => tick(L + i * (W - L) / 2, H - 6, l, a)).join('');
 		return svg(W, H, b);
 	},
@@ -132,8 +137,9 @@ const charts = {
 		}).join(''));
 	},
 	'c-dir'(W) {
-		const L = W < 500 ? 130 : 180, rh = 22, x = (s) => L + sq(s) * (W - L - 10), H = D.directors.length * rh + 24, keep = L < 180 ? 16 : 24;
-		let b = SHARE_TICKS.filter((s) => W >= 500 || s !== 0.05).map((s) => grid(x(s), x(s), 0, H - 22) + tick(x(s), H - 6, label(s), 'middle')).join('');
+		const L = W < 500 ? 130 : 180, rh = 22, x = (s) => L + sq(s) * (W - L - 10), H = D.directors.length * rh + 44, keep = L < 180 ? 16 : 24;
+		let b = SHARE_TICKS.filter((s) => W >= 500 || s !== 0.05).map((s) => grid(x(s), x(s), 0, H - 42) + tick(x(s), H - 26, label(s), 'middle')).join('');
+		b += `<text class="axis-title" x="${W - 10}" y="${H - 4}" text-anchor="end">Share of the film's talk not in English →</text>`;
 		D.directors.forEach((d, i) => {
 			const yy = i * rh + 11, name = d.name.length > keep ? `${d.name.slice(0, keep - 1)}…` : d.name;
 			b += `<text x="0" y="${yy + 5}" class="lab">${esc(name)}</text>${grid(L, W - 10, yy, yy)}`;
@@ -159,17 +165,41 @@ for (const [id, draw] of Object.entries(charts)) {
 	watchSize(el, () => { el.innerHTML = draw(Math.round(el.clientWidth)); });
 }
 
-// The hover card follows the pointer; a click opens the mark's film. On touch, the first tap shows the card, the second opens it.
-// the site's .tip card, placed as film.js places it
-const tip = document.querySelector('.tip');
-let shown = null;
-function show(el, x, y) {
-	shown = el;
-	tip.innerHTML = el.dataset.tip;
-	tip.style.display = 'block';
-	tip.style.translate = `${Math.max(8, Math.min(x + 14, innerWidth - tip.offsetWidth - 8))}px ${y + 16 + tip.offsetHeight > innerHeight ? y - tip.offsetHeight - 10 : y + 16}px`;
+// A film's mark shows the film's card (its still, awards, strip and languages, with what this chart says about it);
+// other marks show the small .tip. A click opens the film. On touch, the first tap shows the card, the second opens it.
+const tip = document.querySelector('.tip'), card = document.querySelector('.hc');
+const bySlug = loadFilmIndex().then(({ films, maxMinutes }) => ({ maxMinutes, films: Object.fromEntries(films.map((f) => [f.slug, f])) }));
+let index = null;
+bySlug.then((i) => { index = i; });
+/** A film's talk by language, English first, as [name, share of the talk] */
+const breakdown = (f) => [['English', f.english], ...f.languages.map(([code, seconds]) => [langName(code), seconds])].map(([name, seconds]) => [name, f.speech ? seconds / f.speech : 0]);
+function fillCard(f, line) {
+	card.innerHTML = `<div class="shot">${f.backdrop ? `<img src="${stillUrl(f, 400)}" alt="">` : ''}</div>
+		<div class="in"><h3>${esc(f.title)}</h3>${f.awards.length ? `<p class="awards">${awardsHtml(f.awards)}</p>` : ''}<p class="meta">${f.year}.${f.won ? '' : ' Nominated.'} ${esc(f.director)}. ${f.runtime} min.</p>
+		<p class="said">${esc(line)}</p><canvas></canvas>
+		<ul class="bars">${breakdown(f).slice(0, 4).map(([name, share]) => `<li><b>${esc(name)}</b><span class="t"><i data-w="${Math.max(share * 100, 1)}"></i></span><span class="p">${pct(share)}</span></li>`).join('')}</ul>
+		<div class="go"><span class="say-mouse">Click to open the film</span><span class="say-touch">Tap again to open the film</span></div></div>`;
+	card.querySelectorAll('[data-w]').forEach((i) => { i.style.width = `${i.dataset.w}%`; });
+	card.style.display = 'block';
+	const strip = card.querySelector('canvas');
+	drawStrip(strip, f, strip.clientWidth, 22, index.maxMinutes);
 }
-const hide = () => { shown = null; tip.style.display = 'none'; };
+let shown = null;
+/** Next to the pointer, flipped above or left when it would leave the screen */
+function place(el, x, y) {
+	const w = el.offsetWidth, h = el.offsetHeight;
+	el.style.translate = `${Math.max(8, x + 16 + w > innerWidth ? x - w - 16 : x + 16)}px ${Math.max(8, y + 16 + h > innerHeight ? y - h - 16 : y + 16)}px`;
+}
+function show(el, x, y) {
+	const f = el.dataset.slug && index?.films[el.dataset.slug];
+	if (shown !== el) {
+		hide();
+		if (f) fillCard(f, el.dataset.line); else { tip.innerHTML = el.dataset.tip; tip.style.display = 'block'; }
+	}
+	shown = el;
+	place(f ? card : tip, x, y);
+}
+function hide() { shown = null; tip.style.display = 'none'; card.style.display = 'none'; }
 document.addEventListener('pointermove', (e) => {
 	if (e.pointerType !== 'mouse') return;
 	const el = e.target.closest?.('[data-tip]');
@@ -178,7 +208,7 @@ document.addEventListener('pointermove', (e) => {
 document.addEventListener('click', (e) => {
 	const el = e.target.closest?.('[data-tip]');
 	if (!el) return hide();
-	if (el.dataset.href && (shown === el || matchMedia('(hover: hover)').matches)) location.href = el.dataset.href;
+	if (el.dataset.slug && (shown === el || matchMedia('(hover: hover)').matches)) location.href = filmPath(el.dataset.slug);
 	else show(el, e.clientX, e.clientY);
 });
 addEventListener('scroll', () => { if (!matchMedia('(hover: hover)').matches) hide(); }, { passive: true });

@@ -31,7 +31,8 @@ const byId = new Map(films.map((f) => [f.id, f]));
 	<section class="box"><h2>Every film, by year</h2><div class="body">
 		<p class="say">Each dot is a film: the share of its talk that isn't in English.</p>
 		<div class="chart" id="c-year" role="img" aria-label="Every nominee's share of talk not in English, by release year, with the median and mean for each decade."></div>
-		<div class="legend"><span><i class="dot"></i>A film</span><span><i class="line"></i>Median, by decade</span><span><i class="dash"></i>Mean, by decade</span></div>
+		<div class="legend"><span><i class="dot"></i>A film</span><span><i class="line"></i>Median, by decade</span><span><i class="dash"></i>Mean, by decade</span><span><i class="bg-e1 soft"></i>Released 1970–1989</span><span><i class="bg-e2 soft"></i>1990–2009</span><span><i class="bg-e3 soft"></i>2010–2025</span></div>
+		<p class="src">The scale is stretched near 0% so films with a little foreign talk don't all sit on the floor.</p>
 	</div></section>
 
 	<section class="box"><h2>Each ceremony's nominees</h2><div class="body">
@@ -43,31 +44,33 @@ const byId = new Map(films.map((f) => [f.id, f]));
 
 	<section class="box"><h2>IMDb's languages, by minutes heard</h2><div class="body">
 		<p class="say">Every non-English language IMDb lists for a nominee, sorted by how long you hear it.</p>
+		<div class="legend legend-top"><span><i class="bg-ink"></i>Heard a minute or more</span><span><i></i>Less, or never</span><span>One square per language on one film's list</span></div>
 		<div class="chart" id="c-imdb" role="img" aria-label={`${n.listed.length} languages IMDb lists; ${n.listed.filter((l) => l.sec === 0).length} are never heard and ${n.listed.filter((l) => l.sec < 60).length} are heard for under a minute.`}></div>
 	</div></section>
 
 	<div class="grid2">
 		<section class="box"><h2>Page vs screen</h2><div class="body">
-			<p class="say">The script's share marked as another language, against the film's.</p>
+			<p class="say">Each dot is a film with a script: how much of the script is marked as another language, and how much of the film is.</p>
 			<div class="chart" id="c-page" role="img" aria-label={`${n.scripts.length} films with an aligned script: the share of dialogue the script marks as another language against the share measured on screen.`}></div>
-			<div class="legend"><span><i class="dot"></i>1 min or more not in English</span><span><i class="dot open"></i>Less</span></div>
+			<div class="legend"><span><i class="dot"></i>1 min or more not in English</span><span><i class="dot open"></i>Less</span><span><i class="dash"></i>Same on page and screen: dots above it have more on screen</span></div>
 		</div></section>
 		<section class="box"><h2>Where in the film</h2><div class="body">
 			<p class="say">The {n.positionFilms} films with a minute or more not in English: how that talk spreads over the runtime.</p>
 			<div class="chart" id="c-pos" role="img" aria-label="Share of non-English talk in each twentieth of the runtime, from opening to end."></div>
-			<div class="legend"><span><i class="dash"></i>An even spread</span></div>
+			<div class="legend"><span><i class="bg-ink"></i>Share of their non-English talk in each twentieth of the film</span><span><i class="dash"></i>An even spread (5% each)</span></div>
 		</div></section>
 	</div>
 
 	<section class="box"><h2>The languages</h2><div class="body">
 		<p class="say">Minutes heard across all {t.films}, split by era.</p>
 		<div class="chart" id="c-lang" role="img" aria-label={`Minutes heard per language: ${n.languages.slice(0, 5).map((l) => `${l.name} ${Math.round(l.total)}`).join(', ')}, and more.`}></div>
-		<div class="legend"><span><i class="bg-e1"></i>1970–1989</span><span><i class="bg-e2"></i>1990–2009</span><span><i class="bg-e3"></i>2010–2025</span></div>
+		<div class="legend"><span><i class="bg-e1"></i>Released 1970–1989</span><span><i class="bg-e2"></i>1990–2009</span><span><i class="bg-e3"></i>2010–2025</span></div>
 	</div></section>
 
 	<section class="box"><h2>Where the minutes are</h2><div class="body">
 		<p class="say" id="conc-say"></p>
 		<div class="chart" id="c-conc" role="img" aria-label="Every film's minutes not in English as one bar, biggest first."></div>
+		<div class="legend"><span><i class="bg-ink"></i>The top 10% of films</span><span><i class="bg-grey2"></i>Every other film with any</span><span>Block width: that film's minutes</span></div>
 	</div></section>
 
 	<section class="box"><h2 id="by-decade">By decade</h2><div class="body tablewrap" tabindex="0" role="region" aria-labelledby="by-decade"><table class="dec">
@@ -80,12 +83,13 @@ const byId = new Map(films.map((f) => [f.id, f]));
 
 	<div class="grid2">
 		<section class="box"><h2>By genre</h2><div class="body">
-			<p class="say">Share of each genre's talk not in English.</p>
+			<p class="say">Share of each genre's talk not in English. A film counts in every genre IMDb gives it.</p>
 			<div class="chart" id="c-genre" role="img" aria-label={`Share of talk not in English by genre, from ${n.genres[0].name} (${pct(n.genres[0].share)}) down.`}></div>
 		</div></section>
 		<section class="box"><h2>By director</h2><div class="body">
-			<p class="say">Directors with three or more nominees. One dot per film.</p>
+			<p class="say">Directors with three or more nominees. One dot per film, placed by its share not in English, coloured by when it came out.</p>
 			<div class="chart" id="c-dir" role="img" aria-label="Each film's share of talk not in English, grouped by director."></div>
+			<div class="legend"><span><i class="bg-e1"></i>Released 1970–1989</span><span><i class="bg-e2"></i>1990–2009</span><span><i class="bg-e3"></i>2010–2025</span></div>
 		</div></section>
 	</div>
 
@@ -97,11 +101,13 @@ const byId = new Map(films.map((f) => [f.id, f]));
 	</ul></div></section>
 
 	<section class="box"><h2>How far to trust these</h2><div class="body">
-		<p class="say">Clips I labeled by ear, and how often the pipeline agreed.</p>
+		<p class="say">I listened to random clips from each decade and wrote down English or not. The bar is how often the pipeline said the same.</p>
+		<div class="legend legend-top"><span><i class="bg-ink"></i>Agreed with my ear</span><span><i></i>Disagreed</span></div>
 		<div class="chart" id="c-trust" role="img" aria-label={`Agreement with hand labels by decade: ${n.trust.map((a) => `${a.decade} ${a.agree} of ${a.clear}`).join(', ')}.`}></div>
 		<p class="src"><a href="/how-it-works/">How it works</a></p>
 	</div></section>
 	<div class="tip" aria-hidden="true" slot="after-main"></div>
+	<div class="hc" aria-hidden="true" slot="after-main"></div>
 	<script>
 		import '../scripts/numbers.js';
 	</script>

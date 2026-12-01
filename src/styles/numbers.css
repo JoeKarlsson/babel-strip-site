@@ -9,7 +9,7 @@
 .chart text { font-size: 14px; fill: var(--ink); }
 .chart .tick { font-size: 13px; font-variant-numeric: tabular-nums; }
 .chart .lab { font-weight: 800; font-size: 14px; }
-.chart [data-href] { cursor: pointer; }
+.chart [data-slug] { cursor: pointer; }
 .chart [data-tip]:hover { stroke: var(--ink); stroke-width: 3; }
 /* the first chart is on the first screen: its height is held before the script draws it, so nothing jumps. numbers.js
    draws it at 40% of its width, 260-420px; its width is the page less the gutters (64px), the box's rules (6px) and padding (36px) */
@@ -41,3 +41,9 @@ table.dec .mb { display: inline-block; vertical-align: middle; margin-right: 8px
 .recs p { margin: 4px 0 8px; font-weight: 600; }
 .recs .t { font-weight: 800; font-size: 18px; }
 .recs .muted { font-size: 15px; }
+.hc .said { margin: 0 0 10px; padding: 6px 8px; background: var(--e3); font-weight: 700; font-size: 16px; }
+.hc .shot:empty { display: none; }
+.legend-top { margin: 0 0 12px; }
+.legend i.soft { opacity: 0.35; }
+.legend i.bg-grey2 { background: #8a8a8a; }
+.chart .axis-title { font-weight: 800; font-size: 13px; }
