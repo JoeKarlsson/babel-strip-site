@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import StripKey from '../../components/StripKey.astro';
 import FilmRows from '../../components/FilmRows.astro';
 import { directors, groupShare } from '../../lib/groups.mjs';
 import { films } from '../../lib/film-index.mjs';
@@ -16,7 +17,7 @@ const wins = d.films.filter((f) => f.won).length;
 	<div class="lede grouphead"><div><p class="kicker"><a href="/directors/">Directors</a></p><h1>{d.name}</h1>
 		<p>{d.films.length} Best Picture nominees, {d.films[0].year} to {d.films.at(-1).year}{wins ? `. ${wins === 1 ? 'One' : wins} won` : ''}.</p></div>
 		<p class="bigstat"><strong>{pct(d.share)}</strong> of their talk isn't in English, against {pct(groupShare(films))} across all 351</p></div>
-	<p class="film-key"><span><i class="bg-white"></i>English</span><span><i class="bg-ink"></i>Another language</span><span><i class="bg-e1"></i><i class="bg-e2"></i><i class="bg-e3"></i>No one talking</span><span><i class="bg-grey"></i>Film over</span></p>
+	<StripKey />
 	<FilmRows films={d.films} />
 	<script>
 		import '../../scripts/groups.js';
