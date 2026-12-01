@@ -10,6 +10,9 @@ const HOVER_CARD_MIN_SECONDS = 6; // a language under this isn't worth a bar on 
 
 export const films = data.films;
 export const datasetDate = data.committed;
+/** A file in babel-strip-data at the commit the site was built from, so a link always matches the site's numbers */
+export const datasetFile = (path) => `https://github.com/JoeKarlsson/babel-strip-data/blob/${data.commit}/${path}`;
+export const datasetRaw = (path) => `https://raw.githubusercontent.com/JoeKarlsson/babel-strip-data/${data.commit}/${path}`;
 
 export function buildFilmIndex() {
 	const minutesPerCode = new Map();

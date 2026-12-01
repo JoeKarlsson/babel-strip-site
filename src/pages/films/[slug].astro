@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import Base from '../../layouts/Base.astro';
 import Awards from '../../components/Awards.astro';
-import { films, jsonForScriptElement } from '../../lib/film-index.mjs';
+import { datasetFile, films, jsonForScriptElement } from '../../lib/film-index.mjs';
 import { othersOf, stretchesOf } from '../../lib/film.mjs';
 import { dur, eraOf, filmPath, hms, pct, stillSrcset, stillUrl } from '../../lib/format.mjs';
 import { langName, ownName, sayLanguage, sayLine } from '../../lib/languages.mjs';
@@ -117,7 +117,7 @@ const description = `${f.title} (${f.year}): ${say} Its language minute by minut
 			</div>
 		))}
 	</div>
-	{settledTotal > 0 && <p class="small">How sure: the two speech models agreed on {pct(f.settled.models / settledTotal)} of the talking. Three more models voted on the rest, which leaves {pct(f.settled.unclear / settledTotal)} unclear. <a href="/how-it-works/">How it works</a></p>}
+	{settledTotal > 0 && <p class="small">How sure: the two speech models agreed on {pct(f.settled.models / settledTotal)} of the talking. Three more models voted on the rest, which leaves {pct(f.settled.unclear / settledTotal)} unclear. <a href="/how-it-works/">How it works</a>. <a href={datasetFile(`films/${f.id}/strip.json`)}>This film's data</a></p>}
 	<div class="mods">
 		{topScenes.length > 0 && (
 			<section class="mod">

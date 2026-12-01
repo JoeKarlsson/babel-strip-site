@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { buildFilmIndex, films, jsonForScriptElement } from '../lib/film-index.mjs';
+import { buildFilmIndex, datasetRaw, films, jsonForScriptElement } from '../lib/film-index.mjs';
 import { filmPath, hm, pct, stillSrcset, stillUrl } from '../lib/format.mjs';
 import { langName, ownName, sayLanguage } from '../lib/languages.mjs';
 
@@ -29,7 +29,7 @@ const DESCRIPTION = 'Which language is spoken, minute by minute, in every Best P
 	license: 'https://opensource.org/licenses/MIT',
 	creator: { '@type': 'Person', name: 'Joe Karlsson', url: 'https://www.joekarlsson.com/' },
 	temporalCoverage: '1970/2025',
-	distribution: { '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: 'https://raw.githubusercontent.com/JoeKarlsson/babel-strip-data/main/analysis/shares.csv' },
+	distribution: { '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: datasetRaw('analysis/shares.csv') },
 }}>
 	<section class="hero" data-films={reel.map((f) => f.id).join(' ')}>
 		<div class="top">
