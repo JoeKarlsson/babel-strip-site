@@ -254,6 +254,30 @@ test("a group's sort puts the most talk not in English first, and back", async (
 	expect(await first()).toBe('M*A*S*H');
 });
 
+test("pointing at a group's wall names the film in that row, and a click opens it", async ({ page, isMobile }) => {
+	test.skip(isMobile, 'a mouse hover; touch names the film on the first tap');
+	await page.goto('/genres/war/');
+	const wall = page.locator('.gwall');
+	await wall.scrollIntoViewIfNeeded();
+	// the first row is M*A*S*H, oldest first
+	await wall.hover({ position: { x: 100, y: 8 } });
+	await expect(page.locator('.tip')).toContainText('M*A*S*H');
+	await wall.click({ position: { x: 100, y: 8 } });
+	await expect(page).toHaveURL(/\/films\/m-a-s-h-1970\/$/);
+});
+
+test("pointing at a dot on an index page's ruler names its film, and a click opens it", async ({ page, isMobile }) => {
+	test.skip(isMobile, 'a mouse hover; touch names the film on the first tap');
+	await page.goto('/years/');
+	const ruler = page.locator('.rrows canvas').first();
+	await expect.poll(() => ruler.evaluate((c: HTMLCanvasElement) => c.width !== 300)).toBe(true);
+	// 1970's films with no other language sit at 0%, the ruler's left end
+	await ruler.hover({ position: { x: 9, y: 18 } });
+	await expect(page.locator('.tip')).toContainText('1970');
+	await ruler.click({ position: { x: 9, y: 18 } });
+	await expect(page).toHaveURL(/\/films\/[^/]+-1970\/$/);
+});
+
 test('an index page draws a ruler for every group', async ({ page }) => {
 	await page.goto('/years/');
 	await expect(page.locator('.rrows a')).toHaveCount(56);

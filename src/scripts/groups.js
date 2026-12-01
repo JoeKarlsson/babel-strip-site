@@ -76,8 +76,8 @@ rulers.forEach((canvas) => {
 		}
 	};
 	watchSize(canvas, draw);
-	// the row is a link to the group; pointing at a dot names its film
-	pointAtFilms(canvas, (x, y) => nearest(points, x, y, 10)?.f ?? null, { open: false, onHot: (f) => { hot = f; draw(); } });
+	// the row is a link to the group; a dot names its film, and clicking the dot opens it
+	pointAtFilms(canvas, (x, y) => nearest(points, x, y, 10)?.f ?? null, { onHot: (f) => { hot = f; draw(); } });
 });
 const ticks = document.querySelector('.raxis .ticks');
 if (ticks) watchSize(ticks, () => {

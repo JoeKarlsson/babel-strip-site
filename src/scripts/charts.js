@@ -29,21 +29,22 @@ export function nearest(points, x, y, reach) {
 }
 
 /**
- * Pointing at a canvas names the film under the pointer; with `open`, a click opens it. A finger can't point first,
+ * Pointing at a canvas names the film under the pointer, and a click opens it. A finger can't point first,
  * so its first tap names the film and a second tap on the same one opens it.
  * pick(x, y) returns the film at canvas coordinates; onHot(film or null) redraws its highlight.
  */
-export function pointAtFilms(canvas, pick, { label = filmTip, onHot = () => {}, open = true } = {}) {
+export function pointAtFilms(canvas, pick, { label = filmTip, onHot = () => {} } = {}) {
 	let hot = null, pointer = 'mouse', named = null;
 	const at = (e) => { const r = canvas.getBoundingClientRect(); return pick(e.clientX - r.left, e.clientY - r.top); };
 	const set = (f) => { if (f !== hot) { hot = f; onHot(f); } };
 	canvas.addEventListener('pointermove', (e) => { const f = at(e); set(f); if (f) showTip(label(f), e.clientX, e.clientY); else hideTip(); });
 	canvas.addEventListener('pointerleave', () => { set(null); hideTip(); });
-	if (!open) return;
 	canvas.addEventListener('pointerdown', (e) => { pointer = e.pointerType; });
 	canvas.addEventListener('click', (e) => {
 		const f = at(e);
 		if (!f) return;
+		// a chart inside a link (an index page's ruler) opens the film, not the link
+		e.preventDefault();
 		if (pointer !== 'mouse' && named !== f) { named = f; set(f); return showTip(`${label(f)}<br>Tap again to open it.`, e.clientX, e.clientY); }
 		location.href = filmPath(f.slug);
 	});

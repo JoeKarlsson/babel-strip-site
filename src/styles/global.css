@@ -384,7 +384,8 @@ footer .reel canvas { height: 40px; }
 /* the group's wall: one row per film over its canvas; the rows reserve its height before it's drawn */
 .gwall { position: relative; border: var(--rule); background: #d4d4d4; cursor: pointer; }
 .gwall canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.gwall i { position: relative; display: block; height: 16px; }
+/* the rows only reserve the wall's height; the pointer goes through them to the canvas */
+.gwall i { position: relative; display: block; height: 16px; pointer-events: none; }
 .gwall.rows-m i { height: 8px; }
 .gwall.rows-s i { height: 3px; }
 .gwall-note { margin: 8px 0 18px; }
