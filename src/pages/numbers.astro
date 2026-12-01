@@ -39,7 +39,7 @@ const byId = new Map(films.map((f) => [f.id, f]));
 		<p class="say">{n.ceremonies.reduce((s, c) => s + c.foreign.length, 0)} Best Picture nominees were mostly in another language. Each sits at the ceremony that nominated it. The band below the years shows how many films each ceremony nominated.</p>
 		<div class="chart" id="c-cer" role="img" aria-label="The Best Picture nominees mostly in another language, each at its ceremony from 1971 to 2026, over the number of films each ceremony nominated."></div>
 		<div class="chart" id="c-intl" role="img" aria-label={`The Academy's international share of members: ${n.academy.international.map(([y, v]) => `${Math.round(v * 100)}% in ${y}`).join(', ')}.`}></div>
-		<p class="src">Members: the Academy, via <a href="https://www.screendaily.com/news/is-the-academy-on-track-to-meet-its-diversity-targets/5140952.article">Screen Daily</a> and <a href="https://ny1.com/nyc/all-boroughs/ap-top-news/2026/06/24/film-academy-invites-529-new-members-including-jenna-ortega-the-safdie-brothers-and-jacob-elordi">AP</a>.</p>
+		<p class="src">Members: the Academy, via <a href="https://www.screendaily.com/news/why-the-academy-has-increased-its-international-membership-to-20-in-2019/5140952.article">Screen Daily</a> and <a href="https://ny1.com/nyc/all-boroughs/ap-top-news/2026/06/24/film-academy-invites-529-new-members-including-jenna-ortega-the-safdie-brothers-and-jacob-elordi">AP</a>.</p>
 	</div></section>
 
 	<section class="box"><h2>IMDb's languages, by minutes heard</h2><div class="body">

@@ -1,6 +1,7 @@
 // Checks every outside link in dist/ (run after `npm run build`). Share intents
 // are skipped (they need a signed-in user). Sites that refuse automated checks
-// (IMDb answers 403/202 to scripts) or rate-limit them (429, "too many
+// (IMDb answers 403/202 to scripts; Screen Daily 403s every script, though the paper's citation check read the
+// article on 2026-11-30) or rate-limit them (429, "too many
 // requests": bechdeltest.com after a few deploys in a row) or are briefly
 // down (503, "try again later": GitHub, once, on a link that worked a minute
 // later) are reported as unverified, not broken.
@@ -10,7 +11,7 @@ import { join } from 'node:path';
 
 const DIST = new URL('../dist/', import.meta.url).pathname;
 const SKIP = /bsky\.app\/intent|threads\.net\/intent|reddit\.com\/submit|news\.ycombinator\.com\/submitlink|x\.com\/intent|linkedin\.com\/sharing\//;
-const BLOCKS_BOTS = /(^|\.)imdb\.com$/;
+const BLOCKS_BOTS = /(^|\.)(imdb|screendaily)\.com$/;
 const TRY_LATER = new Set([429, 503]);
 const OWN_HOST = 'babel.joekarlsson.com';
 
