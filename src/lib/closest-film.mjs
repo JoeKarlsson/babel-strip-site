@@ -11,7 +11,7 @@ function decodedPath(path) {
 	}
 }
 
-const lastSegment = (path) => decodedPath(path).toLowerCase().replace(/\.html?$/, '').split('/').filter(Boolean).pop() ?? '';
+const lastSegment = (path) => decodedPath(path).toLowerCase().replace(/\.html?$/, '').split('/').filter(Boolean).pop()?.trim().replace(/\s+/g, '-') ?? '';
 
 function editDistance(a, b) {
 	let previous = Array.from({ length: b.length + 1 }, (_, i) => i);
@@ -25,13 +25,15 @@ function editDistance(a, b) {
 
 const similarity = (a, b) => 1 - editDistance(a, b) / Math.max(a.length, b.length);
 
-/** The closest film ({slug}), or null when no slug, with or without its year, is at least 70% the same */
+/** The closest film ({slug}), or null when no slug, with or without its year, or its start, is at least 70% the same.
+ *  The start counts only for 6 or more characters, so a short miss like /blog/ doesn't guess a film. */
 export function findClosestFilm(path, films) {
 	const wanted = lastSegment(path);
 	if (wanted.length < 4) return null;
 	let best = null, bestSimilarity = 0.7;
 	for (const film of films) {
-		const score = Math.max(similarity(wanted, film.slug), similarity(wanted, film.slug.replace(/-\d{4}$/, '')));
+		const score = Math.max(similarity(wanted, film.slug), similarity(wanted, film.slug.replace(/-\d{4}$/, '')),
+			wanted.length >= 6 ? similarity(wanted, film.slug.slice(0, wanted.length)) : 0);
 		if (score > bestSimilarity) [best, bestSimilarity] = [film, score];
 	}
 	return best;
