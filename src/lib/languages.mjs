@@ -20,8 +20,9 @@ export function sayLanguage(code, withOwnName = true) {
 }
 
 /** A burned-in caption's HTML as plain text for a screen reader: each part split by a comma, entities read as text */
-export const plainCaption = (html) => html.replace(/<small[^>]*>/g, ', ').replace(/<[^>]+>/g, '')
-	.replace(/&(amp|lt|gt|quot|#39);/g, (_, e) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" })[e]).replace(/^, /, '').trim();
+export const plainCaption = (html) => html.replace(/<\/?small[^>]*>/g, ', ').replace(/<[^>]+>/g, '')
+	.replace(/&(amp|lt|gt|quot|#39);/g, (_, e) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" })[e])
+	.split(', ').map((part) => part.trim()).filter(Boolean).join(', ');
 
 /** A line from the film's own English subtitles, with what was said in that language over it and the language under it */
 export const sayLine = (code, text, original) => `${original ? `<small class="orig" lang="${code}">${escapeHtml(original)}</small>` : ''}${escapeHtml(text)}<small>in ${langName(code)}</small>`;

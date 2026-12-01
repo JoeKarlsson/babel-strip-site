@@ -23,3 +23,9 @@ test('isDialogue keeps lines in any script and drops Whisper filler', () => {
 	for (const line of ['¿Dónde es eso?', '어디 가?', 'どこへ行くの？', 'तुम कहाँ हो?']) assert.equal(isDialogue(line), true, line);
 	for (const line of ['', '...', 'Sottotitoli a cura di QTSS', 'Thanks for watching!']) assert.equal(isDialogue(line), false, line);
 });
+
+test('plainCaption reads every part of a caption, split by commas', async () => {
+	const { plainCaption, sayLine, sayLanguage } = await import('../src/lib/languages.mjs');
+	assert.equal(plainCaption(sayLine('es', "It's late.", '¿Dónde es eso?')), "¿Dónde es eso?, It's late., in Spanish");
+	assert.equal(plainCaption(sayLanguage('it')), '[speaking Italian], italiano');
+});
