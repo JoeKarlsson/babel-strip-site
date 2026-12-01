@@ -47,13 +47,13 @@
 				"cumulative-layout-shift": [
 					"error",
 					{
-						"maxNumericValue": 0.05
+						"maxNumericValue": 0.02
 					}
 				],
 				"total-blocking-time": [
 					"error",
 					{
-						"maxNumericValue": 150
+						"maxNumericValue": 100
 					}
 				],
 				"resource-summary:script:size": [
@@ -71,7 +71,25 @@
 				"largest-contentful-paint": [
 					"error",
 					{
-						"maxNumericValue": 2500
+						"maxNumericValue": 2300
+					}
+				],
+				"resource-summary:document:size": [
+					"error",
+					{
+						"maxNumericValue": 55000
+					}
+				],
+				"resource-summary:image:size": [
+					"error",
+					{
+						"maxNumericValue": 120000
+					}
+				],
+				"resource-summary:total:size": [
+					"error",
+					{
+						"maxNumericValue": 260000
 					}
 				]
 			}
