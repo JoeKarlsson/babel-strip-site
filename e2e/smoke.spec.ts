@@ -274,3 +274,19 @@ test('the film strip and the guess bar are native sliders the keyboard moves', a
 	await page.keyboard.press('End');
 	await expect(page.locator('.gbar span')).toHaveText('Your guess: 100%');
 });
+
+test("hovering along a film's strip doesn't shift the page as captions change", async ({ page, isMobile, browserName }) => {
+	test.skip(isMobile || browserName === 'webkit', 'a mouse hover, measured with layout-shift entries, which WebKit lacks');
+	await page.addInitScript(() => {
+		window.__shifts = [];
+		new PerformanceObserver((list) => { for (const e of list.getEntries()) if (!e.hadRecentInput) window.__shifts.push(e.value); }).observe({ type: 'layout-shift', buffered: true });
+	});
+	await page.goto('/films/roma-2018/');
+	await page.waitForLoadState('networkidle');
+	const strip = page.locator('canvas.strip');
+	await strip.scrollIntoViewIfNeeded();
+	const box = (await strip.boundingBox())!;
+	await page.evaluate(() => { window.__shifts = []; });
+	for (let pass = 0; pass < 2; pass++) for (let x = 0.02; x < 0.98; x += 0.02) await page.mouse.move(box.x + box.width * (pass ? 1 - x : x), box.y + box.height / 2);
+	expect(await page.evaluate(() => window.__shifts.reduce((a, b) => a + b, 0))).toBeLessThanOrEqual(0.02);
+});

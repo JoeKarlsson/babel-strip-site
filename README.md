@@ -56,6 +56,8 @@ In Cloudflare (the joekarlsson.com zone), before DNS points at Pages:
 On the live site, after the first deploy:
 - [ ] `curl -sSIL https://babel.joekarlsson.com/` shows those headers, and `http://` redirects to `https://`.
 - [ ] `/.git/HEAD`, `/.env` and a random path like `/zz-nope/` all return the 404 page.
+- [ ] `curl -sI --compressed` on the home page, a file in `/_astro/`, a font, a still, a frame and `/data/films.json`: text is Brotli or gzip, `/_astro/` is cached as immutable for a year, HTML is `no-cache` with an ETag (never `no-store`), the unhashed files revalidate, and the protocol is HTTP/2 or newer. Note five TTFB readings.
+- [ ] Load and scroll `/genres/drama/` once on a real iPhone (322 stills; Playwright's WebKit can't show a tab's memory limit).
 - [ ] `/films/babel-2006` (no slash) redirects with a 301 to `/films/babel-2006/`.
 - [ ] Purge Cloudflare's cache for `/robots.txt`, then `curl -sI -A 'OAI-SearchBot/1.3'`, `Claude-SearchBot`, `PerplexityBot` and `ChatGPT-User` each get a 200, the same as a browser.
 - [ ] Add the site to Search Console and Bing Webmaster Tools, submit the sitemap, and add `babel.joekarlsson.com` to Plausible.

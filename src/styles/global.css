@@ -69,7 +69,9 @@ main { padding: 0 var(--gutter) 32px; min-height: 100svh; }
 .hc { position: fixed; left: 0; top: 0; z-index: 60; width: 380px; background: var(--paper); border: var(--rule); box-shadow: 10px 10px 0 var(--ink); pointer-events: none; display: none; } /* design-ok: brutalist hard shadow on a floating card */
 .hc .shot { position: relative; aspect-ratio: 16 / 9; background: var(--ink); border-bottom: var(--rule); overflow: hidden; }
 .hc .shot img { width: 100%; height: 100%; object-fit: cover; }
-.sub { position: absolute; left: 0; right: 0; bottom: 8%; text-align: center; padding: 0 6%; color: #ffffff; font: 700 18px/1.25 Arial, Helvetica, sans-serif; text-shadow: -1.5px -1.5px 0 #000, 1.5px -1.5px 0 #000, -1.5px 1.5px 0 #000, 1.5px 1.5px 0 #000, 0 0 4px #000; } /* design-ok: burned-in subtitles really are white with a black edge */
+/* pinned at the bottom by a transform, not by bottom: a caption that grows a line would move its top edge, a layout shift on
+   every scrub (Roma measured 0.153 CLS); transforms don't count */
+.sub { position: absolute; left: 0; right: 0; top: 92%; translate: 0 -100%; text-align: center; padding: 0 6%; color: #ffffff; font: 700 18px/1.25 Arial, Helvetica, sans-serif; text-shadow: -1.5px -1.5px 0 #000, 1.5px -1.5px 0 #000, -1.5px 1.5px 0 #000, 1.5px 1.5px 0 #000, 0 0 4px #000; } /* design-ok: burned-in subtitles really are white with a black edge */
 .sub small { display: block; font-size: 0.82em; font-weight: 400; }
 .sub small.orig { font-style: italic; margin-bottom: 4px; }
 .tc { position: absolute; top: 6px; left: 8px; background: var(--ink); color: var(--paper); font-size: 14px; font-weight: 600; padding: 0 6px; font-variant-numeric: tabular-nums; }
@@ -137,7 +139,7 @@ h2.sec { font-weight: 800; font-size: clamp(28px, 3vw, 40px); margin: 44px 0 6px
 .scards .len .n { background: var(--paper); color: var(--ink); border: 2px solid var(--ink); font-size: 13px; line-height: 1; padding: 2px 4px; }
 .scards .fr { position: relative; display: block; aspect-ratio: 320 / 174; background: var(--ink); border-bottom: var(--rule); overflow: hidden; }
 .scards .fr img { width: 100%; height: 100%; object-fit: cover; }
-.scards .fr .sub { font-size: 15px; bottom: 6%; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.scards .fr .sub { font-size: 15px; top: 94%; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .scards .quote { padding: 10px 12px 0; font-size: 17px; }
 .scards .when { margin-top: auto; padding: 8px 12px 10px; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; max-width: 1000px; }
