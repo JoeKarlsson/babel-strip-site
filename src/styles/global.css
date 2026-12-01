@@ -122,20 +122,24 @@ h2.sec { font-weight: 800; font-size: clamp(28px, 3vw, 40px); margin: 44px 0 6px
 .lrow .nm.nm { flex-direction: column; align-items: flex-start; gap: 2px; } /* wins over the older .lrow .nm row layout */
 .lrow .stepnote:empty { display: none; }
 
-.scenes { list-style: none; margin: 0; padding: 0; border: var(--rule); max-width: 1000px; }
-.scenes li { border-bottom: 2px solid var(--ink); } .scenes li:last-child { border-bottom: 0; }
-.scenes button { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1.2fr) auto minmax(120px, 1fr); gap: 16px; align-items: center; padding: 12px 14px; }
-.scenes button:hover, .scenes button:focus-visible { background: var(--e3); }
-.scenes button:focus-visible, .lrow .nmb:focus-visible, .ytitle:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
-.scenes .what { font-size: 22px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
-.scenes .what i { width: 18px; height: 18px; border: 2px solid var(--ink); flex: none; }
-.scenes .when { font-size: 17px; font-variant-numeric: tabular-nums; }
-.scenes .where { position: relative; height: 14px; border: 2px solid var(--ink); background: var(--paper); }
-.scenes .where b { position: absolute; top: 0; bottom: 0; min-width: 3px; }
+.saxis { position: relative; height: 30px; border: 2px solid var(--ink); background: var(--paper); margin: 0 0 12px; }
+.saxis b { position: absolute; top: 0; bottom: 0; min-width: 22px; border-left: 2px solid var(--ink); border-right: 2px solid var(--ink); }
+.saxis span { position: absolute; left: 50%; top: 50%; translate: -50% -50%; background: var(--paper); border: 2px solid var(--ink); font-size: 13px; font-weight: 800; line-height: 1; padding: 2px 4px; }
+.scards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.scards button { all: unset; box-sizing: border-box; width: 100%; height: 100%; cursor: pointer; display: flex; flex-direction: column; border: var(--rule); background: var(--paper); }
+.scards button:hover .when, .scards button:focus-visible .when { background: var(--e3); }
+.scards button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.scards .len { color: #ffffff; font-weight: 800; font-size: 16px; padding: 4px 10px; display: flex; gap: 8px; align-items: center; border-bottom: var(--rule); }
+.scards .len.bg-white, .scards .len.hatch { color: var(--ink); }
+.scards .len .n { background: var(--paper); color: var(--ink); border: 2px solid var(--ink); font-size: 13px; line-height: 1; padding: 2px 4px; }
+.scards .fr { position: relative; display: block; aspect-ratio: 320 / 174; background: var(--ink); border-bottom: var(--rule); overflow: hidden; }
+.scards .fr img { width: 100%; height: 100%; object-fit: cover; }
+.scards .fr .sub { font-size: 15px; bottom: 6%; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.scards .quote { padding: 10px 12px 0; font-size: 17px; font-style: italic; }
+.scards .when { margin-top: auto; padding: 8px 12px 10px; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; max-width: 1000px; }
 .chips { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .chips li { font-size: 20px; font-weight: 600; }
-@media (max-width: 760px) { .scenes button { grid-template-columns: 1fr auto; } .scenes .where { grid-column: 1 / -1; } .scenes .what { font-size: 19px; } }
 
 .mod { margin-top: 56px; border-top: var(--rule); padding-top: 18px; }
 .mod h2 { margin: 0 0 4px; font-size: clamp(26px, 2.6vw, 36px); font-weight: 800; }
@@ -205,7 +209,7 @@ button:hover:not(:disabled), .dock a:hover { background: var(--ink); color: var(
 button:disabled { opacity: 0.35; cursor: default; } /* design-ok: the standard disabled state */
 button:active:not(:disabled), .dock a:active { scale: 0.97; }
 /* full-width rows and text links show their press by colour; shrinking them reads as the whole row jumping */
-.scenes button:active, .lrow .nmb:active, .ytitle:active { scale: none; }
+.scards button:active, .lrow .nmb:active, .ytitle:active { scale: none; }
 [data-check] { background: var(--ink); color: var(--paper); }
 .reveal canvas { display: block; width: 100%; margin-top: 10px; border: 2px solid var(--ink); }
 .verdict { font-weight: 800; font-size: 20px; margin: 10px 0 0; }
@@ -287,7 +291,7 @@ footer .reel p { margin-bottom: 8px; }
 footer .reel canvas { display: block; width: 100%; border: 2px solid var(--paper); cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .siblings a:hover { transform: none; } }
 /* Windows High Contrast would paint every swatch and bar the same system colour, erasing what they encode */
-@media (forced-colors: active) { .key i, .hero .labs i, .sw, .flab i, .bars .t i, .lrow .bar i, .hbar .tr i, .scenes .where b, .gbar i, .rbar i, .era .lab i { forced-color-adjust: none; } }
+@media (forced-colors: active) { .key i, .hero .labs i, .sw, .flab i, .bars .t i, .lrow .bar i, .hbar .tr i, .saxis b, .scards .len, .gbar i, .rbar i, .era .lab i { forced-color-adjust: none; } }
 
 @media (max-width: 760px) {
   /* three stacked rows would cover a quarter of a phone's screen and the focused control under them */

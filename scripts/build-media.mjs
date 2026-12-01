@@ -1,0 +1,82 @@
+// Builds the film-page media that only exist on the machine that measured the films, not in the public dataset:
+// one saved frame per minute for the 25 films whose frames were kept, and one line a minute of each film's own English
+// subtitles for what's spoken in another language, where its subtitle track covers it. Joe approved both as short excerpts
+// (DECISIONS.md, 2026-12-01). The output is committed, since CI can't reach the media:
+//   public/frames/<imdb>/<minute>.webp     src/data/captions/<imdb>.json     src/data/media.json (what exists)
+//
+// Usage: BABEL_MEDIA_DIR=../babel-strip/media/kept npm run media    (after npm run data)
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import sharp from 'sharp';
+import { parseSrt, soundOnly } from '../src/lib/captions.mjs';
+
+const ROOT = new URL('..', import.meta.url).pathname;
+const MEDIA = process.env.BABEL_MEDIA_DIR;
+if (!MEDIA || !existsSync(MEDIA)) throw new Error('Set BABEL_MEDIA_DIR to the measuring repo\'s media/kept folder');
+
+// the measuring run saved a frame a minute for its first films, then one every 10 seconds
+const FRAME_INTERVALS = [10, 60];
+// a subtitle track has to cover this share of a film's other-language windows to be its captions; below it, the
+// translations were burned into the picture (Inglourious Basterds) and the track only has the English dialogue
+const MIN_COVERAGE = 0.7;
+// under two minutes of another language, a stray misheard English window is a real share of it, and its "translation"
+// is the film's English dialogue (Platoon's "Chinese" was "Enough! Shut the fuck up!")
+const MIN_OTHER_SECONDS = 120;
+const OTHER = (label) => label !== 'en' && label !== 'uncertain';
+
+const films = JSON.parse(readFileSync(join(ROOT, 'src/data/generated/films.json'), 'utf8')).films;
+const windowsOf = (id) => JSON.parse(readFileSync(join(ROOT, 'src/data/generated/films', `${id}.json`), 'utf8')).windows;
+
+const overlap = (a, b, c, d) => Math.max(0, Math.min(b, d) - Math.max(a, c));
+
+const frames = {}, captions = [];
+mkdirSync(join(ROOT, 'src/data/captions'), { recursive: true });
+for (const f of films) {
+	// alternate cuts (redux-, extended-) have their own folders and timings; only the measured cut's media match the strip
+	const dir = join(MEDIA, f.id);
+	if (!existsSync(dir)) continue;
+	const windows = windowsOf(f.id), other = windows.filter(([, , label]) => OTHER(label));
+
+	const frameDir = join(dir, 'frames');
+	if (existsSync(frameDir)) {
+		const names = readdirSync(frameDir).filter((n) => n.endsWith('.jpg')).sort();
+		const every = FRAME_INTERVALS.find((s) => Math.abs(names.length * s - f.duration) / f.duration <= 0.05);
+		if (!every) throw new Error(`${f.id} ${f.title}: ${names.length} frames don't fit its ${f.duration} s at one every ${FRAME_INTERVALS.join(' or ')} s`);
+		const out = join(ROOT, 'public/frames', f.id), minutes = Math.ceil(f.duration / 60);
+		rmSync(out, { recursive: true, force: true });
+		mkdirSync(out, { recursive: true });
+		// the frame from the middle of each minute, so it shows that minute's block on the strip
+		await Promise.all(Array.from({ length: minutes }, (_, m) => {
+			const name = names[Math.min(names.length - 1, Math.floor((m * 60 + 30) / every))];
+			return sharp(join(frameDir, name)).webp({ quality: 62 }).toFile(join(out, `${m}.webp`));
+		}));
+		frames[f.id] = minutes;
+	}
+
+	const subDir = join(dir, 'subtitles');
+	if (other.reduce((sum, [a, b]) => sum + b - a, 0) >= MIN_OTHER_SECONDS && existsSync(subDir)) {
+		const tracks = readdirSync(subDir).filter((n) => /eng/.test(n) && n.endsWith('.srt')).map((name) => {
+			const cues = parseSrt(readFileSync(join(subDir, name), 'utf8')).filter(([, , text]) => !soundOnly(text));
+			const coverage = other.filter(([a, b]) => cues.some(([c, d]) => overlap(a, b, c, d) > 0)).length / other.length;
+			return { name, cues, coverage };
+		}).sort((p, q) => q.coverage - p.coverage);
+		const best = tracks[0];
+		if (best?.coverage >= MIN_COVERAGE) {
+			// only the lines spoken in another language, each tagged with that language: never the film's English dialogue
+			const lines = best.cues.flatMap(([a, b, text]) => {
+				const spans = other.map(([c, d, label]) => [overlap(a, b, c, d), label]).filter(([o]) => o > 0).sort((p, q) => q[0] - p[0]);
+				return spans.length && spans[0][0] >= (b - a) / 2 ? [[Math.round(a * 10) / 10, Math.round(b * 10) / 10, spans[0][1], text]] : [];
+			});
+			// short excerpts, not the script: one line a minute, the minute's first of three words or more if it has one
+			const perMinute = new Map();
+			for (const line of lines) {
+				const m = Math.floor(line[0] / 60), kept = perMinute.get(m);
+				if (!kept || (kept[3].split(' ').length < 3 && line[3].split(' ').length >= 3)) perMinute.set(m, line);
+			}
+			writeFileSync(join(ROOT, 'src/data/captions', `${f.id}.json`), JSON.stringify({ track: best.name, coverage: Math.round(best.coverage * 100) / 100, lines: [...perMinute.values()] }));
+			captions.push(f.id);
+		}
+	}
+}
+writeFileSync(join(ROOT, 'src/data/media.json'), JSON.stringify({ frames, captions }, null, '\t') + '\n');
+console.log(`frames for ${Object.keys(frames).length} films, captions for ${captions.length}: ${captions.map((id) => films.find((f) => f.id === id).title).join(', ')}`);

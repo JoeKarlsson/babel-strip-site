@@ -240,3 +240,11 @@ test("a film page's words-per-minute lane moves the playhead too", async ({ page
 	await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
 	await expect(page.locator('canvas.strip')).toHaveAttribute('aria-valuenow', /^(5[0-9]{3}|6[0-1][0-9]{2})$/);
 });
+
+test("a scene card moves the still to that minute's saved frame and the film's own subtitle", async ({ page }) => {
+	await page.goto('/films/roma-2018/');
+	await page.locator('.scards button').nth(1).click();
+	await expect(page.locator('.screen img')).toHaveAttribute('src', /^\/frames\/tt6155172\/\d+\.webp$/);
+	await expect(page.locator('.screen .sub')).toContainText('in Spanish');
+	await expect(page.locator('.screen .sub')).not.toContainText('[speaking');
+});

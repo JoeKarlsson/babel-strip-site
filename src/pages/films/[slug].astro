@@ -5,7 +5,8 @@ import Base from '../../layouts/Base.astro';
 import { films, jsonForScriptElement } from '../../lib/film-index.mjs';
 import { othersOf, stretchesOf } from '../../lib/film.mjs';
 import { dur, eraOf, filmPath, hms, pct, stillSrcset, stillUrl } from '../../lib/format.mjs';
-import { langName, ownName, sayLanguage } from '../../lib/languages.mjs';
+import { langName, ownName, sayLanguage, sayLine } from '../../lib/languages.mjs';
+import media from '../../data/media.json';
 import { directorPath, directors, genrePath, genres } from '../../lib/groups.mjs';
 
 export function getStaticPaths() {
@@ -31,17 +32,25 @@ const rows = [['en', f.english], ...others.map(([code, s]) => [code, s]), ...(f.
 	return { code, seconds, name, own, share: f.speech ? seconds / f.speech : 0, stretches: stretchesOf(windows, code).length };
 });
 
+// The saved frames (one a minute) and one line a minute of the film's own English subtitles, where they exist
+// (scripts/build-media.mjs); the still and the scene cards use them
+const frameMinutes = media.frames[f.id] ?? 0;
+const captions = media.captions.includes(f.id) ? JSON.parse(readFileSync(join(process.cwd(), 'src/data/captions', `${f.id}.json`), 'utf8')).lines : [];
+const frameUrl = (sec) => `/frames/${f.id}/${Math.min(frameMinutes - 1, Math.floor(sec / 60))}.webp`;
+const lineIn = (a, b) => captions.find(([s]) => s >= a && s < b);
+
 // Where the strip starts: the first stretch of the film's main other language, or its first words
 const start = (stretchesOf(windows, others[0]?.[0])[0] ?? windows[0] ?? [0])[0];
 const startWindow = windows.find(([a, b]) => start >= a && start < b);
-const startCaption = !startWindow ? '[no dialogue]' : startWindow[2] === 'uncertain' ? "[speech the models couldn't place]" : sayLanguage(startWindow[2]);
+const startLine = captions.find(([a]) => Math.floor(a / 60) === Math.floor(start / 60));
+const startCaption = !startWindow ? '[no dialogue]' : startWindow[2] === 'uncertain' ? "[speech the models couldn't place]" : startLine && startWindow[2] !== 'en' ? sayLine(startLine[2], startLine[3]) : sayLanguage(startWindow[2]);
 
 // How sure: the share the two speech models settled, and what was left unclear after the three judges
 const settledTotal = f.settled.models + f.settled.judges + f.settled.unclear;
 
 // Its longest scenes in another language
 const scenes = others.flatMap(([code]) => stretchesOf(windows, code).map(([a, b]) => ({ code, a, b }))).sort((p, q) => (q.b - q.a) - (p.b - p.a));
-const topScenes = scenes.slice(0, 5), shortScenes = scenes.filter((s) => s.b - s.a < 60).length;
+const topScenes = scenes.slice(0, 5).sort((p, q) => p.a - q.a).map((s) => ({ ...s, line: lineIn(s.a, s.b) })), shortScenes = scenes.filter((s) => s.b - s.a < 60).length;
 const sceneWhen = (a) => `${Math.floor(a / 3600) ? `${Math.floor(a / 3600)} h ` : ''}${Math.floor((a % 3600) / 60)} min in`;
 
 // Among the nominees: the rank by share, most not in English first
@@ -60,7 +69,7 @@ const directorPages = new Map(directors.map((d) => [d.name, directorPath(d.slug)
 const filmGenres = genres.filter((g) => g.films.includes(f));
 const siblings = films.filter((g) => g.year === f.year && g !== f);
 
-const pageData = { id: f.id, year: f.year, total, start, windows, talk, others: others.map(([code, , color]) => [code, color]), siblings: siblings.map((g) => g.id) };
+const pageData = { id: f.id, year: f.year, total, start, windows, talk, frames: frameMinutes, captions, others: others.map(([code, , color]) => [code, color]), siblings: siblings.map((g) => g.id) };
 const description = `${f.title} (${f.year}): ${say} Its language minute by minute, from the audio.`;
 ---
 
@@ -110,13 +119,18 @@ const description = `${f.title} (${f.year}): ${say} Its language minute by minut
 		{topScenes.length > 0 && (
 			<section class="mod">
 				<h2>Its longest {topScenes.length === 1 ? 'scene' : 'scenes'} in another language</h2>
-				<p class="lead">{scenes.length === 1 ? 'One stretch' : `${scenes.length} stretches`} in all{scenes.length > 1 && `, ${shortScenes} of them under a minute`}. The longest:</p>
-				<ol class="scenes">
-					{topScenes.map((s) => (
-						<li><button type="button" data-a={s.a}><span class="what"><i class={fill(s.code)}></i>{dur(s.b - s.a)} of {langName(s.code)}</span><span class="when">{sceneWhen(s.a)}</span><span class="where" aria-hidden="true"><b class={fill(s.code)} data-left={(s.a / total) * 100} data-w={Math.max(((s.b - s.a) / total) * 100, 0.6)}></b></span></button></li>
+				<p class="lead">{scenes.length === 1 ? 'One stretch' : `${scenes.length} stretches`} in all{scenes.length > 1 && `, ${shortScenes} of them under a minute`}. The longest, in the order they come:</p>
+				<div class="saxis" aria-hidden="true">{topScenes.map((s, i) => <b class={fill(s.code)} data-left={(s.a / total) * 100} data-w={Math.max(((s.b - s.a) / total) * 100, 0.8)}><span>{i + 1}</span></b>)}</div>
+				<ol class="scards">
+					{topScenes.map((s, i) => (
+						<li><button type="button" data-a={s.line ? s.line[0] : s.a}>
+							<span class={`len ${fill(s.code)}`}><span class="n">{i + 1}</span>{dur(s.b - s.a)} of {langName(s.code)}</span>
+							{frameMinutes > 0 && <span class="fr"><img src={frameUrl(s.line ? s.line[0] : s.a + Math.min(30, (s.b - s.a) / 2))} width="320" height="174" alt="" loading="lazy" />{s.line && <span class="sub">{s.line[3]}</span>}</span>}
+							{!frameMinutes && s.line && <span class="quote">“{s.line[3]}”</span>}
+							<span class="when">{sceneWhen(s.a)}</span>
+						</button></li>
 					))}
 				</ol>
-				<p class="note">The bar on each line is the whole film; the block shows where the scene falls. <span class="say-mouse">Click</span><span class="say-touch">Tap</span> a scene to jump there.</p>
 			</section>
 		)}
 		<section class="mod">

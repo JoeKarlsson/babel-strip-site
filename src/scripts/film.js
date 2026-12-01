@@ -3,7 +3,7 @@
 import { eraOf, escapeHtml, filmPath, hms, pct } from '../lib/format.mjs';
 import { minuteLanguages } from '../lib/data.mjs';
 import { LANG_COLORS, stretchesOf } from '../lib/film.mjs';
-import { langName, sayLanguage } from '../lib/languages.mjs';
+import { langName, sayLanguage, sayLine } from '../lib/languages.mjs';
 import { loadFilmIndex } from './film-index.js';
 import { css, drawStrip, fit, nearScreen, prefersReducedMotion, standLabels, watchSize } from './strip.js';
 
@@ -30,10 +30,22 @@ let pxPerSec = 1, lit = null, cur = page.start;
 const step = {};
 const windowAt = (sec) => windows.find(([a, b]) => sec >= a && sec < b);
 const caption = (code) => code === 'uncertain' ? "[speech the models couldn't place]" : sayLanguage(code);
+// the film's own subtitle line for the minute, kept only for minutes spoken in another language (scripts/build-media.mjs)
+const lineAt = (sec) => page.captions.find(([a]) => Math.floor(a / 60) === Math.floor(sec / 60));
+// The still is the film's TMDB still until the visitor moves the playhead; after that, where the film has saved
+// frames, it's the frame from that minute
+const still = screen.querySelector('img');
+let moved = false;
+function move(sec) {
+	if (!moved && page.frames) { moved = true; still.removeAttribute('srcset'); still.removeAttribute('sizes'); still.alt = 'A frame from this minute of the film'; }
+	at(sec);
+}
 function at(sec) {
 	cur = Math.max(0, Math.min(total - 1, sec));
 	const w = windowAt(cur);
-	sub.innerHTML = w ? caption(w[2]) : sayLanguage(null);
+	const line = w && w[2] !== 'en' && w[2] !== 'uncertain' && lineAt(cur);
+	sub.innerHTML = line ? sayLine(line[2], line[3]) : w ? caption(w[2]) : sayLanguage(null);
+	if (moved) still.src = `/frames/${page.id}/${Math.min(page.frames - 1, Math.floor(cur / 60))}.webp`;
 	tc.textContent = `${hms(cur)} of ${hms(total)}`;
 	playhead.style.display = 'block';
 	playhead.style.translate = c.offsetLeft + c.clientLeft + cur * pxPerSec - 1.5 + 'px 0';
@@ -104,15 +116,15 @@ watchSize(wrap, layout);
 // The labels are measured to place them, so measure again once the font arrives: a narrower fallback (Linux's) grows on the swap
 document.fonts.load('800 17px "Bricolage Grotesque"').then(layout);
 for (const lane of [c, talk]) {
-	const scrub = (e) => { const r = lane.getBoundingClientRect(); at((e.clientX - r.left - lane.clientLeft) / (lane.clientWidth / total)); };
+	const scrub = (e) => { const r = lane.getBoundingClientRect(); move((e.clientX - r.left - lane.clientLeft) / (lane.clientWidth / total)); };
 	lane.addEventListener('pointermove', scrub);
 	lane.addEventListener('pointerdown', scrub);
 }
 c.addEventListener('keydown', (e) => {
 	const delta = { ArrowLeft: -10, ArrowDown: -10, ArrowRight: 10, ArrowUp: 10, PageDown: 60, PageUp: -60 }[e.key];
-	if (delta) { e.preventDefault(); at(cur + delta); }
-	if (e.key === 'Home') { e.preventDefault(); at(0); }
-	if (e.key === 'End') { e.preventDefault(); at(total - 1); }
+	if (delta) { e.preventDefault(); move(cur + delta); }
+	if (e.key === 'Home') { e.preventDefault(); move(0); }
+	if (e.key === 'End') { e.preventDefault(); move(total - 1); }
 });
 
 // a language's name lights it on the strip, and each click after steps to its next scene
@@ -123,11 +135,11 @@ view.addEventListener('click', (e) => {
 	if (lit !== code) { lit = code; step[code] = 0; } else step[code] = (step[code] + 1) % stretches.length;
 	view.querySelectorAll('.lrow').forEach((r) => r.classList.toggle('on', r.dataset.code === code));
 	view.querySelectorAll('.lrow:not(.head)').forEach((r) => { r.querySelector('.stepnote').textContent = r.dataset.code === code ? `Scene ${step[code] + 1} of ${stretches.length}. ${matchMedia('(hover: hover)').matches ? 'Click' : 'Tap'} again for the next.` : ''; });
-	paint(); at(stretches[step[code]][0] + 0.5);
+	paint(); move(stretches[step[code]][0] + 0.5);
 	c.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
 });
-// a scene in the list jumps the strip there
-view.querySelectorAll('.scenes [data-a]').forEach((b) => b.addEventListener('click', () => { at(+b.dataset.a + 0.1); c.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' }); }));
+// a scene card jumps the strip there
+view.querySelectorAll('.scards [data-a]').forEach((b) => b.addEventListener('click', () => { move(+b.dataset.a + 0.1); c.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' }); }));
 
 // ---------- the other nominees' strips and the ranking need the list of all 351 ----------
 const tip = document.querySelector('.tip');

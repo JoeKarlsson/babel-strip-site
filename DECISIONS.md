@@ -2,6 +2,11 @@
 
 Joe's verdicts on the site's design, newest first. Each one stands until he changes it.
 
+## 2026-12-01: the live site shows the films' own English subtitles and the saved frames
+
+- Asked whether the live site may show the films' own English subtitle lines (about 15 films, the ones whose subtitle track covers their other-language dialogue) on the still and the scene cards, plus the frames saved every 10 seconds for the 26 pilot films, as short excerpts: yes.
+- Only the lines spoken in another language are shown, not a film's English dialogue.
+
 ## 2026-12-01: round 16 verdicts: talk lane, scene cards, genre and director pages go in
 
 - The words-per-minute lane under the strip (4A) goes in, to try, with a subtitle that says what it is.

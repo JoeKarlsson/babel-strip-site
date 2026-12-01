@@ -1,0 +1,14 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { parseSrt, soundOnly } from '../src/lib/captions.mjs';
+
+test('parseSrt reads times, joins lines and drops tags and positioning codes', () => {
+	const srt = '1\r\n00:01:02,500 --> 00:01:04,000\r\n{\\an8}<i>Where is that?</i>\r\n- In Canada!\r\n\r\n2\r\n01:00:00,000 --> 01:00:01,250\r\n\r\n';
+	assert.deepEqual(parseSrt(srt), [[62.5, 64, 'Where is that? - In Canada!']]);
+});
+
+test('soundOnly: a description of speech is not a translation', () => {
+	assert.equal(soundOnly('(SPEAKING ARABIC)'), true);
+	assert.equal(soundOnly('- [announcer speaking Japanese] - [crowd cheers]'), true);
+	assert.equal(soundOnly('(in Spanish) Where is that?'), false);
+});
