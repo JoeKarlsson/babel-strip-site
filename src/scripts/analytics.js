@@ -22,7 +22,9 @@ if (!isBot) {
 	const report = (message, source, where) => {
 		if (reported || isExtensionNoise(message, where, [])) return;
 		reported = true;
-		queue('JS Error', { props: { message: String(message).slice(0, 200), source, path: location.pathname } });
+		// window.plausible, not the queue: once the script loads it takes over window.plausible and
+		// never reads the queue again, so an error after load would be lost
+		window.plausible?.('JS Error', { props: { message: String(message).slice(0, 200), source, path: location.pathname } });
 	};
 	addEventListener('error', (e) => report(e.message, `${e.filename}:${e.lineno}`, `${e.filename} ${e.error?.stack ?? ''}`));
 	addEventListener('unhandledrejection', (e) => report(e.reason instanceof Error ? e.reason.message : e.reason, 'promise', e.reason instanceof Error ? (e.reason.stack ?? '') : ''));
