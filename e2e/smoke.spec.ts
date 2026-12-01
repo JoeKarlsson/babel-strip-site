@@ -134,6 +134,22 @@ test('the hero stills leave the intro link clickable', async ({ page }) => {
 	await link.click({ trial: true });
 });
 
+test('pinning a minute low on the screen scrolls it up out from under the dock', async ({ page, isMobile }) => {
+	test.skip(isMobile, 'the wall pins on a second tap on touch screens');
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await page.goto('/');
+	const wall = page.locator('.wall canvas[data-era]').first();
+	await wall.scrollIntoViewIfNeeded();
+	const box = (await wall.boundingBox())!;
+	await page.evaluate((top) => scrollBy(0, top - (innerHeight - 80)), box.y);
+	const x = box.x + 40, y = 900 - 70;
+	const before = await page.evaluate(() => scrollY);
+	await page.mouse.click(x, y);
+	await expect(page.locator('.dock')).toBeVisible();
+	const moved = (await page.evaluate(() => scrollY)) - before;
+	expect(await page.evaluate(([px, py]) => document.elementFromPoint(px, py)?.closest('.dock') === null, [x, y - moved])).toBe(true);
+});
+
 test("the other nominees' stills keep their 16:9 shape", async ({ page }) => {
 	await page.goto('/films/parasite-2019/');
 	const still = page.locator('.siblings img').first();

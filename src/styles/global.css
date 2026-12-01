@@ -249,6 +249,8 @@ button:active:not(:disabled), .dock a:active { scale: 0.97; }
 .dock { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(1100px, calc(100vw - 32px)); z-index: 55; background: var(--paper); border: var(--rule); box-shadow: 10px 10px 0 var(--ink); display: grid; grid-template-columns: 320px 1fr; } /* design-ok: brutalist hard shadow on a floating panel */
 .dock[hidden], .dock.aside { display: none; }
 body:has(.dock:not([hidden])) footer { padding-bottom: 300px; }
+/* keyboard focus and in-page jumps stop above the open dock instead of behind it */
+html:has(.dock:not([hidden], .aside)) { scroll-padding-bottom: 260px; }
 .dock .shot { position: relative; aspect-ratio: 16 / 9; background: var(--ink); border-right: var(--rule); overflow: hidden; }
 .dock .shot img { width: 100%; height: 100%; object-fit: cover; }
 .dock .sub { font-size: 17px; }

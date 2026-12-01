@@ -53,7 +53,8 @@ function runsOf(f) {
 const dock = document.querySelector('.dock'), dockStrip = dock.querySelector('canvas');
 let pinned = null;
 const pinListeners = [];
-function pin(f, m) {
+/** pressedAt: the clientY of the click that pinned, so the dock rising over that spot scrolls the page up to keep it seen */
+function pin(f, m, pressedAt) {
 	pinned = { f, m };
 	const runs = runsOf(f), k = runs.findIndex((r) => m >= r.from && m < r.to), ch = f.minutes[m];
 	dock.querySelector('img').src = stillUrl(f);
@@ -69,6 +70,8 @@ function pin(f, m) {
 	dock.querySelector('[data-open]').href = filmPath(f.slug);
 	dock.hidden = false; // shown before drawing, so the strip gets its real width
 	drawStrip(dockStrip, f, dockStrip.clientWidth, 22, f.minutes.length, m);
+	const dockTop = dock.getBoundingClientRect().top;
+	if (pressedAt > dockTop - 24) scrollBy({ top: pressedAt - dockTop + 48 });
 	pinListeners.forEach((listener) => listener());
 }
 dock.querySelector('[data-prev]').addEventListener('click', () => {
@@ -122,7 +125,7 @@ view.querySelectorAll('.hero .still').forEach((still) => {
 		const hit = peekAt(e);
 		if (!hit) return;
 		if (peekPointer !== 'mouse' && peekShown !== hit.f) { peekShown = hit.f; return showCard(hit.f, hit.m, e.clientX, e.clientY + 16, e.clientY - 16); }
-		peekShown = null; hideCard(); pin(hit.f, hit.m);
+		peekShown = null; hideCard(); pin(hit.f, hit.m, e.clientY);
 	});
 	const drawPeek = () => {
 		const w = peek.clientWidth, ctx = fit(peek, w, rows * ROW), mw = w / MAXMIN;
@@ -279,7 +282,7 @@ function renderWall() {
 			const before = lifted, hit = resolve(e);
 			if (!hit) return;
 			if (lastPointer !== 'mouse' && before?.f !== hit.f) return lift(hit, e.clientX);
-			drop(); pin(hit.f, hit.m);
+			drop(); pin(hit.f, hit.m, e.clientY);
 		});
 		// a tap anywhere off the wall puts a lifted row back
 		const putBack = (e) => { if (!c.isConnected) return document.removeEventListener('pointerdown', putBack); if (e.pointerType !== 'mouse' && lifted && e.target !== c) drop(); };
@@ -300,7 +303,7 @@ function renderYear() {
 		const f = byId[row.dataset.id];
 		if (e.target.tagName === 'CANVAS') {
 			const b = e.target.getBoundingClientRect(), m = Math.floor((e.clientX - b.left) / (b.width / MAXMIN));
-			if (m < f.minutes.length) pin(f, m);
+			if (m < f.minutes.length) pin(f, m, e.clientY);
 		} else { focus = f; setLevel('film'); }
 	};
 }
@@ -330,7 +333,7 @@ function renderFilm() {
 		hourMarks(stage.querySelector('.hours'), (m) => m * mw + 'px', length);
 	};
 	watchStage(wrap, draw); redrawStage = draw;
-	c.addEventListener('click', (e) => { const b = c.getBoundingClientRect(); pin(f, Math.max(0, Math.min(length - 1, Math.floor((e.clientX - b.left - c.clientLeft) / (c.clientWidth / length))))); });
+	c.addEventListener('click', (e) => { const b = c.getBoundingClientRect(); pin(f, Math.max(0, Math.min(length - 1, Math.floor((e.clientX - b.left - c.clientLeft) / (c.clientWidth / length)))), e.clientY); });
 }
 
 render();
