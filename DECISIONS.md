@@ -7,6 +7,7 @@ Joe's verdicts on the site's design, newest first. Each one stands until he chan
 - Hover should show more than the name: "having a picture or a screenshot or the movie poster" and "more detailed information". Clicking through to the film page is good.
 - The director chart's colours had no key: "There should be like a legend." Every chart needs its encodings explained: "You're weirdly missing a lot of details that makes clarity about what these things mean tricky."
 - "Each ceremony's nominees thing is kind of weird." The international members line "is like fine" but "still not super clear what's going on there". Three replacements mocked up.
+- Of the three (A: stills on a timeline, B: before and after 2016, C: bars per ceremony), Joe picked A: each mostly-foreign nominee's still at its ceremony, the nominee rules (5, 10, 5 to 10, 10) as a band under the axis, and the 2016 recruiting marker.
 - The site isn't live yet ("The site's not live yet"), so nothing waits on the Nightingale date before launch.
 
 ## 2026-12-01: a numbers page that shows the data, not an analysis

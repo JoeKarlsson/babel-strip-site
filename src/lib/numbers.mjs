@@ -13,8 +13,10 @@ export const imdbCodes = (names) => [...new Set(names.map((n) => CODE_OF[n.toLow
 /** The Academy's international share of members, published from 2016 (Kay 2019, Kay 2020, AP 2025, AP 2026: sources in the post) */
 export const ACADEMY_INTERNATIONAL = [[2016, 0.13], [2019, 0.2], [2020, 0.22], [2025, 0.21], [2026, 0.22]];
 
-/** Rule changes marked on the ceremony chart, by ceremony year */
-export const ACADEMY_CHANGES = [[2010, 'Ten nominees'], [2016, 'Academy recruits abroad'], [2020, 'Parasite wins'], [2022, 'Back to a fixed 10']];
+/** How many films Best Picture nominated, by ceremony: first year, last year, the rule */
+export const NOMINEE_RULES = [[1971, 2009, '5 nominees a year'], [2010, 2011, '10'], [2012, 2021, '5 to 10'], [2022, 2026, '10']];
+/** The ceremony the Academy started recruiting members abroad (its A2020 push, announced January 2016) */
+export const RECRUITING_FROM = 2016;
 
 export const DECADES = ['1970s', '1980s', '1990s', '2000s', '2010s', '2020-25'];
 export const decadeOf = (year) => year >= 2020 ? '2020-25' : `${Math.floor(year / 10) * 10}s`;
@@ -78,7 +80,7 @@ export function numbersOf(films, windowsOf, trust) {
 	}
 
 	const ceremonies = new Map();
-	for (const f of films) ceremonies.set(f.year + 1, [...(ceremonies.get(f.year + 1) ?? []), { t: f.title, s: f.share, won: f.won, slug: f.slug }]);
+	for (const f of films) ceremonies.set(f.year + 1, [...(ceremonies.get(f.year + 1) ?? []), f]);
 
 	const mostlyEnglish = films.filter((f) => f.share < 0.5);
 	const withRuns = films.map((f) => ({ f, ...runsOf(f.minutes), languages: f.languages.filter(([, s]) => s >= ONE_MINUTE) }));
@@ -95,8 +97,10 @@ export function numbersOf(films, windowsOf, trust) {
 	return {
 		totals: { films: films.length, hours: films.reduce((s, f) => s + f.speech, 0) / 3600, otherHours: films.reduce((s, f) => s + otherSeconds(f), 0) / 3600, none: films.filter((f) => f.share === 0).length },
 		dots: films.map((f) => ({ id: f.id, t: f.title, y: f.year, s: f.share, slug: f.slug })),
-		ceremonies: [...ceremonies].sort((a, b) => a[0] - b[0]).map(([c, fs]) => ({ c, films: fs.sort((a, b) => b.s - a.s) })),
-		academy: { international: ACADEMY_INTERNATIONAL, changes: ACADEMY_CHANGES },
+		// each ceremony's nominee count, and its nominees mostly not in English
+		ceremonies: [...ceremonies].sort((a, b) => a[0] - b[0]).map(([c, fs]) => ({ c, n: fs.length,
+			foreign: fs.filter((f) => f.share > 0.5).sort((a, b) => b.share - a.share).map((f) => ({ id: f.id, backdrop: f.backdrop, t: f.title, s: f.share, won: f.won, slug: f.slug })) })),
+		academy: { international: ACADEMY_INTERNATIONAL, rules: NOMINEE_RULES, recruiting: RECRUITING_FROM },
 		listed,
 		scripts: films.filter((f) => f.script).map((f) => ({ t: f.title, y: f.year, p: f.script[0], m: f.script[1], committed: otherSeconds(f) >= ONE_MINUTE, slug: f.slug })),
 		position, positionFilms: committed.length,

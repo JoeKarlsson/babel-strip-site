@@ -38,15 +38,37 @@ const charts = {
 		return svg(W, H, b + step('median', 'Median') + step('mean', 'Mean', true));
 	},
 	'c-cer'(W) {
-		const cs = D.ceremonies, col = W / cs.length, sz = Math.max(3, Math.min(14, col - 2)), H = 10 * (sz + 2) + 130, base = H - 26;
-		const x = (c) => (c - cs[0].c) * col;
-		const changes = D.academy.changes;
-		let b = changes.map(([c], i) => `<line x1="${x(c) - 1}" x2="${x(c) - 1}" y1="${6 + i * 20}" y2="${base}" stroke="${INK}" stroke-width="2"/>`).join('');
-		b += changes.map(([c, l], i) => `<text x="${x(c) - 6}" y="${17 + i * 20}" class="lab" text-anchor="end" paint-order="stroke" stroke="${PAPER}" stroke-width="5">${l}</text>`).join('');
-		for (const { c, films } of cs) films.forEach((f, i) => {
-			b += `<rect x="${x(c) + (col - sz) / 2}" y="${base - (i + 1) * (sz + 2)}" width="${sz}" height="${sz}" fill="${f.s > 0.5 ? INK : PAPER}" stroke="${INK}" stroke-width="${sz > 6 ? 2 : 1}"${mark(f.t, [`${c} ceremony`, `${pct(f.s)} not in English`, ...(f.won ? ['Won'] : [])], f.slug)}/>`;
-		});
-		b += cs.filter(({ c }) => c % (W < 500 ? 20 : 10) === 0 || c === cs[0].c).map(({ c }) => tick(x(c) + col / 2, H - 6, c, 'middle')).join('');
+		// each mostly-foreign nominee's still at its ceremony; a still that would cover another rises a row, its line
+		// still pointing at its ceremony
+		const cs = D.ceremonies, first = cs[0].c, col = W / cs.length, x = (c) => (c - first) * col + col / 2;
+		const tw = Math.round(Math.max(48, Math.min(84, col * 2.6))), th = Math.round(tw * 9 / 16), rowRights = [];
+		const placed = cs.flatMap(({ c, foreign }) => foreign.map((f) => {
+			const left = Math.min(Math.max(0, x(c) - tw / 2), W - tw);
+			let row = rowRights.findIndex((right) => left >= right + 4);
+			if (row < 0) row = rowRights.push(0) - 1;
+			rowRights[row] = left + tw;
+			return { f, c, left, row };
+		}));
+		const top = 26, base = top + rowRights.length * (th + 6), H = base + 66;
+		const { rules, recruiting } = D.academy;
+		let b = `<line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="${INK}" stroke-width="2"/>`;
+		// the first and last ceremonies and the decades between, each kept only if it doesn't crowd the one before
+		const years = [];
+		for (const c of [first, ...cs.map((x) => x.c).filter((c) => c % (W < 500 ? 20 : 10) === 0), cs.at(-1).c]) if (!years.length || x(c) - x(years.at(-1)) > 60) years.push(c);
+		b += years.map((c) => tick(x(c), base + 18, c, c === first ? 'start' : c === cs.at(-1).c ? 'end' : 'middle')).join('');
+		b += rules.map(([a, z, l]) => {
+			const left = x(a) - col / 2 + 1, w = (z - a + 1) * col - 2;
+			return `<rect x="${left}" y="${base + 28}" width="${w}" height="22" fill="${PAPER}" stroke="${INK}" stroke-width="2"${mark(`Ceremonies ${a}–${z}`, [`Best Picture nominated ${l === '5 to 10' ? '5 to 10 films' : l.startsWith('5') ? '5 films' : '10 films'} a year`])}/>${w > 40 ? `<text class="lab" x="${left + 6}" y="${base + 44}" pointer-events="none">${l}</text>` : ''}`;
+		}).join('');
+		const rx = x(recruiting) - col / 2;
+		b += `<line x1="${rx}" x2="${rx}" y1="${top - 14}" y2="${base}" stroke="${INK}" stroke-width="2" stroke-dasharray="5 4"/><text class="lab" x="${rx - 6}" y="${top - 4}" text-anchor="end">${W < 500 ? '2016: recruiting abroad' : '2016: the Academy starts recruiting abroad'}</text>`;
+		for (const { f, c, left, row } of placed) {
+			const y = base - (row + 1) * (th + 6) + 2;
+			b += `<line x1="${x(c)}" x2="${x(c)}" y1="${y + th}" y2="${base}" stroke="${INK}" stroke-width="1"/>`;
+			const lines = [`${c} ceremony: ${pct(f.s)} not in English${f.won ? ', won' : ''}`];
+			b += f.backdrop ? `<image href="${stillUrl(f, 400)}" x="${left}" y="${y}" width="${tw}" height="${th}" preserveAspectRatio="xMidYMid slice"${mark(f.t, lines, f.slug)}/>` : `<rect x="${left}" y="${y}" width="${tw}" height="${th}" fill="${INK}"${mark(f.t, lines, f.slug)}/>`;
+			b += `<rect x="${left}" y="${y}" width="${tw}" height="${th}" fill="none" stroke="${INK}" stroke-width="2" pointer-events="none"/>`;
+		}
 		return svg(W, H, b);
 	},
 	'c-intl'(W) {
