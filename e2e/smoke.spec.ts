@@ -3,7 +3,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const PAGES = ['/', '/films/the-godfather-part-ii-1974/', '/films/parasite-2019/', '/how-it-works/', '/privacy/'];
+const PAGES = ['/', '/films/', '/films/the-godfather-part-ii-1974/', '/films/parasite-2019/', '/how-it-works/', '/privacy/'];
 
 const watchErrors = (page: Page) => {
 	const errors: string[] = [];
@@ -175,10 +175,10 @@ test("the year view's films can be reached and opened from the keyboard", async 
 	await expect(page.locator('[data-level=film]')).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('every film is a link on the home page, without any script', async ({ browser }) => {
+test('every film is a link on the films page, without any script', async ({ browser }) => {
 	const context = await browser.newContext({ javaScriptEnabled: false });
 	const page = await context.newPage();
-	await page.goto('/');
+	await page.goto('/films/');
 	await expect(page.locator('.filmlist a[href^="/films/"]')).toHaveCount(351);
 	await context.close();
 });

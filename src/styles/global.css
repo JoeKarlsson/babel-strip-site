@@ -343,9 +343,9 @@ canvas[data-v=among] { height: 220px; }
 .siblings canvas { height: 16px; }
 footer .reel canvas { height: 40px; }
 @media (max-width: 759.98px) { .strip-sec canvas.strip { height: 68px; } }
-/* the home wall as a plain list of links */
-.filmlist { border: var(--rule); border-top: 0; padding: 12px 16px; }
-.filmlist summary { font-weight: 800; cursor: pointer; }
-.filmlist h3 { margin: 18px 0 6px; font-size: 20px; }
-.filmlist ol { margin: 0; padding-left: 2.4em; columns: 3 22em; column-gap: 32px; font-size: 16px; }
+/* every film as a list: its own page */
+.filmlist { padding-bottom: 48px; }
+.filmlist h2 { margin: 28px 0 8px; font-size: 28px; font-weight: 800; }
+.filmlist ol { margin: 0; padding-left: 2.4em; columns: 3 22em; column-gap: 32px; }
 .filmlist li { break-inside: avoid; margin: 0 0 4px; }
+.allfilms { margin: 12px 0 0; font-weight: 600; }

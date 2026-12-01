@@ -107,7 +107,7 @@ test('every slider ships with its value, before any script runs', () => {
 });
 
 test("each film page's still loads first: high priority, a srcset, never lazy", () => {
-	for (const { path, html } of pages.filter((p) => p.path.startsWith('/films/'))) {
+	for (const { path, html } of pages.filter((p) => /^\/films\/[^/]+\/$/.test(p.path))) {
 		const img = html.match(/<div class="screen"><img[^>]*>/)?.[0];
 		assert.ok(img, `${path}: no still`);
 		assert.match(img, /fetchpriority="high"/, path);

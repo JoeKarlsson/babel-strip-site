@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import { films } from '../../lib/film-index.mjs';
+import { ERAS, filmPath, pct } from '../../lib/format.mjs';
+
+const eras = ERAS.map(([first, last]) => ({ first, last, films: films.filter((f) => f.year >= first && f.year <= last) }));
+---
+
+<Base title="Every film" description="All 351 Best Picture nominees from 1970 to 2025, oldest first, with how much of each one's dialogue isn't in English." nav="films">
+	<div class="lede"><h1>Every film</h1>
+		<p>All 351 Best Picture nominees from 1970 to 2025, oldest first.</p></div>
+	<div class="filmlist">
+		{eras.map(({ first, last, films: group }) => (
+			<section>
+				<h2>{first} to {last}</h2>
+				<ol>{group.map((f) => <li><a href={filmPath(f.slug)}>{f.title}</a> ({f.year}{f.won ? ', won' : ''}): {pct(f.share)} not in English</li>)}</ol>
+			</section>
+		))}
+	</div>
+</Base>
