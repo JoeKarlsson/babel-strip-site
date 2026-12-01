@@ -2,6 +2,12 @@
 
 Joe's verdicts on the site's design, newest first. Each one stands until he changes it.
 
+## 2026-12-01: mock up real subtitles on the still, scene cards and a talk waveform; genre and director pages wanted
+
+- Of seven film-page ideas, Joe picked three to mock up: real subtitles on the still (the line spoken at that moment, with its English translation), the longest scenes as cards placed on the strip, and a strip whose height follows words per minute. The comic strip of language switches, the contact sheet and extra TMDB stills weren't picked.
+- Joe asked whether speakers could be named from the subtitles. About 50 films' English subtitles name some speakers ("COBB:"), but the voice clusters can't carry those names to other lines (in Inception, Cobb and Arthur share a cluster), so "who speaks what" is out.
+- Joe wants landing pages like Bechdel Script Test's, for genres, directors or actors. Mockup first.
+
 ## 2026-12-01: less explaining on the home page, and the film pages need more visuals than text
 
 - "You're over explaining stuff, and then it's confusing." The wall's "Hover a row to lift it out. Click a minute to pin it" line is gone, and the first screen's line no longer says "Here's how to read one" with "How it was measured" under it (How it works stays in the site bar).
