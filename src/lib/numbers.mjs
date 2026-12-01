@@ -27,6 +27,27 @@ const otherSeconds = (f) => f.languages.reduce((sum, [, seconds]) => sum + secon
 const median = (xs) => { const s = [...xs].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
 
+/**
+ * Where each mostly-foreign nominee's still goes on the ceremony chart. Latest first: a still that would cover another
+ * slides left (up to 1.6 widths, never across the line before the `recruiting` ceremony, at `lineX`), else rises a
+ * row. An empty row always takes a still, so a side of the line narrower than one still can't loop forever.
+ * ceremonies: [{ c, foreign: [...] }]; x(c): the ceremony's centre; tw: still width. Returns { placed, rows }.
+ */
+export function placeStills(ceremonies, x, width, tw, recruiting, lineX, gap = 3) {
+	const rowLefts = [];
+	const placed = ceremonies.toReversed().flatMap(({ c, foreign }) => foreign.map((f) => {
+		const lo = c >= recruiting ? lineX + gap : 0, hi = c >= recruiting ? width : lineX - gap;
+		for (let row = 0; ; row++) {
+			const right = Math.min(hi, (rowLefts[row] ?? Infinity) - gap), left = Math.max(lo, Math.min(x(c) - tw / 2, right - tw));
+			if (rowLefts[row] === undefined || (left + tw <= right && x(c) - (left + tw / 2) <= tw * 1.6)) {
+				rowLefts[row] = left;
+				return { f, c, left, row };
+			}
+		}
+	}));
+	return { tw, placed, rows: rowLefts.length };
+}
+
 /** Share of a film's non-English talk in each twentieth of its runtime; a window running past the end counts in the last */
 export function positionOf(windows, duration, bins = POSITION_BINS) {
 	const out = new Array(bins).fill(0);

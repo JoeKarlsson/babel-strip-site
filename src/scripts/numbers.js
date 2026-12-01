@@ -3,6 +3,7 @@
 import { css, drawStrip, watchSize } from './strip.js';
 import { loadFilmIndex } from './film-index.js';
 import { setWidths } from './widths.js';
+import { placeStills } from '../lib/numbers.mjs';
 import { escapeHtml as esc, filmPath, pct, stillUrl } from '../lib/format.mjs';
 import { langName } from '../lib/languages.mjs';
 import { awardsHtml } from '../lib/awards.mjs';
@@ -39,27 +40,12 @@ const charts = {
 		return svg(W, H, b + step('median', 'Median') + step('mean', 'Mean', true));
 	},
 	'c-cer'(W) {
-		// each mostly-foreign nominee's still over its ceremony, with a line down to it. Placed latest first: a still
-		// that would cover another slides left (up to 1.6 widths, never across the 2016 line), else rises a row; the
-		// stills shrink until the crowded 2020s stack at most MAX_ROWS high.
+		// each mostly-foreign nominee's still over its ceremony, with a line down to it (placeStills); the stills shrink
+		// until the crowded 2020s stack at most MAX_ROWS high
 		const cs = D.ceremonies, first = cs[0].c, col = W / cs.length, x = (c) => (c - first) * col + col / 2;
 		const { rules, recruiting } = D.academy, rx = x(recruiting) - col / 2;
-		const MAX_ROWS = 4, MIN_WIDTH = W < 500 ? 30 : 44, GAP = 3;
-		const layout = (tw) => {
-			const rowLefts = [];
-			const placed = cs.toReversed().flatMap(({ c, foreign }) => foreign.map((f) => {
-				const lo = c >= recruiting ? rx + GAP : 0, hi = c >= recruiting ? W : rx - GAP;
-				for (let row = 0; ; row++) {
-					const right = Math.min(hi, (rowLefts[row] ?? Infinity) - GAP), left = Math.max(lo, Math.min(x(c) - tw / 2, right - tw));
-					// an empty row always takes it, so a still wider than its side of the 2016 line can't loop forever
-					if (rowLefts[row] === undefined || (left + tw <= right && x(c) - (left + tw / 2) <= tw * 1.6)) {
-						rowLefts[row] = left;
-						return { f, c, left, row };
-					}
-				}
-			}));
-			return { tw, placed, rows: rowLefts.length };
-		};
+		const MAX_ROWS = 4, MIN_WIDTH = W < 500 ? 30 : 44;
+		const layout = (tw) => placeStills(cs, x, W, tw, recruiting, rx);
 		let fit = layout(Math.round(Math.max(48, Math.min(84, col * 2.6))));
 		while (fit.rows > MAX_ROWS && fit.tw > MIN_WIDTH) fit = layout(Math.max(MIN_WIDTH, fit.tw - 4));
 		const { tw, placed } = fit, th = Math.round(tw * 9 / 16);

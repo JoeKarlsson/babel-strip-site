@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { imdbCodes, numbersOf, positionOf, runsOf } from '../src/lib/numbers.mjs';
+import { imdbCodes, numbersOf, placeStills, positionOf, runsOf } from '../src/lib/numbers.mjs';
 
 test('positionOf spreads non-English talk over the runtime and keeps a window that runs past the end', () => {
 	// 100 s film, 4 bins: 10 s of French in the first quarter, 10 s of Korean from 95 s to 105 s (past the end)
@@ -25,4 +25,21 @@ test("the IMDb chart counts the same languages as the paper's H4 (408 listed, 32
 	assert.equal(n.listed.length, 408);
 	assert.equal(n.listed.filter((l) => l.sec < 60).length, 321);
 	assert.ok(Math.abs(n.position.reduce((a, b) => a + b, 0) - 1) < 1e-9, 'position shares sum to 1');
+});
+
+test('placeStills keeps stills in a row apart, on their side of the 2016 line, and finishes on a narrow chart', () => {
+	// 56 ceremonies; the last eight carry 12 stills, as the data does
+	const ceremonies = Array.from({ length: 56 }, (_, i) => ({ c: 1971 + i, foreign: i >= 48 ? Array(i % 2 ? 2 : 1).fill({}) : i === 2 ? [{}] : [] }));
+	for (const width of [1300, 280, 60]) {
+		const col = width / 56, x = (c) => (c - 1971) * col + col / 2, lineX = x(2016) - col / 2, tw = 44;
+		const { placed } = placeStills(ceremonies, x, width, tw, 2016, lineX);
+		assert.equal(placed.length, 13);
+		const rows = Map.groupBy(placed, (p) => p.row);
+		for (const row of rows.values()) {
+			const sorted = row.toSorted((a, b) => a.left - b.left);
+			// a row holding one still may overhang a side narrower than a still; two in a row must not touch
+			sorted.slice(1).forEach((p, i) => assert.ok(p.left >= sorted[i].left + tw, `width ${width}: stills overlap in a row`));
+		}
+		if (width >= 280) for (const p of placed) assert.ok(p.c >= 2016 ? p.left > lineX : p.left + tw < lineX, `width ${width}: ${p.c} crosses the line`);
+	}
 });
