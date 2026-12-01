@@ -2,6 +2,14 @@
 
 Joe's verdicts on the site's design, newest first. Each one stands until he changes it.
 
+## 2026-12-01: the language colours are darker, so every one stands off every era colour
+
+Of three ways to handle language colours that blurred into the orange and blue era bands (keep them, darken them, or give each stretch an ink edge), Joe picked the darker colours (option A). Ink edges turned most short stretches into black lines.
+
+- Each colour is the least darkening of the old one that reaches 3:1 against every era colour (WCAG 1.4.11): red #a60d26, blue #1a46c2, green #105f2d, teal #055a6e, grey #56524d. Ink and brown already passed.
+- Amber darkened would have matched the brown, so the eighth colour is a dark magenta, #9d174d.
+- test/colors.test.mjs fails if a colour drops under 3:1 or the CSS swatches stop matching the strip.
+
 ## 2026-12-01: a film page's strip moves up into its era-coloured band, with the home page's labels
 
 Of three film-page directions (home-style labels with nothing else moved, a white page laid out like the home page, the strip moved up into the band), Joe picked the strip in the band (option C).
