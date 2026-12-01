@@ -89,11 +89,11 @@ const CSP = [
 				<a href="/" aria-current={nav === 'films' ? 'page' : undefined}>Films</a>
 				<a href="/how-it-works/" aria-current={nav === 'how' ? 'page' : undefined}>How it works</a>
 			</nav>
-			<div class="search">
-				<input type="search" role="combobox" aria-expanded="false" aria-autocomplete="list" placeholder="Find a film" aria-label="Find a film" aria-controls="results" autocomplete="off" />
-				<div class="results" id="results" role="listbox"></div>
+			<search class="search">
+				<input type="search" role="combobox" aria-expanded="false" aria-autocomplete="list" placeholder="Find a film" aria-label="Find a film" aria-controls="results" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" />
+				<div class="results" id="results" role="listbox" aria-label="Films"></div>
 				<p class="sr-only" role="status"></p>
-			</div>
+			</search>
 		</header>
 		<main id="view" tabindex="-1">
 			<slot />

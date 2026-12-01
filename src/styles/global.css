@@ -95,7 +95,7 @@ main { padding: 0 var(--gutter) 32px; min-height: 100svh; }
 .strip-sec { border-bottom: var(--rule); margin: 0 calc(-1 * var(--gutter)); padding: 20px var(--gutter) 24px; }
 .strip-sec p.hint { margin: 0 0 6px; font-weight: 600; }
 .stripwrap { position: relative; padding-top: 64px; }
-.stripwrap canvas.strip { display: block; width: 100%; cursor: crosshair; touch-action: none; border: 2px solid var(--ink); }
+.stripwrap canvas.strip { display: block; width: 100%; cursor: crosshair; touch-action: pan-y; border: 2px solid var(--ink); }
 .runlab { position: absolute; font-weight: 800; font-size: 20px; line-height: 1; white-space: nowrap; border-left: 2px solid var(--ink); padding-left: 6px; }
 .runlab small { font-weight: 400; font-size: 15px; }
 .hours { position: relative; height: 22px; font-size: 15px; margin-top: 6px; font-weight: 600; }
@@ -175,8 +175,8 @@ h2.sec { font-weight: 800; font-size: clamp(28px, 3vw, 40px); margin: 44px 0 6px
 .siblings canvas { display: block; width: 100%; margin-top: 8px; border: 2px solid var(--ink); }
 /* R6 guess first */
 .guess .q { font-size: clamp(22px, 2.4vw, 32px); font-weight: 800; line-height: 1.15; margin: 0 0 16px; max-width: 30ch; }
-.gbar, .rbar { position: relative; height: 56px; border: var(--rule); background: var(--t1); cursor: ew-resize; touch-action: none; }
-.gbar:focus-visible { outline: 3px solid var(--e2); outline-offset: 3px; }
+.gbar, .rbar { position: relative; height: 56px; border: var(--rule); background: var(--t1); cursor: ew-resize; touch-action: pan-y; }
+.gbar:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .gbar i, .rbar i { position: absolute; inset: 0 auto 0 0; background: var(--ink); }
 .gbar span, .rbar span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-weight: 800; font-size: 20px; color: var(--paper); mix-blend-mode: difference; } /* design-ok: label stays readable over both the ink fill and the tint */
 .rbar { background: var(--e3); cursor: default; margin-top: 18px; }
@@ -186,6 +186,8 @@ button, .dock a { font: inherit; font-weight: 800; font-size: 17px; border: var(
 button:hover:not(:disabled), .dock a:hover { background: var(--ink); color: var(--paper); }
 button:disabled { opacity: 0.35; cursor: default; } /* design-ok: the standard disabled state */
 button:active:not(:disabled), .dock a:active { scale: 0.97; }
+/* full-width rows and text links show their press by colour; shrinking them reads as the whole row jumping */
+.scenes button:active, .lrow .nmb:active, .ytitle:active { scale: none; }
 [data-check] { background: var(--ink); color: var(--paper); }
 .reveal canvas { display: block; width: 100%; margin-top: 10px; border: 2px solid var(--ink); }
 .verdict { font-weight: 800; font-size: 20px; margin: 10px 0 0; }
@@ -269,6 +271,8 @@ footer .reel { margin-top: 32px; border-top: 3px solid var(--paper); padding-top
 footer .reel p { margin-bottom: 8px; }
 footer .reel canvas { display: block; width: 100%; border: 2px solid var(--paper); cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .siblings a:hover { transform: none; } }
+/* Windows High Contrast would paint every swatch and bar the same system colour, erasing what they encode */
+@media (forced-colors: active) { .key i, .sw, .flab i, .bars .t i, .lrow .bar i, .hbar .tr i, .scenes .where b, .gbar i, .rbar i, .era .lab i { forced-color-adjust: none; } }
 
 @media (max-width: 760px) {
   /* three stacked rows would cover a quarter of a phone's screen and the focused control under them */

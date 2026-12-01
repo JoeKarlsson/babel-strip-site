@@ -21,7 +21,7 @@ async function showResults() {
 	// said once typing pauses, not on every key
 	clearTimeout(announce);
 	announce = setTimeout(() => { status.textContent = !query ? '' : hits.length ? `${hits.length} film${hits.length === 1 ? '' : 's'}` : guess ? `No nominee by that name. Did you mean ${guess.title}?` : 'No nominee by that name'; }, 500);
-	input.setAttribute('aria-activedescendant', selected >= 0 ? 'result-' + selected : '');
+	if (selected >= 0) input.setAttribute('aria-activedescendant', 'result-' + selected); else input.removeAttribute('aria-activedescendant');
 	list.querySelectorAll('canvas').forEach((c, i) => drawStrip(c, hits[i], c.clientWidth, 10, index.maxMinutes));
 }
 const open = (shown) => { list.classList.toggle('open', shown); input.setAttribute('aria-expanded', String(shown)); };
