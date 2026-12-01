@@ -73,7 +73,10 @@ for (const id of readdirSync(join(dir, 'films')).filter((n) => /^tt\d+$/.test(n)
 		minutes: minuteLanguages(segs, strip.duration),
 	};
 	films.push(film);
-	const talk = wordsPerMinute(json(`films/${id}/enrich.json`).windows, strip.duration);
+	// counted in each window's final language, after the judges and corrections: a Japanese window the local models left
+	// uncertain must still be counted by characters
+	const finalLabel = new Map(segs.map((g) => [g.start, g.label]));
+	const talk = wordsPerMinute(json(`films/${id}/enrich.json`).windows.map((w) => ({ ...w, label: finalLabel.get(w.start) ?? w.label })), strip.duration);
 	writeFileSync(join(out, `films/${id}.json`), JSON.stringify({ id, windows: segs.map((g) => [Math.round(g.start * 10) / 10, Math.round(g.end * 10) / 10, g.label]), talk }));
 }
 if (mismatches.length) throw new Error(`${mismatches.length} films' shares differ from analysis/shares.csv:\n${mismatches.slice(0, 20).join('\n')}`);
