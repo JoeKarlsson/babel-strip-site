@@ -8,6 +8,7 @@ const CHAR_POOL = 'abcdfghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789
 const HOVER_CARD_MIN_SECONDS = 6; // a language under this isn't worth a bar on the hover card
 
 export const films = data.films;
+export const datasetDate = data.committed;
 
 export function buildFilmIndex() {
 	const minutesPerCode = new Map();

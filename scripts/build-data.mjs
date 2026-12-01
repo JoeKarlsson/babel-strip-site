@@ -79,5 +79,6 @@ if (mismatches.length) throw new Error(`${mismatches.length} films' shares diffe
 const slugs = new Set(films.map((f) => f.slug));
 if (slugs.size !== films.length) throw new Error('two films share a URL slug');
 films.sort((a, b) => a.year - b.year || a.title.localeCompare(b.title));
-writeFileSync(join(out, 'films.json'), JSON.stringify({ commit: head, films }));
+// the dataset commit's date is when every page last changed: the sitemap's lastmod
+writeFileSync(join(out, 'films.json'), JSON.stringify({ commit: head, committed: git('show', '-s', '--format=%cs', head), films }));
 console.log(`${films.length} films from babel-strip-data@${head.slice(0, 7)}; every share matches analysis/shares.csv -> src/data/generated/`);

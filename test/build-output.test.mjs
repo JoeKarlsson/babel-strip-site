@@ -52,6 +52,7 @@ test('no two indexable pages share a title or a description', () => {
 test('the sitemap lists every indexable page and nothing else', () => {
 	const listed = [...readFileSync(join(DIST, 'sitemap.xml'), 'utf8').matchAll(/<loc>https:\/\/babel\.joekarlsson\.com([^<]+)<\/loc>/g)].map((m) => m[1]).sort();
 	assert.deepEqual(listed, indexable.map(({ path }) => path).sort());
+	assert.match(readFileSync(join(DIST, 'sitemap.xml'), 'utf8'), /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
 	assert.match(readFileSync(join(DIST, 'robots.txt'), 'utf8'), /^Sitemap: https:\/\/babel\.joekarlsson\.com\/sitemap\.xml$/m);
 });
 
