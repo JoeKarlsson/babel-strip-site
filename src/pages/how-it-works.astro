@@ -1,0 +1,50 @@
+---
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import Base from '../layouts/Base.astro';
+import '../styles/how.css';
+import { films, jsonForScriptElement } from '../lib/film-index.mjs';
+import { filmPath, pct } from '../lib/format.mjs';
+
+// The walkthrough follows one film, The Godfather Part II, from its audio track to its strip
+const f = films.find((film) => film.id === 'tt0071562');
+const { windows } = JSON.parse(readFileSync(join(process.cwd(), 'src/data/generated/films', `${f.id}.json`), 'utf8'));
+const walkData = { windows, minutes: f.minutes, duration: f.duration };
+---
+
+<Base title="How it works" description="How a minute of film gets its language: the audio track, the speech in it, each window named by two models, then added up minute by minute into the strip. Step by step, on The Godfather Part II." nav="how">
+	<script type="application/json" id="walk-data" is:inline set:html={jsonForScriptElement(walkData)} slot="head" />
+	<div class="how-page">
+		<div class="lede"><h1>How a minute gets its language</h1>
+			<p>Every strip on this site was made the same way, from the film's audio track. Here it is on one film, {f.title}, step by step.</p></div>
+		<div class="walk">
+			<div class="steps">
+				<section class="step" data-step="0"><span class="n">1</span><h2>Start with the audio track</h2>
+					<p>The dialogue channel of the film's audio, all of it, start to end.</p><canvas aria-hidden="true"></canvas></section>
+				<section class="step" data-step="1"><span class="n">2</span><h2>Find the speech</h2>
+					<p>A speech detector cuts the track into short windows where someone is talking, 1 to 10 seconds each.</p>
+					<p>The orange gaps between them are music, action or silence. They don't count.</p><canvas aria-hidden="true"></canvas></section>
+				<section class="step" data-step="2"><span class="n">3</span><h2>Name each window's language</h2>
+					<p>Two models listen to every window on its own: Whisper large-v3 and Qwen2.5-Omni-7B.</p>
+					<p>Zoomed in on four minutes near the start, where the first Italian is heard.</p>
+					<div class="key"><span><i class="bg-white"></i>English</span><span><i class="bg-ink"></i>another language</span><span><i class="hatch"></i>not sure yet</span></div>
+					<p>Where the two disagree or aren't sure, three other models vote. A person also checked samples by ear: 275 of 288 agreed on English or not.</p><canvas aria-hidden="true"></canvas></section>
+				<section class="step" data-step="3"><span class="n">4</span><h2>Add them up by the minute</h2>
+					<p>The windows are added up minute by minute. Each minute takes the language spoken most in it.</p>
+					<p>The thin row is every window; the thick row under it is the result, one block per minute.</p><canvas aria-hidden="true"></canvas></section>
+				<section class="step" data-step="4"><span class="n">5</span><h2>That's the strip</h2>
+					<p>One block per minute, start to end. This is the row {f.title} gets on the home page.</p><canvas aria-hidden="true"></canvas>
+					<div class="result">
+						<p class="big">{pct(f.share)} of its {Math.round(f.speech / 60)} minutes of dialogue isn't in English.</p>
+						<p class="small">Between {pct(f.low)} and {pct(f.high)}, depending on how the {Math.round(f.unclear / 60)} minutes no model could place fall.</p>
+						<a class="button" href={filmPath(f.slug)}>Open {f.title}</a>
+					</div>
+				</section>
+			</div>
+			<div class="graphic" aria-hidden="true"><div class="cap"></div><canvas></canvas></div>
+		</div>
+	</div>
+	<script>
+		import '../scripts/how.js';
+	</script>
+</Base>

@@ -1,0 +1,99 @@
+---
+import '../styles/global.css';
+
+interface Props {
+	title: string;
+	description: string;
+	/** An absolute image URL for link previews */
+	image?: string;
+	imageAlt?: string;
+	noindex?: boolean;
+	/** Which nav link is the current page */
+	nav?: 'films' | 'how';
+	/** The era colour behind a film page's header and strip */
+	band?: 'e1' | 'e2' | 'e3';
+}
+
+const { title, description, image, imageAlt = '', noindex = false, nav, band = 'e1' } = Astro.props;
+
+const SITE_NAME = 'Babel Strip';
+const pageTitle = title === SITE_NAME ? title : `${title} | ${SITE_NAME}`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+
+// The policy rides in a meta tag, so it can't carry frame-ancestors or report-uri. Data-driven widths and
+// colours are set from the scripts (element.style), which style-src doesn't block; style attributes in HTML it does.
+const CSP = [
+	"default-src 'self'",
+	"script-src 'self'",
+	"style-src 'self'",
+	"img-src 'self' https://image.tmdb.org data:",
+	"font-src 'self'",
+	"connect-src 'self'",
+	"base-uri 'none'",
+	"form-action 'self'",
+	"object-src 'none'",
+].join('; ');
+---
+
+<!doctype html>
+<html lang="en" class={band === 'e1' ? undefined : `era-${band}`}>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<meta http-equiv="Content-Security-Policy" content={CSP} />
+		<meta name="referrer" content="strict-origin-when-cross-origin" />
+		<title>{pageTitle}</title>
+		<meta name="description" content={description} />
+		{noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+		<meta name="author" content="Joe Karlsson" />
+		<meta name="color-scheme" content="only light" />
+		<meta name="theme-color" content="#ffffff" />
+		<link rel="preload" href="/fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin />
+		<link rel="preconnect" href="https://image.tmdb.org" />
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content={SITE_NAME} />
+		<meta property="og:locale" content="en_US" />
+		<meta property="og:url" content={canonical} />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		{image && <meta property="og:image" content={image} />}
+		{image && <meta property="og:image:alt" content={imageAlt} />}
+		<meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+		<meta name="twitter:title" content={title} />
+		<meta name="twitter:description" content={description} />
+		{image && <meta name="twitter:image" content={image} />}
+		<slot name="head" />
+	</head>
+	<body>
+		<a class="skip" href="#view">Skip to the page</a>
+		<header class="site">
+			<a class="mark" href="/">Babel&nbsp;<span class="o">Strip</span></a>
+			<nav aria-label="Site">
+				<a href="/" aria-current={nav === 'films' ? 'page' : undefined}>Films</a>
+				<a href="/how-it-works/" aria-current={nav === 'how' ? 'page' : undefined}>How it works</a>
+			</nav>
+			<div class="search">
+				<input type="search" role="combobox" aria-expanded="false" aria-autocomplete="list" placeholder="Find a film" aria-label="Find a film" aria-controls="results" autocomplete="off" />
+				<div class="results" id="results" role="listbox"></div>
+			</div>
+		</header>
+		<main id="view" tabindex="-1">
+			<slot />
+		</main>
+		<slot name="after-main" />
+		<footer>
+			<p class="fmark">Babel <span>Strip</span></p>
+			<div class="fcols">
+				<div><h2>Explore</h2><a href="/">Every film</a><a href="/how-it-works/">How it works</a></div>
+				<div><h2>Data</h2><a href="https://github.com/JoeKarlsson/babel-strip-data">The dataset on GitHub</a><a href="https://github.com/JoeKarlsson/babel-strip-data/blob/main/analysis/DATA.md">What every field means</a><a href="https://github.com/JoeKarlsson/babel-strip-data/blob/main/CITATION.cff">How to cite it</a></div>
+				<div><h2>About</h2><p>Which language is spoken, minute by minute, in all 351 Best Picture nominees released from 1970 to 2025, heard from the audio. Made by <a href="https://www.joekarlsson.com">Joe Karlsson</a>.</p></div>
+				<div><h2>Credits</h2><p>Stills from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB. Films and stills belong to their owners.</p></div>
+			</div>
+			<div class="reel"><p>Closing reel, one nominee at random: <a data-reel-link></a></p><canvas data-reel aria-hidden="true"></canvas></div>
+		</footer>
+		<script>
+			import '../scripts/site.js';
+		</script>
+	</body>
+</html>

@@ -1,0 +1,29 @@
+{
+	"name": "babel-strip-site",
+	"private": true,
+	"type": "module",
+	"description": "The Babel Strip site: which language is spoken, minute by minute, in every Best Picture nominee since 1970. A static Astro build of the public babel-strip-data dataset.",
+	"engines": {
+		"node": ">=22.23.4",
+		"npm": ">=12.2.1"
+	},
+	"scripts": {
+		"data": "node scripts/build-data.mjs",
+		"dev": "astro dev",
+		"build": "astro build",
+		"preview": "astro preview",
+		"test": "node --test test/*.test.mjs",
+		"e2e": "playwright test",
+		"lighthouse": "lhci autorun",
+		"lint:comments": "sh scripts/check-comments.sh"
+	},
+	"dependencies": {
+		"astro": "7.4.13"
+	},
+	"devDependencies": {
+		"@axe-core/playwright": "4.14.0",
+		"@lhci/cli": "0.16.1",
+		"@playwright/test": "1.65.1"
+	},
+	"packageManager": "npm@12.2.1"
+}

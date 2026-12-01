@@ -1,0 +1,149 @@
+// A film page: the strip of every stretch of talking, to the second, that drives the still's caption; the languages
+// that light up and step through their scenes; the ranking among all 351; the other nominees' strips.
+import { eraOf, escapeHtml, filmPath, hms, pct } from '../lib/format.mjs';
+import { LANG_COLORS, stretchesOf } from '../lib/film.mjs';
+import { langName, ownName, sayLanguage } from '../lib/languages.mjs';
+import { loadFilmIndex } from './film-index.js';
+import { css, drawStrip, fit, prefersReducedMotion, watchSize } from './strip.js';
+
+const page = JSON.parse(document.getElementById('film-data').textContent);
+const { total, windows, year } = page;
+const view = document.getElementById('view');
+const colorOf = Object.fromEntries(page.others.map(([code, color]) => [code, LANG_COLORS[color]]));
+const nameOf = (code) => code === 'en' ? ['English', 'English'] : code === 'uncertain' ? ['Unclear', 'Unclear'] : [langName(code), ownName(code)];
+const fillClass = (code) => code === 'en' ? 'bg-white' : code === 'uncertain' ? 'hatch' : `c${page.others.find(([c]) => c === code)?.[1] ?? 0}`;
+
+// the bars and scene blocks the page renders with their sizes in data attributes, which the CSP lets only a script apply
+view.querySelectorAll('[data-w]').forEach((el) => { el.style.width = el.dataset.w + '%'; });
+view.querySelectorAll('[data-left]').forEach((el) => { el.style.left = el.dataset.left + '%'; });
+
+// ---------- the strip, the playhead and the still's caption ----------
+const screen = view.querySelector('.screen'), sub = screen.querySelector('.sub'), tc = screen.querySelector('.tc');
+const c = view.querySelector('canvas.strip'), wrap = view.querySelector('.stripwrap'), playhead = view.querySelector('.playhead');
+const labels = view.querySelector('.labels'), svg = labels.querySelector('svg'), hours = view.querySelector('.hours');
+const LABEL_H = 100; // the room above the strip for the labels, as .strip-sec .stripwrap's padding in global.css
+let pxPerSec = 1, lit = null, cur = page.start;
+const step = {};
+const windowAt = (sec) => windows.find(([a, b]) => sec >= a && sec < b);
+const caption = (code) => code === 'uncertain' ? "[speech the models couldn't place]" : sayLanguage(code);
+function at(sec) {
+	cur = Math.max(0, Math.min(total - 1, sec));
+	const w = windowAt(cur);
+	sub.innerHTML = w ? caption(w[2]) : sayLanguage(null);
+	tc.textContent = `${hms(cur)} of ${hms(total)}`;
+	playhead.style.display = 'block';
+	playhead.style.left = c.offsetLeft + c.clientLeft + cur * pxPerSec - 1.5 + 'px';
+	c.setAttribute('aria-valuenow', String(Math.round(cur)));
+	c.setAttribute('aria-valuetext', `${hms(cur)}, ${sub.textContent}`);
+}
+const hatchPattern = (ctx) => {
+	const tile = document.createElement('canvas');
+	tile.width = tile.height = 6;
+	const t = tile.getContext('2d');
+	t.fillStyle = '#d4d4d4'; t.fillRect(0, 0, 6, 6); t.strokeStyle = '#111'; t.beginPath(); t.moveTo(0, 6); t.lineTo(6, 0); t.stroke();
+	return ctx.createPattern(tile, 'repeat');
+};
+function draw() {
+	const w = c.clientWidth, h = innerWidth < 760 ? 64 : 110, ctx = fit(c, w, h);
+	pxPerSec = w / total;
+	ctx.fillStyle = css('--' + eraOf(year)[2]); ctx.fillRect(0, 0, w, h);
+	const hatch = hatchPattern(ctx);
+	for (const [a, b, code] of windows) {
+		ctx.fillStyle = (lit && code !== lit) || code === 'en' ? '#ffffff' : code === 'uncertain' ? hatch : colorOf[code] || '#111111';
+		ctx.fillRect(a * pxPerSec, 0, Math.max((b - a) * pxPerSec, 2), h); // even a 6-second stretch stays visible
+	}
+	// each language named once, at its first stretch, with a line that lands exactly on it
+	labels.querySelectorAll('.flab').forEach((x) => x.remove());
+	let lines = '';
+	const laneEnd = [-Infinity, -Infinity, -Infinity, -Infinity];
+	page.others.forEach(([code]) => {
+		const first = stretchesOf(windows, code)[0];
+		if (!first) return;
+		const x = first[0] * pxPerSec, [name, own] = nameOf(code), el = document.createElement('button');
+		el.type = 'button'; el.className = 'flab'; el.dataset.step = code;
+		el.innerHTML = `<i class="${fillClass(code)}"></i>${name}${own !== name ? ` <small>${own}</small>` : ''}`;
+		labels.append(el);
+		let lane = laneEnd.findIndex((end) => x > end + 8);
+		if (lane < 0) lane = laneEnd.indexOf(Math.min(...laneEnd));
+		const lw = el.offsetWidth, left = Math.min(Math.max(x, laneEnd[lane] + 8), w - lw), top = lane * 24;
+		el.style.left = left + 'px'; el.style.top = top + 'px';
+		laneEnd[lane] = left + lw;
+		const yb = top + el.offsetHeight;
+		lines += `<polyline points="${left + 1},${yb} ${x + 1},${yb} ${x + 1},${LABEL_H}" fill="none" stroke="#111" stroke-width="2"/>`;
+	});
+	svg.innerHTML = lines;
+	hours.replaceChildren(...[0, 60, 120, 180].filter((m) => m * 60 < total).map((m) => {
+		const span = document.createElement('span');
+		span.textContent = m ? m / 60 + ' h' : '0 min';
+		span.style.left = m * 60 * pxPerSec + 'px';
+		return span;
+	}));
+	at(cur);
+}
+watchSize(wrap, draw);
+const scrub = (e) => { const r = c.getBoundingClientRect(); at((e.clientX - r.left - c.clientLeft) / pxPerSec); };
+c.addEventListener('pointermove', scrub);
+c.addEventListener('pointerdown', scrub);
+c.addEventListener('keydown', (e) => {
+	const delta = { ArrowLeft: -10, ArrowRight: 10, PageDown: 60, PageUp: -60 }[e.key];
+	if (delta) { e.preventDefault(); at(cur + delta); }
+	if (e.key === 'Home') { e.preventDefault(); at(0); }
+	if (e.key === 'End') { e.preventDefault(); at(total - 1); }
+});
+
+// a language's name lights it on the strip, and each click after steps to its next scene
+view.addEventListener('click', (e) => {
+	const button = e.target.closest('[data-step]');
+	if (!button) return;
+	const code = button.dataset.step, stretches = stretchesOf(windows, code);
+	if (lit !== code) { lit = code; step[code] = 0; } else step[code] = (step[code] + 1) % stretches.length;
+	view.querySelectorAll('.lrow').forEach((r) => r.classList.toggle('on', r.dataset.code === code));
+	view.querySelectorAll('.lrow:not(.head)').forEach((r) => { r.querySelector('.stepnote').textContent = r.dataset.code === code ? `Scene ${step[code] + 1} of ${stretches.length}. Click again for the next.` : ''; });
+	draw(); at(stretches[step[code]][0] + 0.5);
+	c.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+});
+// a scene in the list jumps the strip there
+view.querySelectorAll('.scenes [data-a]').forEach((b) => b.addEventListener('click', () => { at(+b.dataset.a + 0.1); c.scrollIntoView({ block: 'center' }); }));
+
+// ---------- the other nominees' strips and the ranking need the list of all 351 ----------
+const tip = document.querySelector('.tip');
+const showTip = (html, x, y) => {
+	tip.innerHTML = html; tip.style.display = 'block';
+	tip.style.left = Math.min(x + 14, innerWidth - tip.offsetWidth - 8) + 'px';
+	tip.style.top = (y + 16 + tip.offsetHeight > innerHeight ? y - tip.offsetHeight - 10 : y + 16) + 'px';
+};
+const hideTip = () => { tip.style.display = 'none'; };
+
+const index = await loadFilmIndex();
+const self = index.byId[page.id];
+view.querySelectorAll('.siblings a').forEach((a) => {
+	const g = index.byId[a.dataset.id], cv = a.querySelector('canvas');
+	watchSize(cv, () => drawStrip(cv, g, cv.clientWidth, 12, index.maxMinutes));
+});
+
+// Among the nominees: all 351 as bars, tallest first; this film's bar in ink with its rank
+await document.fonts.load('800 15px "Bricolage Grotesque"');
+const sorted = [...index.films].sort((p, q) => q.share - p.share), place = sorted.indexOf(self) + 1;
+const among = view.querySelector('canvas[data-v=among]');
+let barWidth = 1;
+watchSize(among, () => {
+	const w = among.clientWidth, H = 220, top = 34, base = H - 24, ctx = fit(among, w, H);
+	barWidth = w / sorted.length;
+	ctx.fillStyle = css('--paper'); ctx.fillRect(0, 0, w, H);
+	ctx.strokeStyle = '#d4d4d4'; ctx.lineWidth = 1;
+	[0, 0.5, 1].forEach((v) => { const y = base - v * (base - top) + 0.5; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); });
+	sorted.forEach((g, i) => { const h = Math.max(g.share * (base - top), g.share > 0 ? 1 : 0); ctx.fillStyle = g === self ? css('--ink') : '#b4b4b4'; ctx.fillRect(i * barWidth, base - h, Math.max(barWidth - 0.5, 0.5), h); });
+	// the scale on the right: the tallest bars, and this film's label, are on the left
+	ctx.fillStyle = css('--ink'); ctx.font = '600 13px "Bricolage Grotesque"';
+	const right = (t) => w - ctx.measureText(t).width;
+	ctx.fillText('100%', right('100%'), top - 4); ctx.fillText('50%', right('50%'), top + (base - top) / 2 - 4);
+	const x = (place - 0.5) * barWidth, h = self.share * (base - top);
+	ctx.fillRect(x - 1, base - h - 18, 2, 14);
+	ctx.font = '800 15px "Bricolage Grotesque"';
+	const label = `${self.title}, ${pct(self.share)}`, lw = ctx.measureText(label).width;
+	ctx.fillText(label, Math.min(Math.max(x - lw / 2, 0), w - lw), Math.max(14, base - h - 22));
+});
+const barAt = (e) => sorted[Math.floor((e.clientX - among.getBoundingClientRect().left) / barWidth)];
+among.addEventListener('pointermove', (e) => { const g = barAt(e); if (g) showTip(`<b>${escapeHtml(g.title)} (${g.year})</b>number ${sorted.indexOf(g) + 1}, ${pct(g.share)} not in English`, e.clientX, e.clientY); else hideTip(); });
+among.addEventListener('pointerleave', hideTip);
+among.addEventListener('click', (e) => { const g = barAt(e); if (g) location.href = filmPath(g.slug); });

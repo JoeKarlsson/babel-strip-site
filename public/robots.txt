@@ -1,0 +1,3 @@
+# The site is private until launch: nothing should be indexed if a build is ever served before then.
+User-agent: *
+Disallow: /

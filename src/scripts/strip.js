@@ -1,0 +1,68 @@
+// Drawing a film's minute strip on a canvas, shared by every page: English in the era's tint (white),
+// any other language in ink, no one talking left as the era's colour.
+import { eraOf } from '../lib/format.mjs';
+
+export const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+/** The spotlit language's minute character, or null for all; with one on, every other language drops to the tint */
+export const spotlight = { char: null };
+
+/** Sizes a canvas for the screen's pixel density and returns its context, in CSS pixels */
+export function fit(canvas, w, h) {
+	const ratio = devicePixelRatio || 1;
+	canvas.width = Math.round(w * ratio);
+	canvas.height = Math.round(h * ratio);
+	canvas.style.height = h + 'px';
+	const ctx = canvas.getContext('2d');
+	ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+	return ctx;
+}
+
+const TINT = '--paper';
+export const minuteColor = (ch) => ch === 'e' ? css(TINT) : spotlight.char && ch !== spotlight.char ? css(TINT) : css('--ink');
+
+/** A film's strip, `scaleTo` minutes wide (the longest film, to compare films; its own length otherwise) */
+export function drawStrip(canvas, f, w, h, scaleTo = f.minutes.length, playhead = -1) {
+	const band = eraOf(f.year)[2], ctx = fit(canvas, w, h), mw = w / scaleTo, ms = f.minutes;
+	ctx.fillStyle = css('--paper'); ctx.fillRect(0, 0, w, h);
+	ctx.fillStyle = css('--' + band); ctx.fillRect(0, 0, ms.length * mw, h);
+	for (let m = 0; m < ms.length;) {
+		let end = m + 1;
+		if (ms[m] === '.') { m = end; continue; }
+		const color = minuteColor(ms[m]);
+		while (end < ms.length && ms[end] !== '.' && minuteColor(ms[end]) === color) end++;
+		ctx.fillStyle = color; ctx.fillRect(m * mw, 0, (end - m) * mw, h);
+		m = end;
+	}
+	if (playhead >= 0) markMinute(ctx, playhead, mw, h);
+}
+
+/**
+ * The minute under the pointer: a box around its block, and a line at the pointer's exact spot.
+ * playhead is in minutes; a whole number means "this minute" and the line goes in its middle.
+ */
+export function markMinute(ctx, playhead, mw, h, at = Number.isInteger(playhead) ? playhead + 0.5 : playhead) {
+	const m = Math.floor(playhead);
+	ctx.strokeStyle = css('--ink'); ctx.lineWidth = 2; ctx.strokeRect(m * mw - 1, 1, mw + 2, h - 2);
+	ctx.fillStyle = '#ffffff'; ctx.fillRect(at * mw - 1.5, 0, 3, h);
+	ctx.fillStyle = css('--ink'); ctx.fillRect(at * mw - 0.5, 0, 1, h);
+}
+
+/** The hover card's close-up: 31 minutes around `m`, each one wide enough to see and aim at */
+export function zoomStrip(canvas, f, m, w, h, span = 31) {
+	const band = eraOf(f.year)[2], ctx = fit(canvas, w, h), mw = w / span, first = m - Math.floor(span / 2), ms = f.minutes;
+	ctx.fillStyle = '#d4d4d4'; ctx.fillRect(0, 0, w, h); // before the start or after the end: no colour from the key
+	for (let k = 0; k < span; k++) {
+		const i = first + k;
+		if (i < 0 || i >= ms.length) continue;
+		ctx.fillStyle = ms[i] === '.' ? css('--' + band) : minuteColor(ms[i]);
+		ctx.fillRect(k * mw, 0, mw - 1, h);
+	}
+	markMinute(ctx, Math.floor(span / 2), mw, h);
+	return [Math.max(0, first), Math.min(ms.length, first + span)];
+}
+
+/** Calls `draw` now and whenever `element` changes size */
+export const watchSize = (element, draw) => new ResizeObserver(draw).observe(element);
+
+export const prefersReducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -1,0 +1,76 @@
+---
+import Base from '../layouts/Base.astro';
+import { buildFilmIndex, films, jsonForScriptElement } from '../lib/film-index.mjs';
+import { filmPath, hm, pct, stillUrl } from '../lib/format.mjs';
+import { langName, ownName, sayLanguage } from '../lib/languages.mjs';
+
+const index = buildFilmIndex();
+const byTitle = (title) => {
+	const film = films.find((f) => f.title === title);
+	if (!film) throw new Error(`The first screen's still "${title}" isn't among the films`);
+	return film;
+};
+// The first screen's stills: four films mostly in another language, one in English, one mixed; each shown at a
+// real minute (the first in another language after the opening ten, or Rocky's first English after twenty)
+const PICKS = [['Cries and Whispers', 'other'], ['Parasite', 'other'], ['Rocky', 'en'], ['The Godfather Part II', 'other'], ['Crouching Tiger, Hidden Dragon', 'other'], ['Il Postino: The Postman', 'other']];
+const stills = PICKS.map(([title, want]) => {
+	const f = byTitle(title), minutes = f.minutes;
+	const m = want === 'en' ? minutes.indexOf('en', 20) : minutes.findIndex((code, i) => i >= 10 && code && code !== 'en');
+	return { f, m, caption: sayLanguage(minutes[m], false) };
+});
+// The spotlight's languages: the fourteen heard in the most minutes across all 351 films (the index lists them in that order)
+const spots = Object.entries(index.chars).slice(0, 14).map(([char, code]) => ({ char, own: ownName(code), name: langName(code) }));
+const focus = byTitle('The Godfather Part II');
+---
+
+<Base title="Babel Strip" description="Which language is spoken, minute by minute, in every Best Picture nominee from 1970 to 2025, heard from the audio. Each film becomes a strip: one block per minute." nav="films">
+	<script type="application/json" id="film-index" is:inline set:html={jsonForScriptElement(index)} slot="head" />
+	<section class="hero">
+		<h1 class="name">Babel<br />Strip</h1>
+		<div class="tag">
+			<b>Every Best Picture nominee, 1970 to 2025.</b><span>Which language is spoken in each one, minute by minute, heard from the audio. Each film becomes a strip: one block per minute. <a href="/how-it-works/">How it was measured</a></span>
+			<div class="key"><span><i class="bg-ink"></i>another language</span><span><i class="bg-white"></i>English</span><span><i><b class="bg-e1"></b><b class="bg-e2"></b><b class="bg-e3"></b></i>no one talking</span></div>
+		</div>
+		<div class="stills">
+			{stills.map(({ f, m, caption }, i) => (
+				<a class={`still s${i}`} href={filmPath(f.slug)} data-id={f.id} data-minute={m}>
+					<div class="shot"><img src={stillUrl(f.backdrop)} alt={`A still from ${f.title}`} /><span class="tc">This minute, {hm(m)}</span><div class="sub" set:html={caption} /></div>
+					<span class="hl">{f.title} ({f.year})</span>
+					<canvas aria-hidden="true"></canvas>
+					<div class="cap">Its strip, the whole film: {pct(f.share)} not in English</div>
+				</a>
+			))}
+		</div>
+		<div class="peek"><button type="button" class="lab">All 351 films, oldest first</button><canvas aria-hidden="true"></canvas></div>
+	</section>
+	<div class="controls" id="wall">
+		<h2 class="sr-only">All 351 films</h2>
+		<div class="ladder" role="group" aria-label="How much to show"><span>Show</span><button type="button" data-level="all" aria-pressed="true">All 351 films</button><button type="button" data-level="year" aria-pressed="false">{focus.year} nominees</button><button type="button" data-level="film" aria-pressed="false">{focus.title}</button></div>
+		<div class="spots" role="group" aria-label="Spotlight a language">
+			<span>Spotlight</span><button type="button" data-spot="" aria-pressed="true">Every language</button>
+			{spots.map(({ char, own, name }) => <button type="button" data-spot={char} aria-pressed="false">{own}{own !== name && <> <small>{name}</small></>}</button>)}
+		</div>
+		<p class="spotnote" aria-live="polite"></p>
+	</div>
+	<div class="stage"></div>
+	<section class="box guess">
+		<h2>Guess first</h2>
+		<div class="body">
+			<p class="q">How much of the dialogue in <b data-gt>{focus.title} ({focus.year})</b> isn't in English?</p>
+			<div class="gbar" tabindex="0" role="slider" aria-label="Your guess, percent of the dialogue not in English" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><i></i><span>Your guess: 50%</span></div>
+			<p class="ghint">Drag the bar, or use the arrow keys, then check.</p>
+			<div class="gbtns"><button type="button" data-check>Show me</button><button type="button" data-another>Another film</button></div>
+			<div class="reveal" hidden><div class="rbar"><i></i><span></span></div><canvas aria-hidden="true"></canvas><p class="verdict"></p></div>
+		</div>
+	</section>
+	<Fragment slot="after-main">
+		<div class="hc" aria-hidden="true"></div>
+		<aside class="dock" hidden aria-label="Pinned minute">
+			<div class="shot"><img alt="" /><span class="tc"></span><div class="sub"></div></div>
+			<div class="info"><h3></h3><p class="where"></p><canvas aria-hidden="true"></canvas><div class="btns"><button type="button" data-prev>Previous stretch</button><button type="button" data-next>Next stretch</button><a data-open>Open the film page</a><button type="button" data-close aria-label="Close">Close</button></div></div>
+		</aside>
+	</Fragment>
+	<script>
+		import '../scripts/home.js';
+	</script>
+</Base>

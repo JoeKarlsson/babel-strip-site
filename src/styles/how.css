@@ -1,0 +1,38 @@
+/* How it works: the steps scroll past on the left, the graphic stays put on the right */
+.how-page { font-size: 19px; padding-bottom: 32px; } /* with main's own 32px, the walkthrough ends 64px above the footer */
+.how-page .lede h1 { max-width: 13ch; margin-bottom: 14px; }
+.how-page .lede p { font-size: 21px; max-width: 46ch; margin: 0 0 40px; }
+.walk { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 40px; border-top: var(--rule); }
+.steps { padding-bottom: 30vh; }
+.step { min-height: 78vh; padding: 28vh 0 0; }
+.step:first-child { padding-top: 10vh; }
+.step .n { display: inline-block; background: var(--ink); color: var(--paper); font-weight: 800; font-size: 17px; padding: 2px 10px; }
+.step h2 { font-weight: 800; font-size: clamp(28px, 2.8vw, 40px); line-height: 1.05; margin: 10px 0 10px; }
+.step p { margin: 0 0 10px; max-width: 34ch; }
+.step .key { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 17px; margin: 12px 0; }
+.step .key i { display: inline-block; width: 22px; height: 14px; border: 2px solid var(--ink); vertical-align: -2px; margin-right: 6px; }
+.step canvas { display: none; }
+.graphic { position: sticky; top: 100px; align-self: start; margin-top: 10vh; border: var(--rule); box-shadow: 10px 10px 0 var(--ink); background: var(--e1); } /* design-ok: brutalist hard shadow, as on round 6 */
+.graphic .cap { background: var(--ink); color: var(--paper); font-weight: 800; font-size: 17px; padding: 8px 14px; }
+.graphic canvas { display: block; width: 100%; }
+.result { border-top: var(--rule); padding: 32px 0 0; }
+.result .big { font-weight: 800; font-size: clamp(28px, 3vw, 42px); line-height: 1.15; max-width: 30ch; margin: 0 0 12px; }
+.result .small { color: var(--muted); font-size: 18px; max-width: 64ch; }
+.button { display: inline-block; margin-top: 14px; background: var(--ink); color: var(--paper); text-decoration: none; font-weight: 800; padding: 12px 20px; border: var(--rule); box-shadow: 6px 6px 0 var(--e1); } /* design-ok: brutalist hard shadow */
+.button:hover { background: var(--e1); color: var(--ink); box-shadow: 6px 6px 0 var(--ink); } /* design-ok: brutalist hard shadow */
+.walk .hatch { background: #d9d9d9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M-1 7L7-1' stroke='%23555' stroke-width='2'/%3E%3C/svg%3E"); }
+
+@media (max-width: 760px) {
+  .walk { grid-template-columns: 1fr; gap: 0; }
+  .graphic { order: -1; top: calc(var(--header-h, 120px) + 8px); margin-top: 16px; box-shadow: 6px 6px 0 var(--ink); z-index: 5; } /* design-ok: brutalist hard shadow */
+  .graphic .cap { font-size: 15px; padding: 6px 10px; }
+  .step { min-height: 60vh; padding-top: 18vh; }
+  .step p { max-width: none; }
+}
+/* reduced motion: no sticky graphic; every step carries its own still drawing */
+@media (prefers-reduced-motion: reduce) {
+  .graphic { display: none; }
+  .walk { grid-template-columns: 1fr; }
+  .step { min-height: 0; padding-top: 40px; }
+  .step canvas { display: block; width: 100%; margin-top: 16px; border: var(--rule); background: var(--e1); }
+}

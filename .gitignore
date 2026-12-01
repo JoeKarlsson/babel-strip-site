@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.lighthouseci/
+test-results/
+playwright-report/
+# Built by `npm run data` from the pinned public dataset; never committed
+src/data/generated/
+.data/
+.DS_Store
+.env

@@ -1,0 +1,39 @@
+// The compact list of all 351 films the client scripts draw from: the wall, search, the hover card, the footer reel
+// and the film page's ranking. Each film's minutes become one character per minute ('e' English, '.' no one
+// talking, any other character a language in `chars`), which keeps the whole list near 60 KB.
+import data from '../data/generated/films.json';
+
+const ENGLISH = 'e', SILENT = '.';
+const CHAR_POOL = 'abcdfghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+const HOVER_CARD_MIN_SECONDS = 6; // a language under this isn't worth a bar on the hover card
+
+export const films = data.films;
+
+export function buildFilmIndex() {
+	const minutesPerCode = new Map();
+	for (const f of films) for (const code of f.minutes) if (code && code !== 'en') minutesPerCode.set(code, (minutesPerCode.get(code) ?? 0) + 1);
+	const codes = [...minutesPerCode.keys()].sort((a, b) => minutesPerCode.get(b) - minutesPerCode.get(a));
+	if (codes.length > CHAR_POOL.length) throw new Error(`${codes.length} languages in the minute strips, only ${CHAR_POOL.length} characters to draw them with`);
+	const charOf = new Map(codes.map((code, i) => [code, CHAR_POOL[i]]));
+	return {
+		chars: Object.fromEntries(codes.map((code) => [charOf.get(code), code])),
+		films: films.map((f) => ({
+			id: f.id,
+			slug: f.slug,
+			title: f.title,
+			year: f.year,
+			won: f.won,
+			runtime: f.runtime,
+			director: f.director,
+			share: f.share,
+			backdrop: f.backdrop,
+			speech: f.speech,
+			english: f.english,
+			languages: f.languages.filter(([, seconds]) => seconds >= HOVER_CARD_MIN_SECONDS).slice(0, 3),
+			minutes: f.minutes.map((code) => code === null ? SILENT : code === 'en' ? ENGLISH : charOf.get(code)).join(''),
+		})),
+	};
+}
+
+/** JSON for a <script type="application/json"> element: '<' escaped so no title can close the element */
+export const jsonForScriptElement = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
