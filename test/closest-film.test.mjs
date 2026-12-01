@@ -10,6 +10,10 @@ test('a missed film URL finds the film it meant', () => {
 	assert.equal(findClosestFilm('/films/rocky-1977/', films)?.slug, 'rocky-1976');
 });
 
+test('a URL with a broken percent-escape still gets a guess instead of throwing', () => {
+	assert.equal(findClosestFilm('/films/parasite-2019%A/', films)?.slug, 'parasite-2019');
+});
+
 test('nothing close enough, or too short to guess, finds nothing', () => {
 	assert.equal(findClosestFilm('/films/oppenheimer-2023/', films), null);
 	assert.equal(findClosestFilm('/x/', films), null);

@@ -1,7 +1,17 @@
 // The 404's "Looking for…?" line: the film whose slug is closest to the URL that missed, so a typo, a missing
 // year (/films/parasite/) or a different spelling still lands somewhere. Same rule as joekarlsson.com's 404.
 
-const lastSegment = (path) => decodeURIComponent(path).toLowerCase().replace(/\.html?$/, '').split('/').filter(Boolean).pop() ?? '';
+// A typed URL can hold a broken escape like %E0%A4%A, which decodeURIComponent throws on; match those on the raw path
+function decodedPath(path) {
+	try {
+		return decodeURIComponent(path);
+	} catch (error) {
+		if (error instanceof URIError) return path;
+		throw error;
+	}
+}
+
+const lastSegment = (path) => decodedPath(path).toLowerCase().replace(/\.html?$/, '').split('/').filter(Boolean).pop() ?? '';
 
 function editDistance(a, b) {
 	let previous = Array.from({ length: b.length + 1 }, (_, i) => i);
