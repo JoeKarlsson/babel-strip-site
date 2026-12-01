@@ -10,13 +10,14 @@ const server = spawn('npx', ['astro', 'preview', '--port', String(port), '--igno
 try {
 	const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 	// A desktop-sized first screen drawn at 3/4 scale, so the stills sit where they do on a computer
-	const page = await browser.newPage({ viewport: { width: 1600, height: 840 }, deviceScaleFactor: 0.75 });
+	// Reduced motion shows the first screen's strip finished, every label on, instead of wherever its playhead is
+	const page = await browser.newPage({ viewport: { width: 1600, height: 840 }, deviceScaleFactor: 0.75, reducedMotion: 'reduce' });
 	for (let tries = 0; ; tries++) {
 		try { await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle' }); break; }
 		catch (error) { if (tries > 30) throw error; await new Promise((r) => setTimeout(r, 1000)); }
 	}
 	await page.evaluate(() => document.fonts.ready);
-	// The card is the first screen below the site header: the name, the line under it and the stills. The window
+	// The card is the first screen below the site header: the headline, the still and the labeled strip. The window
 	// grows by the header's height, so that screen is exactly 1600x840 (1200x630 drawn)
 	const headerHeight = await page.locator('header.site').evaluate((header) => header.offsetHeight);
 	await page.setViewportSize({ width: 1600, height: 840 + headerHeight });

@@ -20,7 +20,7 @@ interface Props {
 	preloadFont?: boolean;
 }
 
-const { title, description, image = new URL('/og.jpg', Astro.site).href, imageAlt = 'Babel Strip: film stills, each on its film\'s strip of minutes', noindex = false, nav, band = 'e1', preloadFont = true, notFound = false, structuredData } = Astro.props;
+const { title, description, image = new URL('/og.jpg', Astro.site).href, imageAlt = 'Babel Strip: Babel (2006) drawn as a strip of minutes, each language labeled where it first appears', noindex = false, nav, band = 'e1', preloadFont = true, notFound = false, structuredData } = Astro.props;
 
 const SITE_NAME = 'Babel Strip';
 const pageTitle = title === SITE_NAME ? title : `${title} | ${SITE_NAME}`;
@@ -84,7 +84,7 @@ const CSP = [
 	<body data-not-found={notFound ? 'true' : undefined}>
 		<a class="skip" href="#view">Skip to the page</a>
 		<header class="site">
-			<a class="mark" href="/">Babel&nbsp;<span class="o">Strip</span></a>
+			<a class="mark" href="/"><svg viewBox="0 0 34 14" aria-hidden="true"><rect x="1" y="1" width="32" height="12" fill="#fff" stroke="#111" stroke-width="2" /><rect x="5" y="1" width="5" height="12" fill="#111" /><rect x="15" y="1" width="3" height="12" fill="#4db3ff" /><rect x="22" y="1" width="7" height="12" fill="#111" /></svg>Babel Strip</a>
 			<nav aria-label="Site">
 				<a href="/films/" aria-current={nav === 'films' ? 'page' : undefined}>Films</a>
 				<a href="/how-it-works/" aria-current={nav === 'how' ? 'page' : undefined}>How it works</a>

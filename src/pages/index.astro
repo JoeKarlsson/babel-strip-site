@@ -1,23 +1,19 @@
 ---
 import Base from '../layouts/Base.astro';
 import { buildFilmIndex, films, jsonForScriptElement } from '../lib/film-index.mjs';
-import { filmPath, hm, stillSrcset, stillUrl } from '../lib/format.mjs';
+import { filmPath, hm, pct, stillSrcset, stillUrl } from '../lib/format.mjs';
 import { langName, ownName, sayLanguage } from '../lib/languages.mjs';
 
 const index = buildFilmIndex();
 const byTitle = (title) => {
 	const film = films.find((f) => f.title === title);
-	if (!film) throw new Error(`The first screen's still "${title}" isn't among the films`);
+	if (!film) throw new Error(`"${title}" isn't among the films`);
 	return film;
 };
-// The first screen's stills: four films mostly in another language, one in English, one mixed; each shown at a
-// real minute (the first in another language after the opening ten, or Rocky's first English after twenty)
-const PICKS = [['Cries and Whispers', 'other'], ['Parasite', 'other'], ['Rocky', 'en'], ['The Godfather Part II', 'other'], ['Crouching Tiger, Hidden Dragon', 'other'], ['Il Postino: The Postman', 'other']];
-const stills = PICKS.map(([title, want]) => {
-	const f = byTitle(title), minutes = f.minutes;
-	const m = want === 'en' ? minutes.indexOf('en', 20) : minutes.findIndex((code, i) => i >= 10 && code && code !== 'en');
-	return { f, m, caption: sayLanguage(minutes[m], false) };
-});
+// The first screen reads one strip at a time: films that switch between English and other languages, so every
+// kind of minute gets a label. Babel first, for the name.
+const reel = ['Babel', 'Inglourious Basterds', 'The Godfather Part II', 'Past Lives', 'Anatomy of a Fall', 'Letters from Iwo Jima'].map(byTitle);
+const lead = reel[0];
 // The spotlight's languages: the fourteen heard in the most minutes across all 351 films (the index lists them in that order)
 const spots = Object.entries(index.chars).slice(0, 14).map(([char, code]) => ({ char, code, own: ownName(code), name: langName(code) }));
 const focus = byTitle('The Godfather Part II');
@@ -35,21 +31,14 @@ const DESCRIPTION = 'Which language is spoken, minute by minute, in every Best P
 	temporalCoverage: '1970/2025',
 	distribution: { '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: 'https://raw.githubusercontent.com/JoeKarlsson/babel-strip-data/main/analysis/shares.csv' },
 }}>
-	<section class="hero">
-		<h1 class="name">Babel<br />Strip</h1>
-		<div class="tag">
-			<b>Every Best Picture nominee, 1970 to 2025.</b><span>Which language is spoken in each one, minute by minute, heard from the audio. Each film becomes a strip: one block per minute. <a href="/how-it-works/">How it was measured</a></span>
-			<div class="key"><span><i class="bg-ink"></i>another language</span><span><i class="bg-white"></i>English</span><span><i><b class="bg-e1"></b><b class="bg-e2"></b><b class="bg-e3"></b></i>no one talking</span></div>
+	<section class="hero" data-films={reel.map((f) => f.id).join(' ')}>
+		<div class="top">
+			<div><h1>Every minute of every Best Picture nominee, heard for its language</h1><p>351 films from 1970 to 2025, each drawn as a strip, one block per minute. Here's how to read one. <a href="/how-it-works/">How it was measured</a></p></div>
+			<div class="shot"><img src={stillUrl(lead, 800)} srcset={stillSrcset(lead)} sizes="(max-width: 760px) 100vw, 50vw" width="1280" height="720" fetchpriority="high" alt={`A still from ${lead.title}`} /><span class="tc">{hm(0)}</span><div class="sub" set:html={sayLanguage(lead.minutes[0], false)} /></div>
 		</div>
-		<div class="stills">
-			{stills.map(({ f, m, caption }, i) => (
-				<a class={`still s${i}`} href={filmPath(f.slug)}>
-					<div class="shot"><img src={stillUrl(f, 400)} srcset={stillSrcset(f)} sizes="(max-width: 760px) 50vw, 20vw" width="1280" height="720" alt={`A still from ${f.title}`} /><span class="tc">{hm(m)}</span><div class="sub" set:html={caption} /></div>
-					<span class="hl">{f.title} ({f.year})</span>
-				</a>
-			))}
-		</div>
-		<div class="peek"><button type="button" class="lab">All 351 films, oldest first</button><canvas aria-hidden="true"></canvas></div>
+		<div class="labs" aria-live="off"></div>
+		<div class="track" tabindex="0" role="slider" aria-label={`Minute of ${lead.title}`} aria-valuemin="0" aria-valuemax={lead.minutes.length - 1} aria-valuenow="0" aria-valuetext={`0:00, ${sayLanguage(lead.minutes[0], false)}`}><canvas aria-hidden="true"></canvas><i class="ph"></i></div>
+		<div class="foot"><p class="film" aria-live="polite"><a href={filmPath(lead.slug)}><b>{lead.title} ({lead.year})</b></a>: {lead.minutes.length} blocks for {lead.minutes.length} minutes, {pct(lead.share)} of the talk not in English</p><div class="btns"><button type="button" data-next-film>Read another film</button><a class="to-wall" href="#wall">All 351 films</a></div></div>
 	</section>
 	<div class="controls" id="wall">
 		<h2 class="sr-only">All 351 films</h2>

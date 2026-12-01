@@ -128,10 +128,18 @@ test('a long film title wraps instead of pushing the page sideways at 320 px', a
 	expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
 
-test('the hero stills leave the intro link clickable', async ({ page }) => {
+test("the first screen's strip moves by keyboard, and its labels show once the playhead has passed them", async ({ page }) => {
 	await page.goto('/');
-	const link = page.getByRole('link', { name: 'How it was measured' });
-	await link.click({ trial: true });
+	const track = page.getByRole('slider', { name: 'Minute of Babel' });
+	await track.focus();
+	await page.keyboard.press('Home');
+	await expect(track).toHaveAttribute('aria-valuenow', '0');
+	await expect(page.locator('.hero .labs span:not(.off)')).toHaveCount(1);
+	await page.keyboard.press('End');
+	await expect(track).toHaveAttribute('aria-valuenow', '143');
+	await expect(page.locator('.hero .labs span.off')).toHaveCount(0);
+	await page.getByRole('button', { name: 'Read another film' }).click();
+	await expect(page.getByRole('slider', { name: 'Minute of Inglourious Basterds' })).toBeVisible();
 });
 
 test('pinning a minute low on the screen scrolls it up out from under the dock', async ({ page, isMobile }) => {

@@ -1,0 +1,12 @@
+# Decisions
+
+Joe's verdicts on the site's design, newest first. Each one stands until he changes it.
+
+## 2026-12-01: the header and first screen are "How to read a strip"
+
+Of six header directions (letterbox film frame, a wordmark built from the 351 strips, the films stacked as a tower, every language set at the size of its minutes, a labeled strip diagram, and a scroll through 55 years), Joe picked the labeled strip diagram (option E).
+
+- The old first screen didn't work for him: "that bar underneath of it with like the fake babble strip is like kind of confusing. I don't like how the header looks on desktop or mobile." The unlabeled band of the first 30 films' strips is gone.
+- The first screen teaches how to read one strip before the wall shows 351 of them: one film (Babel, 2006, first) drawn large, a leader label at the first minute of each kind (English, each other language, no one talking), and a playhead that runs through it while the still's burned-in subtitle changes. Drag along the strip or use the arrow keys to move it; "Read another film" swaps in the next one.
+- The playhead runs by itself on load. This bends the "nothing animates on first paint" motion rule, because Joe asked for movement. It stops as soon as the visitor touches the strip, and doesn't run under reduced motion (the whole film shows, every label on).
+- The site bar loses its boxes: the name with a small strip mark, Films and How it works as plain links, and the search as an underlined field. One row plus the links on a phone, instead of three boxed rows.

@@ -1,6 +1,6 @@
-// The home page: the first screen's stills, the wall of 351 strips with its hover card, ladder and spotlight,
+// The home page: the first screen's strip diagram, the wall of 351 strips with its hover card, ladder and spotlight,
 // the dock for a pinned minute, and "Guess first".
-import { ERAS, escapeHtml, filmPath, hm, pct, stillUrl } from '../lib/format.mjs';
+import { ERAS, eraOf, escapeHtml, filmPath, hm, pct, stillSrcset, stillUrl } from '../lib/format.mjs';
 import { langName, ownName, sayLanguage } from '../lib/languages.mjs';
 import { loadFilmIndex } from './film-index.js';
 import { css, drawStrip, fit, minuteColor, nearScreen, prefersReducedMotion, spotlight, watchSize, zoomStrip } from './strip.js';
@@ -92,35 +92,74 @@ dockStrip.addEventListener('click', (e) => { const r = dockStrip.getBoundingClie
 	}, { passive: true });
 }
 
-// ---------- the first screen ----------
-const redrawOnSpot = []; // the first screen's rising rows, redrawn when the spotlight changes
+// ---------- the first screen: how to read one strip (DECISIONS.md) ----------
 {
-	// the wall's first rows, rising into the bottom of the screen; the label scrolls down to the whole wall
-	const peek = view.querySelector('.peek canvas'), ROW = 5, rows = 30;
-	view.querySelector('.peek .lab').addEventListener('click', () => view.querySelector('#wall').scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' }));
-	// the rising rows work like the wall below: hover for the film's card, click to pin the minute
-	const peekAt = (e) => {
-		const r = peek.getBoundingClientRect(), f = films[Math.floor((e.clientY - r.top) / ROW)];
-		if (!f) return null;
-		const m = Math.floor((e.clientX - r.left) / (r.width / MAXMIN));
-		return m < f.minutes.length ? { f, m } : null;
-	};
-	peek.addEventListener('pointermove', (e) => { const hit = peekAt(e); if (!hit) return hideCard(); showCard(hit.f, hit.m, e.clientX, e.clientY + 16, e.clientY - 16); });
-	peek.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') hideCard(); }); // a finger lifting off also 'leaves'
-	let peekPointer = 'mouse', peekShown = null;
-	peek.addEventListener('pointerdown', (e) => { peekPointer = e.pointerType; });
-	peek.addEventListener('click', (e) => {
-		const hit = peekAt(e);
-		if (!hit) return;
-		if (peekPointer !== 'mouse' && peekShown !== hit.f) { peekShown = hit.f; return showCard(hit.f, hit.m, e.clientX, e.clientY + 16, e.clientY - 16); }
-		peekShown = null; hideCard(); pin(hit.f, hit.m, e.clientY);
+	const hero = view.querySelector('.hero'), track = hero.querySelector('.track'), canvas = track.querySelector('canvas'), head = track.querySelector('.ph'), labs = hero.querySelector('.labs');
+	const img = hero.querySelector('.shot img'), timecode = hero.querySelector('.shot .tc'), caption = hero.querySelector('.shot .sub');
+	const reel = hero.dataset.films.split(' ').map((id) => byId[id]);
+	let f = reel[0], shown = 0, m = 0, timer = 0;
+	const label = (ch) => ch === 'e' ? 'English' : ch === '.' ? 'no one talking' : langName(codeOf(ch));
+	// the same colours the strip uses, so each label's swatch says which blocks it means
+	const swatch = (ch) => ch === 'e' ? css('--paper') : ch === '.' ? css('--' + eraOf(f.year)[2]) : css('--ink');
+	// each kind of minute once, at its first appearance far enough from the last label that neighbours don't collide
+	function annotate() {
+		const ms = [...f.minutes], gap = Math.ceil(ms.length * (innerWidth < 760 ? 0.14 : 0.08)), kinds = [...new Set(ms)], notes = [];
+		for (let next = 0; kinds.length;) {
+			const i = ms.findIndex((ch, j) => j >= next && kinds.includes(ch));
+			if (i < 0) break;
+			notes.push([i, ms[i]]); kinds.splice(kinds.indexOf(ms[i]), 1); next = i + gap;
+		}
+		labs.innerHTML = notes.map(([i, ch]) => `<span data-m="${i}">${hm(i)}<small><i></i>${label(ch)}</small></span>`).join('');
+		labs.querySelectorAll('i').forEach((i, k) => { i.style.background = swatch(notes[k][1]); });
+		// two rows of labels: each goes in the first row it fits without touching the one before, or is left out
+		const rowEnds = [-Infinity, -Infinity];
+		labs.querySelectorAll('span').forEach((s) => {
+			s.style.left = `${(s.dataset.m / ms.length) * 100}%`;
+			let left = s.offsetLeft, right = left + s.offsetWidth;
+			if (right > labs.clientWidth) { s.classList.add('flip'); right = left; left -= s.offsetWidth; }
+			const row = rowEnds.findIndex((end) => left > end + 8);
+			if (row < 0) return s.remove();
+			rowEnds[row] = right;
+			// the low row in front, so a tall label's line passes behind its neighbour's words
+			s.style.height = `${36 + row * 44}px`; s.style.zIndex = 2 - row;
+		});
+	}
+	// its own colours, not drawStrip's: a spotlit language on the wall shouldn't recolour the strip the labels describe
+	function draw() {
+		const w = canvas.clientWidth, h = innerWidth < 760 ? 56 : 110, ctx = fit(canvas, w, h), mw = w / f.minutes.length, band = css('--' + eraOf(f.year)[2]);
+		[...f.minutes].forEach((ch, i) => { ctx.fillStyle = ch === 'e' ? css('--paper') : ch === '.' ? band : css('--ink'); ctx.fillRect(i * mw, 0, mw + 0.35, h); });
+	}
+	function at(i) {
+		m = i;
+		const words = sayLanguage(codeOf(f.minutes[i]), false);
+		// by transform, not left: moving it fifteen times a second shouldn't re-lay out the page each time
+		head.style.translate = `${canvas.clientLeft + ((i + 0.5) / f.minutes.length) * canvas.clientWidth}px 0`;
+		timecode.textContent = hm(i); caption.textContent = words;
+		track.setAttribute('aria-valuenow', String(i)); track.setAttribute('aria-valuetext', `${hm(i)}, ${words}`);
+		labs.querySelectorAll('span').forEach((s) => s.classList.toggle('off', +s.dataset.m > i));
+	}
+	const stop = () => clearInterval(timer);
+	// the playhead runs through the film by itself until the visitor takes over; with reduced motion the whole film shows at once
+	function play() { stop(); if (prefersReducedMotion()) return at(f.minutes.length - 1); timer = setInterval(() => (m < f.minutes.length - 1 ? at(m + 1) : stop()), 70); }
+	function load(next) {
+		f = next;
+		img.srcset = stillSrcset(f); img.src = stillUrl(f); img.alt = `A still from ${f.title}`;
+		hero.querySelector('.film').innerHTML = `<a href="${filmPath(f.slug)}"><b>${escapeHtml(f.title)} (${f.year})</b></a>: ${f.minutes.length} blocks for ${f.minutes.length} minutes, ${pct(f.share)} of the talk not in English`;
+		track.setAttribute('aria-label', `Minute of ${f.title}`); track.setAttribute('aria-valuemax', String(f.minutes.length - 1));
+		draw(); annotate(); at(0); play();
+	}
+	const fromPointer = (e) => { stop(); const r = canvas.getBoundingClientRect(); at(Math.max(0, Math.min(f.minutes.length - 1, Math.floor(((e.clientX - r.left) / r.width) * f.minutes.length)))); };
+	track.addEventListener('pointermove', fromPointer);
+	track.addEventListener('pointerdown', fromPointer);
+	track.addEventListener('keydown', (e) => {
+		const step = { ArrowLeft: -1, ArrowRight: 1, PageDown: -10, PageUp: 10 }[e.key], end = { Home: 0, End: f.minutes.length - 1 }[e.key];
+		if (step === undefined && end === undefined) return;
+		e.preventDefault(); stop();
+		at(end ?? Math.max(0, Math.min(f.minutes.length - 1, m + step)));
 	});
-	const drawPeek = () => {
-		const w = peek.clientWidth, ctx = fit(peek, w, rows * ROW), mw = w / MAXMIN;
-		ctx.fillStyle = css('--e1'); ctx.fillRect(0, 0, w, rows * ROW);
-		films.slice(0, rows).forEach((f, r) => [...f.minutes].forEach((ch, i) => { if (ch === '.') return; ctx.fillStyle = minuteColor(ch); ctx.fillRect(i * mw, r * ROW, mw + 0.35, ROW - 1); }));
-	};
-	watchSize(peek, drawPeek); redrawOnSpot.push(drawPeek);
+	hero.querySelector('[data-next-film]').addEventListener('click', () => load(reel[++shown % reel.length]));
+	watchSize(track, () => { draw(); annotate(); at(m); });
+	play();
 }
 
 // ---------- Guess first, then see the strip ----------
@@ -171,7 +210,6 @@ view.querySelector('.spots').addEventListener('click', (e) => {
 	if (!b) return;
 	spotlight.char = b.dataset.spot || null;
 	view.querySelectorAll('[data-spot]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-	redrawOnSpot.forEach((redraw) => redraw());
 	if (pinned && !dock.hidden) pin(pinned.f, pinned.m);
 	const code = spotlight.char && chars[spotlight.char];
 	view.querySelector('.spotnote').textContent = code ? `${ownName(code)} (${langName(code)}) is the main language of at least one minute in ${filmsWith(spotlight.char)} of the 351 films. Everything else spoken drops to white.` : '';
