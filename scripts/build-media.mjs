@@ -8,7 +8,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
-import { parseSrt, soundOnly } from '../src/lib/captions.mjs';
+import { isDialogue, parseSrt, soundOnly } from '../src/lib/captions.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const MEDIA = process.env.BABEL_MEDIA_DIR;
@@ -27,8 +27,6 @@ const OTHER = (label) => label !== 'en' && label !== 'uncertain';
 const films = JSON.parse(readFileSync(join(ROOT, 'src/data/generated/films.json'), 'utf8')).films;
 const windowsOf = (id) => JSON.parse(readFileSync(join(ROOT, 'src/data/generated/films', `${id}.json`), 'utf8')).windows;
 
-// phrases Whisper writes into quiet or unclear clips, learned from subtitled video: credits and sign-offs, not dialogue
-const WHISPER_FILLER = /subt[ií]tul|sottotitol|untertitel|amara\.org|subscri|abonn|thank(s| you) for watching|grazie per la visione|gracias por ver|merci d'avoir regard|ご視聴|字幕|^\W*$/i;
 const overlap = (a, b, c, d) => Math.max(0, Math.min(b, d) - Math.max(a, c));
 
 const frames = {}, captions = [];
@@ -81,7 +79,7 @@ for (const f of films) {
 			const originals = new Map(existsSync(originalsFile) ? JSON.parse(readFileSync(originalsFile, 'utf8')).lines : []);
 			const kept = [...perMinute.values()].map((line) => {
 				const original = originals.get(line[0]);
-				return original && !WHISPER_FILLER.test(original) ? [...line, original] : line;
+				return isDialogue(original) ? [...line, original] : line;
 			});
 			writeFileSync(join(ROOT, 'src/data/captions', `${f.id}.json`), JSON.stringify({ track: best.name, coverage: Math.round(best.coverage * 100) / 100, lines: kept }));
 			captions.push(f.id);

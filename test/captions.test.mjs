@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseSrt, soundOnly } from '../src/lib/captions.mjs';
+import { isDialogue, parseSrt, soundOnly } from '../src/lib/captions.mjs';
 
 test('parseSrt reads times, splits speakers and drops tags and positioning codes', () => {
 	const srt = '1\r\n00:01:02,500 --> 00:01:04,000\r\n{\\an8}<i>Where is that?</i>\r\n- In Canada!\r\n\r\n2\r\n01:00:00,000 --> 01:00:01,250\r\n\r\n';
@@ -17,4 +17,9 @@ test('sayLine escapes both lines and puts the original over the English', async 
 	const { sayLine } = await import('../src/lib/languages.mjs');
 	assert.equal(sayLine('es', 'Where <is> that?', '¿Dónde es eso?'), '<small class="orig" lang="es">¿Dónde es eso?</small>Where &lt;is&gt; that?<small>in Spanish</small>');
 	assert.equal(sayLine('es', 'Yes.'), 'Yes.<small>in Spanish</small>');
+});
+
+test('isDialogue keeps lines in any script and drops Whisper filler', () => {
+	for (const line of ['¿Dónde es eso?', '어디 가?', 'どこへ行くの？', 'तुम कहाँ हो?']) assert.equal(isDialogue(line), true, line);
+	for (const line of ['', '...', 'Sottotitoli a cura di QTSS', 'Thanks for watching!']) assert.equal(isDialogue(line), false, line);
 });
