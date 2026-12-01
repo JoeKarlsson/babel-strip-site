@@ -22,6 +22,9 @@ const MIN_COVERAGE = 0.7;
 // under two minutes of another language, a stray misheard English window is a real share of it, and its "translation"
 // is the film's English dialogue (Platoon's "Chinese" was "Enough! Shut the fuck up!")
 const MIN_OTHER_SECONDS = 120;
+// Whisper's confidence in an original line: below these it had misheard often enough, checked against the English by
+// eye, that the line shows the English alone
+const MIN_LOGPROB = -0.6, MAX_NO_SPEECH = 0.5;
 const OTHER = (label) => label !== 'en' && label !== 'uncertain';
 
 const films = JSON.parse(readFileSync(join(ROOT, 'src/data/generated/films.json'), 'utf8')).films;
@@ -76,10 +79,10 @@ for (const f of films) {
 			// what was said in the film's own language during each kept line, transcribed from just that span on the GPU
 			// server (originals.json, beside the film's audio); a line Whisper filled with a stock phrase is left out
 			const originalsFile = join(dir, 'originals.json');
-			const originals = new Map(existsSync(originalsFile) ? JSON.parse(readFileSync(originalsFile, 'utf8')).lines : []);
+			const originals = new Map((existsSync(originalsFile) ? JSON.parse(readFileSync(originalsFile, 'utf8')).lines : []).map(([start, ...rest]) => [start, rest]));
 			const kept = [...perMinute.values()].map((line) => {
-				const original = originals.get(line[0]);
-				return isDialogue(original) ? [...line, original] : line;
+				const [original, logprob, noSpeech] = originals.get(line[0]) ?? [];
+				return isDialogue(original) && logprob >= MIN_LOGPROB && noSpeech <= MAX_NO_SPEECH ? [...line, original] : line;
 			});
 			writeFileSync(join(ROOT, 'src/data/captions', `${f.id}.json`), JSON.stringify({ track: best.name, coverage: Math.round(best.coverage * 100) / 100, lines: kept }));
 			captions.push(f.id);
