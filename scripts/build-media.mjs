@@ -30,7 +30,8 @@ const windowsOf = (id) => JSON.parse(readFileSync(join(ROOT, 'src/data/generated
 const overlap = (a, b, c, d) => Math.max(0, Math.min(b, d) - Math.max(a, c));
 
 const frames = {}, captions = [];
-mkdirSync(join(ROOT, 'src/data/captions'), { recursive: true });
+// written fresh each run, so a film that no longer qualifies leaves nothing behind
+for (const out of ['src/data/captions', 'public/frames']) { rmSync(join(ROOT, out), { recursive: true, force: true }); mkdirSync(join(ROOT, out), { recursive: true }); }
 for (const f of films) {
 	// alternate cuts (redux-, extended-) have their own folders and timings; only the measured cut's media match the strip
 	const dir = join(MEDIA, f.id);
@@ -43,8 +44,7 @@ for (const f of films) {
 		const every = FRAME_INTERVALS.find((s) => Math.abs(names.length * s - f.duration) / f.duration <= 0.05);
 		if (!every) throw new Error(`${f.id} ${f.title}: ${names.length} frames don't fit its ${f.duration} s at one every ${FRAME_INTERVALS.join(' or ')} s`);
 		const out = join(ROOT, 'public/frames', f.id), minutes = Math.ceil(f.duration / 60);
-		rmSync(out, { recursive: true, force: true });
-		mkdirSync(out, { recursive: true });
+		mkdirSync(out);
 		// the frame from the middle of each minute, so it shows that minute's block on the strip
 		await Promise.all(Array.from({ length: minutes }, (_, m) => {
 			const name = names[Math.min(names.length - 1, Math.floor((m * 60 + 30) / every))];
