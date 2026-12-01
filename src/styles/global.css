@@ -6,7 +6,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 18px/1.5 'Bricolage Grotesque', system-ui, sans-serif; }
 a { color: inherit; }
-img { display: block; max-width: 100%; }
+img { display: block; max-width: 100%; height: auto; }
 
 /* brutalist frame: 3px rules, black blocks, hard offset shadows on what floats */
 header.site { display: flex; flex-wrap: wrap; align-items: stretch; border-bottom: var(--rule); position: sticky; top: 0; background: var(--paper); z-index: 40; padding-inline: max(0px, calc((100% - 1600px) / 2 - 24px)); }
@@ -296,7 +296,7 @@ footer .reel canvas { display: block; width: 100%; border: 2px solid var(--paper
   .hero .name { font-size: 64px; }
   .hero { padding-top: 12px; }
   .hero .tag { padding: 14px 0 0; }
-  .hero .stills { display: grid; grid-template-columns: 1fr 1fr; gap: 30px 14px; margin: 34px 0 24px; }
+  .hero .stills { position: static; display: grid; grid-template-columns: 1fr 1fr; gap: 30px 14px; margin: 34px 0 24px; }
   .hero .still { position: relative; left: auto; top: auto; width: auto; }
   .hero .s4, .hero .s5 { display: none; }
   .hero .still .hl { font-size: 12px; white-space: normal; }

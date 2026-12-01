@@ -128,6 +128,20 @@ test('a long film title wraps instead of pushing the page sideways at 320 px', a
 	expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
 
+test('the hero stills leave the intro link clickable', async ({ page }) => {
+	await page.goto('/');
+	const link = page.getByRole('link', { name: 'How it was measured' });
+	await link.click({ trial: true });
+});
+
+test("the other nominees' stills keep their 16:9 shape", async ({ page }) => {
+	await page.goto('/films/parasite-2019/');
+	const still = page.locator('.siblings img').first();
+	await still.scrollIntoViewIfNeeded();
+	const box = await still.boundingBox();
+	expect(box!.width / box!.height).toBeCloseTo(16 / 9, 1);
+});
+
 test('a language label on the strip keeps keyboard focus when pressed', async ({ page }) => {
 	await page.goto('/films/the-godfather-part-ii-1974/');
 	const label = page.locator('.flab').first();
