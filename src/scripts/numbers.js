@@ -2,6 +2,7 @@
 // and opens its film.
 import { css, drawStrip, watchSize } from './strip.js';
 import { loadFilmIndex } from './film-index.js';
+import { setWidths } from './widths.js';
 import { escapeHtml as esc, filmPath, pct, stillUrl } from '../lib/format.mjs';
 import { langName } from '../lib/languages.mjs';
 import { awardsHtml } from '../lib/awards.mjs';
@@ -201,7 +202,7 @@ function fillCard(f, line) {
 		<p class="said">${esc(line)}</p><canvas></canvas>
 		<ul class="bars">${breakdown(f).slice(0, 4).map(([name, share]) => `<li><b>${esc(name)}</b><span class="t"><i data-w="${Math.max(share * 100, 1)}"></i></span><span class="p">${pct(share)}</span></li>`).join('')}</ul>
 		<div class="go"><span class="say-mouse">Click to open the film</span><span class="say-touch">Tap again to open the film</span></div></div>`;
-	card.querySelectorAll('[data-w]').forEach((i) => { i.style.width = `${i.dataset.w}%`; });
+	setWidths(card);
 	card.style.display = 'block';
 	const strip = card.querySelector('canvas');
 	drawStrip(strip, f, strip.clientWidth, 22, index.maxMinutes);

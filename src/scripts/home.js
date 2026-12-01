@@ -1,5 +1,6 @@
 // The home page: the first screen's strip diagram, the wall of 351 strips with its hover card, ladder and spotlight,
 // the dock for a pinned minute, and "Guess first".
+import { setWidths } from './widths.js';
 import { ERAS, eraOf, escapeHtml, filmPath, hm, pct, stillSrcset, stillUrl } from '../lib/format.mjs';
 import { langName, ownName, sayLanguage } from '../lib/languages.mjs';
 import { awardsHtml } from '../lib/awards.mjs';
@@ -9,7 +10,6 @@ import { css, drawStrip, fit, minuteColor, nearScreen, prefersReducedMotion, spo
 const { films, byId, chars, codeOf, maxMinutes: MAXMIN } = await loadFilmIndex();
 const say = (f, m) => sayLanguage(codeOf(f.minutes[m]));
 const view = document.getElementById('view');
-const setWidths = (root) => root.querySelectorAll('[data-w]').forEach((el) => { el.style.width = el.dataset.w + '%'; });
 
 // ---------- the hover card: the film's still with that minute's caption burned in, its strip and its languages ----------
 const card = document.querySelector('.hc');

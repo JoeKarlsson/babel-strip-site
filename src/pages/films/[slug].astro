@@ -8,7 +8,8 @@ import { othersOf, stretchesOf } from '../../lib/film.mjs';
 import { dur, eraOf, filmPath, hms, pct, stillSrcset, stillUrl } from '../../lib/format.mjs';
 import { langName, ownName, plainCaption, sayLanguage, sayLine } from '../../lib/languages.mjs';
 import media from '../../data/media.json';
-import { directorPath, directors, genrePath, genres } from '../../lib/groups.mjs';
+import { directorPath, directors, genrePath, genres, yearPath } from '../../lib/groups.mjs';
+import FilmCards from '../../components/FilmCards.astro';
 import { awardsOf } from '../../lib/awards.mjs';
 
 export function getStaticPaths() {
@@ -28,10 +29,20 @@ const otherSeconds = others.reduce((t, [, s]) => t + s, 0);
 const say = others.length && others[0][1] >= 60 ? `${pct(f.share)} of its dialogue isn't in English, mostly ${langName(others[0][0])}.` : others.length ? `Almost all English: ${dur(otherSeconds)} in other languages.` : 'All English.';
 const speechMinutes = Math.round(f.speech / 60);
 
-// The table: English first, then the other languages, then speech no model could place
+// The languages: English first, then the other languages, then speech no model could place
 const rows = [['en', f.english], ...others.map(([code, s]) => [code, s]), ...(f.unclear >= 3 ? [['uncertain', f.unclear]] : [])].map(([code, seconds]) => {
 	const [name, own] = nameOf(code);
 	return { code, seconds, name, own, share: f.speech ? seconds / f.speech : 0, stretches: stretchesOf(windows, code).length };
+});
+// The same talk as one strip sorted by language (DECISIONS.md, 5B). A segment wide enough gets its name, above and
+// below the strip by turns; one starting in the last quarter hangs its name to the left
+const talked = rows.reduce((t, r) => t + r.seconds, 0);
+let before = 0, named = 0;
+const segments = rows.map((r) => {
+	const start = before / talked;
+	before += r.seconds;
+	const label = r.seconds / talked >= 0.07 ? [named++ % 2 ? 'down' : 'up', start > 0.75 && 'end'].filter(Boolean).join(' ') : '';
+	return { ...r, label };
 });
 
 // The saved frames (one a minute) and one line a minute of the film's own English subtitles, where they exist
@@ -65,13 +76,13 @@ const heard = new Map([['English', f.english], ...others.map(([code, s]) => [lan
 const imdbGroups = [['Listed and heard', listed.filter((n) => heard.has(n))], ['Heard, not listed', [...heard.keys()].filter((n) => !listed.includes(n))], ['Listed, not heard', listed.filter((n) => !heard.has(n))]].filter(([, names]) => names.length);
 const unheardListed = listed.some((n) => !heard.has(n));
 
-const script = f.script && { planned: f.script[0], measured: f.script[1], max: Math.max(f.script[0], f.script[1], 0.01) };
+const script = f.script && { planned: f.script[0], measured: f.script[1] };
 // the director and genre pages this film is on
 const directorPages = new Map(directors.map((d) => [d.name, directorPath(d.slug)]));
 const filmGenres = genres.filter((g) => g.films.includes(f));
 const siblings = films.filter((g) => g.year === f.year && g !== f);
 
-const pageData = { id: f.id, year: f.year, total, start, windows, talk, frames: frameMinutes, captions, others: others.map(([code, , color]) => [code, color]), siblings: siblings.map((g) => g.id) };
+const pageData = { id: f.id, year: f.year, total, start, windows, talk, frames: frameMinutes, captions, others: others.map(([code, , color]) => [code, color]) };
 const description = `${f.title} (${f.year}): ${say} Its language minute by minute, from the audio.`;
 ---
 
@@ -88,7 +99,7 @@ const description = `${f.title} (${f.year}): ${say} Its language minute by minut
 		<div>
 			<h1>{f.title}</h1>
 			{awardsOf(f).length > 0 && <p class="awards"><Awards film={f} /></p>}
-			<p class="meta">{f.year}.{!f.won && ' Nominated for Best Picture.'} {f.director.split(', ').map((name, i) => <>{i > 0 && ', '}{directorPages.has(name) ? <a href={directorPages.get(name)}>{name}</a> : name}</>)}. {f.runtime} minutes.{filmGenres.length > 0 && <> {filmGenres.map((g, i) => <>{i > 0 && ', '}<a href={genrePath(g.slug)}>{g.name}</a></>)}.</>}</p>
+			<p class="meta"><a href={yearPath(f.year)}>{f.year}</a>.{!f.won && ' Nominated for Best Picture.'} {f.director.split(', ').map((name, i) => <>{i > 0 && ', '}{directorPages.has(name) ? <a href={directorPages.get(name)}>{name}</a> : name}</>)}. {f.runtime} minutes.{filmGenres.length > 0 && <> {filmGenres.map((g, i) => <>{i > 0 && ', '}<a href={genrePath(g.slug)}>{g.name}</a></>)}.</>}</p>
 			<p class="say">{say}</p>
 		</div>
 		<div class="screen"><img src={stillUrl(f)} srcset={stillSrcset(f)} width="1280" height="720" sizes="(max-width: 760px) calc(100vw - 32px), min(46vw, 760px)" fetchpriority="high" alt={`A still from ${f.title}`} /><span class="tc">{hms(start)} of {hms(total)}</span><div class="sub" set:html={startCaption} /></div>
@@ -102,21 +113,22 @@ const description = `${f.title} (${f.year}): ${say} Its language minute by minut
 	</section>
 	<h2 class="sec">How much of it is in each language</h2>
 	<p class="small">Of its {f.runtime} minutes, {speechMinutes} have someone talking; the rest is music, action or silence. <span class="say-mouse">Click</span><span class="say-touch">Tap</span> a language to light it up on the strip, and again to step through its scenes.</p>
-	<div class="lrows" role="table" aria-label="Languages heard">
-		<div class="lrow head" role="row"><span role="columnheader">Language</span><span role="columnheader">Heard</span><span role="columnheader">Share of the {speechMinutes} minutes of talking</span></div>
-		{rows.map((r) => (
-			<div class="lrow" role="row" data-code={r.code}>
-				<span class="nm" role="cell">
-					{r.stretches
-						? <button type="button" class="nmb" data-step={r.code}><i class={`sw ${fill(r.code)}`}></i>{r.name}{r.own !== r.name && <> <small lang={r.code}>{r.own}</small></>}</button>
-						: <span class="nmb"><i class={`sw ${fill(r.code)}`}></i>{r.name}{r.own !== r.name && <> <small lang={r.code}>{r.own}</small></>}</span>}
-					<span class="stepnote small" role="status"></span>
-				</span>
-				<span class="min" role="cell">{dur(r.seconds)}</span>
-				<span class="share" role="cell"><span class="bar"><i class={fill(r.code, true)} data-w={(r.share * 100).toFixed(2)}></i></span><span class="pc">{pct(r.share)}</span></span>
-			</div>
+	<div class="lsort" aria-hidden="true">
+		{segments.map((r) => (
+			<span class={`seg ${fill(r.code)}`} data-code={r.code} data-flex={r.seconds}>{r.label && <span class={`slab ${r.label}`}><b>{r.name}</b>{dur(r.seconds)}, {pct(r.share)}</span>}</span>
 		))}
 	</div>
+	<ul class="lkey" aria-label="Languages heard">
+		{rows.map((r) => (
+			<li class="lrow" data-code={r.code}>
+				{r.stretches
+					? <button type="button" class="nmb" data-step={r.code}><i class={`sw ${fill(r.code)}`}></i>{r.name}{r.own !== r.name && <> <small lang={r.code}>{r.own}</small></>}</button>
+					: <span class="nmb"><i class={`sw ${fill(r.code)}`}></i>{r.name}{r.own !== r.name && <> <small lang={r.code}>{r.own}</small></>}</span>}
+				<span class="lv">{dur(r.seconds)}, {pct(r.share)}</span>
+				<span class="stepnote small" role="status"></span>
+			</li>
+		))}
+	</ul>
 	{settledTotal > 0 && <p class="small">How sure: the two speech models agreed on {pct(f.settled.models / settledTotal)} of the talking. Three more models voted on the rest, which leaves {pct(f.settled.unclear / settledTotal)} unclear. <a href="/how-it-works/">How it works</a>. <a href={datasetFile(`films/${f.id}/strip.json`)}>This film's data</a></p>}
 	<div class="mods">
 		{topScenes.length > 0 && (
@@ -140,7 +152,7 @@ const description = `${f.title} (${f.year}): ${say} Its language minute by minut
 			<h2>Among the nominees</h2>
 			<p class="lead">{f.share > 0 ? `${f.title} is number ${place} of the 351 nominees for how much of its dialogue isn't in English.` : `${f.title} is one of the ${noneCount} nominees with no other language at all.`}</p>
 			<canvas data-v="among" aria-hidden="true"></canvas>
-			<p class="note">Every Best Picture nominee since 1970 as one bar, sorted from the most dialogue not in English to the least. {noneCount} have none. <span class="say-mouse">Point at a bar for its film; click to open it.</span><span class="say-touch">Tap a bar for its film, and again to open it.</span></p>
+			<p class="note">Every nominee by year; higher up, more of its talk isn't in English. Its {f.year} rivals are ringed. <span class="say-mouse">Point at a dot for its film.</span><span class="say-touch">Tap a dot for its film.</span></p>
 		</section>
 		<section class="mod">
 			<h2>IMDb's list against what we heard</h2>
@@ -156,23 +168,16 @@ const description = `${f.title} (${f.year}): ${say} Its language minute by minut
 			<section class="mod">
 				<h2>The script against the screen</h2>
 				<p class="lead">How much of the dialogue the screenplay marks as another language, and how much was heard.</p>
-				<div class="hbars slope">
-					<div class="hbar"><span>In the script</span><span class="tr"><i class="bg-script" data-w={(script.planned / script.max) * 100}></i></span><span class="v">{pct(script.planned)}</span></div>
-					<div class="hbar"><span>On screen</span><span class="tr"><i class="bg-ink" data-w={(script.measured / script.max) * 100}></i></span><span class="v">{pct(script.measured)}</span></div>
-				</div>
-				<p class="note">From the screenplay's own markers, such as "(in Italian)" or lines marked as subtitled, matched to the film's subtitles.</p>
+				<p class="slope-say"><strong>{pct(script.planned)}</strong> in the script, <strong>{pct(script.measured)}</strong> on screen.</p>
+				<canvas data-v="slope" aria-hidden="true"></canvas>
+				<p class="note">Each line is one of the {films.filter((g) => g.script).length} films with a screenplay to compare, {f.title} in ink. From the screenplay's own markers, such as "(in Italian)", matched to the film's subtitles.</p>
 			</section>
 		)}
 	</div>
 	{siblings.length > 0 && (
 		<>
-			<h2 class="sec">Also nominated in {f.year}</h2>
-			<p class="small">The other films up for Best Picture that year, each with its strip.</p>
-			<div class="siblings">
-				{siblings.map((g) => (
-					<a href={filmPath(g.slug)} data-id={g.id}><span class="sib-awards"><Awards film={g} iconOnly /></span><img src={stillUrl(g, 400)} srcset={stillSrcset(g)} sizes="(max-width: 760px) calc(100vw - 32px), 320px" width="1280" height="720" alt="" loading="lazy" /><div class="t"><b>{g.title}</b><span class="small">{pct(g.share)} not in English</span><canvas aria-hidden="true"></canvas></div></a>
-				))}
-			</div>
+			<div class="sibhead"><h2 class="sec">Also nominated in {f.year}</h2><a class="seeall" href={yearPath(f.year)}>See all {siblings.length + 1}<span class="sr-only"> {f.year} nominees</span></a></div>
+			<FilmCards films={siblings} showYear={false} />
 		</>
 	)}
 	<div class="tip" aria-hidden="true" slot="after-main"></div>

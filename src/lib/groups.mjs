@@ -1,4 +1,4 @@
-// The genre and director pages: films grouped by IMDb genre or by director, each group with its own URL.
+// The genre, director and year pages: films grouped by IMDb genre, by director or by year, each group with its own URL.
 import { films } from './film-index.mjs';
 import { slugify } from './text.mjs';
 
@@ -22,10 +22,15 @@ function groupBy(keysOf) {
 		.map(([name, group]) => ({ name, slug: slugify(name), films: group.sort((a, b) => a.year - b.year || a.title.localeCompare(b.title)), share: groupShare(group) }));
 }
 
+export const directorNames = (film) => film.director.split(', ').filter(Boolean);
+
 /** Genres, most talk not in English first */
 export const genres = groupBy((f) => f.genres).sort((a, b) => b.share - a.share);
 /** Directors, most nominees first */
-export const directors = groupBy((f) => f.director.split(', ').filter(Boolean)).sort((a, b) => b.films.length - a.films.length || a.name.localeCompare(b.name));
+export const directors = groupBy(directorNames).sort((a, b) => b.films.length - a.films.length || a.name.localeCompare(b.name));
+/** Years, oldest first: every year has five or more nominees */
+export const years = groupBy((f) => [String(f.year)]).sort((a, b) => +a.name - +b.name);
 
 export const genrePath = (slug) => `/genres/${slug}/`;
 export const directorPath = (slug) => `/directors/${slug}/`;
+export const yearPath = (year) => `/years/${year}/`;

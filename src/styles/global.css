@@ -122,7 +122,6 @@ h2.sec { font-weight: 800; font-size: clamp(28px, 3vw, 40px); margin: 44px 0 6px
 .film-key .small { font-weight: 400; }
 .lrow .nmb { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font: inherit; }
 .lrow button.nmb:hover, .lrow button.nmb:focus-visible { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
-.lrow .nm.nm { flex-direction: column; align-items: flex-start; gap: 2px; } /* wins over the older .lrow .nm row layout */
 .lrow .stepnote:empty { display: none; }
 
 .saxis { position: relative; height: 44px; border: 2px solid var(--ink); background: var(--paper); margin: 0 0 12px; }
@@ -154,13 +153,8 @@ h2.sec { font-weight: 800; font-size: clamp(28px, 3vw, 40px); margin: 44px 0 6px
 .mod h3 { margin: 0 0 8px; font-size: 20px; font-weight: 800; }
 .tip { position: fixed; left: 0; top: 0; z-index: 70; background: var(--ink); color: var(--paper); padding: 8px 10px; font-size: 15px; line-height: 1.35; pointer-events: none; display: none; max-width: 340px; }
 .tip b { display: block; }
-.hbars { display: grid; gap: 8px; }
-.hbar { display: grid; grid-template-columns: 150px 1fr 90px; gap: 10px; align-items: center; font-size: 17px; }
-.hbar .tr { height: 18px; border: 2px solid var(--ink); position: relative; background: var(--paper); }
-.hbar .tr i { position: absolute; inset: 0 auto 0 0; }
-.hbar .v { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
-.slope { max-width: 720px; }
-@media (max-width: 760px) { .hbar { grid-template-columns: 110px 1fr 70px; font-size: 15px; } }
+.tip img { width: 220px; aspect-ratio: 16 / 9; object-fit: cover; border: 2px solid var(--paper); margin-bottom: 6px; }
+.mod .slope-say { margin: 0 0 8px; font-size: 18px; }
 /* film page: one colour per language, shared by the strip, its labels and the table */
 /* a label stands on the strip: its left border is the line down to where its language is first heard, and its words
    sit at the top of its box, which is taller for each row up */
@@ -175,31 +169,39 @@ h2.sec { font-weight: 800; font-size: clamp(28px, 3vw, 40px); margin: 44px 0 6px
 .flab:hover .n { text-decoration: underline; text-decoration-thickness: 2px; }
 .flab:active:not(:disabled) { scale: none; }
 .flab i { display: inline-block; width: 16px; height: 12px; border: 2px solid var(--ink); flex: none; }
-.lrow .sw { display: inline-block; width: 16px; height: 16px; border: 2px solid var(--ink); flex: none; }
 .hatch { background: #d4d4d4 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M0 6L6 0' stroke='%23111' stroke-width='1'/%3E%3C/svg%3E"); }
-.lrows { border: var(--rule); max-width: 1100px; margin-top: 18px; }
-.lrow { display: grid; grid-template-columns: minmax(220px, 1.3fr) 90px minmax(180px, 2fr); gap: 16px; align-items: center; padding: 12px 14px; border-bottom: 2px solid var(--ink); }
-.lrow:last-child { border-bottom: 0; }
-.lrow.head { background: var(--ink); color: var(--paper); font-weight: 800; font-size: 16px; padding-block: 10px; }
-.lrow .nm { font-size: 24px; font-weight: 800; line-height: 1.1; display: flex; align-items: center; gap: 10px; }
-.lrow .nm small { font-size: 16px; font-weight: 400; }
-.lrow .sw { width: 22px; height: 22px; }
-.lrow .min { font-size: 18px; font-variant-numeric: tabular-nums; }
-.lrow .share { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.lrow .share .pc { width: 4.2em; text-align: right; flex: none; }
-.lrow .bar { flex: 1; height: 16px; border: 2px solid var(--ink); position: relative; background: var(--paper); }
-.lrow .bar i { position: absolute; inset: 0 auto 0 0; min-width: 2px; }
-.lrow.on { background: var(--e3); }
+/* the film's talk as one strip sorted by language (DECISIONS.md, 5B): names stand above and below it by turns */
+.lsort { display: flex; height: 56px; border: var(--rule); margin: 58px 0; max-width: 1100px; }
+.lsort .seg { position: relative; min-width: 3px; border-right: 2px solid var(--ink); }
+.lsort .seg:last-child { border-right: 0; }
+.lsort .seg.on { outline: 3px solid var(--ink); outline-offset: 2px; z-index: 1; }
+.slab { position: absolute; left: 0; bottom: calc(100% + 8px); font-size: 15px; line-height: 1.15; white-space: nowrap; color: var(--muted); }
+.slab b { display: block; font-size: 17px; color: var(--ink); }
+.slab.down { bottom: auto; top: calc(100% + 8px); }
+.slab.end { left: auto; right: 0; text-align: right; }
+.lkey { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 28px; max-width: 1100px; }
+.lrow { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; font-size: 19px; font-weight: 800; }
+.lrow small { font-size: 15px; font-weight: 400; }
+.lrow .lv { font-weight: 500; font-size: 16px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.lrow .stepnote { flex-basis: 100%; }
+.lrow.on .nmb { background: var(--e3); }
+.lrow .sw { display: inline-block; width: 18px; height: 18px; border: 2px solid var(--ink); flex: none; }
 .film-note { margin-top: 10px; }
-.siblings { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px; margin-top: 16px; }
-.siblings a { position: relative; text-decoration: none; display: block; border: var(--rule); background: var(--paper); }
+/* film cards: genre, director and year pages, and a film page's other nominees */
+.fcards { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+.fcards a { position: relative; text-decoration: none; display: block; height: 100%; border: var(--rule); background: var(--paper); transition: transform 150ms ease-out, box-shadow 150ms ease-out; } /* design-ok: the card lift below, eased out */
 /* the lifted card still covers the spot it lifted from, so a pointer at its bottom-right edge doesn't flicker on and off */
-.siblings a:hover::after { content: ''; position: absolute; inset: 0 -6px -6px 0; }
-.siblings a:hover { box-shadow: 8px 8px 0 var(--ink); transform: translate(-3px, -3px); } /* design-ok: brutalist hard shadow on a card you can open */
-.siblings img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-bottom: var(--rule); }
-.siblings .t { padding: 10px 12px 12px; }
-.siblings b { display: block; font-size: 19px; line-height: 1.15; }
-.siblings canvas { display: block; width: 100%; margin-top: 8px; border: 2px solid var(--ink); }
+.fcards a:hover::after { content: ''; position: absolute; inset: 0 -6px -6px 0; }
+.fcards a:hover, .fcards a:focus-visible { box-shadow: 8px 8px 0 var(--ink); transform: translate(-3px, -3px); } /* design-ok: brutalist hard shadow on a card you can open */
+.fcards img, .fcards .noimg { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-bottom: var(--rule); background: #d4d4d4; }
+.fcards .t { display: block; padding: 10px 12px 12px; }
+.fcards b { display: block; font-size: 19px; line-height: 1.15; }
+.fcards .small { display: block; font-size: 15px; }
+.fcards canvas { display: block; width: 100%; height: 16px; margin-top: 8px; border: 2px solid var(--ink); }
+.fcards .fc-awards { position: absolute; left: 8px; top: 8px; z-index: 1; display: flex; }
+.sibhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 16px; }
+.seeall { font-weight: 800; text-decoration: none; border: var(--rule); padding: 6px 14px; background: var(--paper); }
+.seeall:hover, .seeall:focus-visible { background: var(--e3); }
 /* R6 guess first */
 .guess .q { font-size: clamp(22px, 2.4vw, 32px); font-weight: 800; line-height: 1.15; margin: 0 0 16px; max-width: 30ch; }
 .gbar, .rbar { position: relative; height: 56px; border: var(--rule); background: var(--t1); cursor: ew-resize; touch-action: pan-y; }
@@ -294,9 +296,9 @@ footer p { margin: 0; color: #d9d9d9; line-height: 1.45; }
 footer .reel { margin-top: 32px; border-top: 3px solid var(--paper); padding-top: 18px; }
 footer .reel p { margin-bottom: 8px; }
 footer .reel canvas { display: block; width: 100%; border: 2px solid var(--paper); cursor: pointer; }
-@media (prefers-reduced-motion: reduce) { .siblings a:hover { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .fcards a { transition: none; } .fcards a:hover, .fcards a:focus-visible { transform: none; } }
 /* Windows High Contrast would paint every swatch and bar the same system colour, erasing what they encode */
-@media (forced-colors: active) { .film-key i, .key i, .hero .labs i, .sw, .flab i, .bars .t i, .lrow .bar i, .hbar .tr i, .saxis b, .scards .len, .gbar i, .rbar i, .era .lab i { forced-color-adjust: none; } }
+@media (forced-colors: active) { .film-key i, .key i, .hero .labs i, .sw, .flab i, .bars .t i, .lsort .seg, .yb i, .saxis b, .scards .len, .gbar i, .rbar i, .era .lab i { forced-color-adjust: none; } }
 
 @media (max-width: 760px) {
   /* three stacked rows would cover a quarter of a phone's screen and the focused control under them */
@@ -333,11 +335,11 @@ footer .reel canvas { display: block; width: 100%; border: 2px solid var(--paper
   .yrow img { width: 100%; }
   .ladder > span, .spots > span { min-width: 0; width: 100%; }
   .runlab { font-size: 15px; }
-  .lrow { grid-template-columns: 1fr auto; gap: 8px 12px; }
-  .lrow .share { grid-column: 1 / -1; }
-  /* hidden on screen, still the table's column headers for screen readers */
-  .lrow.head { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .lrow .nm { font-size: 21px; flex-wrap: wrap; }
+  .lsort { height: 44px; }
+  .slab, .slab b { font-size: 14px; }
+  .fcards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .fcards b { font-size: 16px; }
+  .fcards .t { padding: 8px 8px 10px; }
 }
 
 /* fills the mockup set in style attributes, which the content security policy doesn't allow */
@@ -358,47 +360,77 @@ main:focus { outline: none; }
 /* each canvas's drawn height (plus its border), reserved before its script draws it, so nothing below it jumps */
 .strip-sec canvas.strip { height: 114px; }
 .strip-sec canvas.talk { height: 76px; }
-.frows canvas { height: 24px; }
-.gtiles canvas { height: 114px; }
-canvas[data-v=among] { height: 220px; }
-.siblings canvas { height: 16px; }
+canvas[data-v=among], canvas[data-v=slope] { height: 300px; }
+.rrows canvas { height: 36px; }
 footer .reel canvas { height: 40px; }
-@media (max-width: 759.98px) { .strip-sec canvas.strip { height: 68px; } .strip-sec canvas.talk { height: 48px; } }
+@media (max-width: 759.98px) { .strip-sec canvas.strip { height: 68px; } .strip-sec canvas.talk { height: 48px; } canvas[data-v=among] { height: 240px; } }
 /* every film as a list: its own page */
 .filmlist { padding-bottom: 48px; }
 .filmlist h2 { margin: 28px 0 8px; font-size: 28px; font-weight: 800; }
 .filmlist ol { margin: 0; padding-left: 2.4em; columns: 3 22em; column-gap: 32px; }
 .filmlist li { break-inside: avoid; margin: 0 0 4px; }
 
-/* genre and director pages */
-.gtiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; }
-.gtiles a { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 12px 14px 14px; border: var(--rule); text-decoration: none; background: var(--paper); }
-.gtiles a:hover, .gtiles a:focus-visible { background: var(--e3); }
-.gtiles b { font-size: 24px; line-height: 1.1; }
-.gtiles .num { font-size: 16px; }
-.gtiles .num strong { display: block; font-size: 30px; line-height: 1; }
-.gtiles canvas { display: block; width: 100%; margin-top: auto; border: 2px solid var(--ink); }
-.gnote { margin: 16px 0 48px; }
-.grouphead { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 24px; align-items: end; margin-bottom: 18px; }
-.grouphead .kicker { margin: 24px 0 0; font-weight: 700; font-size: 17px; }
-.grouphead .kicker a { display: inline-block; padding-block: 12px; }
-.grouphead h1 { margin-top: 4px; }
-.bigstat { margin: 0 0 24px; font-size: 18px; }
-.bigstat strong { display: block; font-size: clamp(48px, 6vw, 88px); line-height: 1; }
-.frows { list-style: none; margin: 0 0 48px; padding: 0; border-top: var(--rule); }
-.frows a { display: grid; grid-template-columns: 150px minmax(0, 260px) minmax(0, 1fr) 80px; gap: 16px; align-items: center; padding: 10px 0; border-bottom: var(--rule); text-decoration: none; }
-.frows a:hover, .frows a:focus-visible { background: var(--e3); }
-.frows img, .frows .noimg { width: 150px; aspect-ratio: 16 / 9; object-fit: cover; border: 2px solid var(--ink); }
-.frows .nm b { display: block; font-size: 20px; line-height: 1.15; }
-.frows canvas { display: block; width: 100%; border: 2px solid var(--ink); }
-.frows .pc { font-weight: 800; font-size: 20px; text-align: right; font-variant-numeric: tabular-nums; }
-.dirlist { columns: 2 22em; column-gap: 32px; padding-left: 2.2em; margin: 0 0 48px; }
-.dirlist li { break-inside: avoid; margin: 0 0 6px; }
+/* genre, director and year pages (DECISIONS.md, 1A) and their index pages (2B) */
+.ghead { margin: 24px 0 18px; }
+.gnav { display: flex; gap: 22px; font-weight: 700; font-size: 17px; }
+.gnav a { padding-block: 10px; }
+.gnav a[aria-current] { text-decoration-thickness: 3px; text-underline-offset: 6px; font-weight: 800; }
+.ynav { display: flex; justify-content: space-between; margin: 4px 0 0; font-weight: 800; }
+.ynav a { text-decoration: none; border: var(--rule); padding: 4px 14px; }
+.ynav a:hover, .ynav a:focus-visible { background: var(--e3); }
+.ghead h1 { font-weight: 800; font-size: clamp(40px, 6.2vw, 92px); line-height: 0.98; margin: 12px 0 14px; overflow-wrap: break-word; }
+.gline { font-size: clamp(19px, 1.8vw, 24px); font-weight: 600; max-width: 46ch; margin: 0; }
+.gline strong { background: var(--e3); padding: 0 4px; }
+/* the group's wall: one row per film over its canvas; the rows reserve its height before it's drawn */
+.gwall { position: relative; border: var(--rule); background: #d4d4d4; cursor: pointer; }
+.gwall canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* the rows only reserve the wall's height; the pointer goes through them to the canvas */
+.gwall i { position: relative; display: block; height: 16px; pointer-events: none; }
+.gwall.rows-m i { height: 8px; }
+.gwall.rows-s i { height: 3px; }
+.gwall-note { margin: 8px 0 18px; }
+.sortby { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-weight: 800; }
+/* its space is kept until the script can sort, so showing it moves nothing */
+.sortby:not(.ready) { visibility: hidden; }
+.sortby button { font-size: 16px; padding: 5px 12px; border-width: 2px; }
+.sortby button[aria-pressed=true] { background: var(--ink); color: var(--paper); }
+.gmore { margin-top: 36px; }
+.gmore h2, .browse h3 { margin: 0 0 10px; font-size: 22px; font-weight: 800; }
+.links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.links a { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; border: 2px solid var(--ink); padding: 2px 10px; text-decoration: none; font-weight: 700; font-size: 16px; background: var(--paper); }
+.links a:hover, .links a:focus-visible { background: var(--e3); }
+.links a[aria-current] { background: var(--ink); color: var(--paper); }
+.links small { font-weight: 500; font-size: 14px; color: var(--muted); }
+.links a[aria-current] small { color: #d9d9d9; }
+/* ruler rows: each group's films as dots on one share line */
+.raxis, .rrows a { display: grid; grid-template-columns: minmax(0, 240px) minmax(0, 1fr) 72px; gap: 16px; align-items: center; }
+.raxis { font-size: 14px; color: var(--muted); padding: 0 6px 6px; border-bottom: var(--rule); }
+.raxis .ticks { position: relative; height: 18px; }
+.raxis .ticks span { position: absolute; translate: -50% 0; white-space: nowrap; }
+.raxis .ticks span:first-child { translate: 0 0; }
+.raxis .ticks span:last-child { translate: -100% 0; }
+.rrows { list-style: none; margin: 0 0 8px; padding: 0; }
+.rrows a { padding: 6px; border-bottom: 1px solid #d4d4d4; text-decoration: none; }
+.rrows a:hover, .rrows a:focus-visible { background: var(--e3); }
+.rrows b { display: block; font-size: 18px; line-height: 1.15; }
+.rrows .small { font-size: 14px; }
+.rrows canvas { display: block; width: 100%; min-width: 0; }
+.rrows .pc { text-align: right; font-weight: 800; font-size: 19px; font-variant-numeric: tabular-nums; }
+/* the bottom of Every film: every genre, director and year */
+.browse { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 28px 36px; border-top: var(--rule); padding: 18px 0 48px; }
+.browse > h2 { grid-column: 1 / -1; margin: 0; font-size: 32px; font-weight: 800; }
+.browse h3 a { text-decoration: none; }
+.browse h3 a:hover { text-decoration: underline; }
+.ygrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 6px; }
+.ygrid a { display: block; text-align: center; text-decoration: none; font-weight: 700; font-size: 15px; border: 2px solid var(--ink); padding-top: 4px; background: var(--paper); }
+.ygrid a:hover, .ygrid a:focus-visible { background: var(--e3); }
+.yb { display: block; height: 16px; margin-top: 4px; border-top: 2px solid var(--ink); }
+.yb i { display: block; height: 100%; }
+.browse .small { margin: 8px 0 0; font-size: 15px; }
 @media (max-width: 760px) {
-  .grouphead { grid-template-columns: 1fr; }
-  .frows a { grid-template-columns: 96px minmax(0, 1fr) 64px; gap: 10px; }
-  .frows img, .frows .noimg { width: 96px; }
-  .frows canvas { grid-column: 1 / -1; grid-row: 2; }
+  .raxis, .rrows a { grid-template-columns: minmax(0, 120px) minmax(0, 1fr) 52px; gap: 8px; }
+  .rrows b { font-size: 16px; }
+  .rrows .pc { font-size: 16px; }
 }
 
 /* prize marks: Best Picture and Cannes's top prize */
@@ -409,8 +441,6 @@ footer .reel canvas { height: 40px; }
 .hc .awards { margin: 0 0 6px; }
 .hc .award { font-size: 13px; padding: 1px 8px 1px 4px; }
 .hc .award svg { width: 15px; height: 15px; }
-.siblings a .sib-awards { position: absolute; left: 8px; top: 8px; z-index: 1; display: flex; }
-.frows .nm .award { margin: 0 0 0 8px; }
 .wallnote { margin: 12px 0 0; font-weight: 600; }
 
 /* each strip's native range input: invisible over its strip, so the keyboard and screen readers (VoiceOver's swipe up

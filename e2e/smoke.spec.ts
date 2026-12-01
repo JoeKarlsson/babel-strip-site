@@ -3,7 +3,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const PAGES = ['/', '/films/', '/films/the-godfather-part-ii-1974/', '/films/parasite-2019/', '/numbers/', '/how-it-works/', '/privacy/', '/genres/', '/genres/war/', '/directors/francis-ford-coppola/'];
+const PAGES = ['/', '/films/', '/films/the-godfather-part-ii-1974/', '/films/parasite-2019/', '/numbers/', '/how-it-works/', '/privacy/', '/genres/', '/genres/war/', '/directors/francis-ford-coppola/', '/years/', '/years/1994/'];
 
 const watchErrors = (page: Page) => {
 	const errors: string[] = [];
@@ -180,7 +180,7 @@ test("the wall's strips have their final height before they're drawn", async ({ 
 
 test("the other nominees' stills keep their 16:9 shape", async ({ page }) => {
 	await page.goto('/films/parasite-2019/');
-	const still = page.locator('.siblings img').first();
+	const still = page.locator('.fcards img').first();
 	await still.scrollIntoViewIfNeeded();
 	const box = await still.boundingBox();
 	expect(box!.width / box!.height).toBeCloseTo(16 / 9, 1);
@@ -223,16 +223,65 @@ test('every film is a link on the films page, without any script', async ({ brow
 	await context.close();
 });
 
-test('a genre page and a director page list their films, each strip drawn', async ({ page }) => {
+test('a genre, a director and a year page list their films, each strip drawn', async ({ page }) => {
 	await page.goto('/genres/war/');
-	await expect(page.locator('.frows a')).toHaveCount(18);
+	await expect(page.locator('.fcards a')).toHaveCount(18);
 	await page.goto('/directors/francis-ford-coppola/');
-	await expect(page.locator('.frows a')).toHaveCount(5);
+	await expect(page.locator('.fcards a')).toHaveCount(5);
 	// strips draw as they near the screen; an undrawn canvas keeps the browser's default 300 px bitmap width
-	const drawn = (i: number) => page.locator('.frows canvas').nth(i).evaluate((c: HTMLCanvasElement) => c.width !== 300);
+	const drawn = (i: number) => page.locator('.fcards canvas').nth(i).evaluate((c: HTMLCanvasElement) => c.width !== 300);
 	await expect.poll(() => drawn(0)).toBe(true);
-	await page.locator('.frows canvas').last().scrollIntoViewIfNeeded();
+	await page.locator('.fcards canvas').last().scrollIntoViewIfNeeded();
 	await expect.poll(() => drawn(4)).toBe(true);
+	await page.goto('/years/1994/');
+	await expect(page.locator('.fcards a')).toHaveCount(5);
+	await expect(page.locator('.ynav a[rel=prev]')).toHaveAttribute('href', '/years/1993/');
+});
+
+test("a film page's See all opens its year's page", async ({ page }) => {
+	await page.goto('/films/forrest-gump-1994/');
+	await page.locator('.seeall').click();
+	await expect(page).toHaveURL(/\/years\/1994\/$/);
+});
+
+test("a group's sort puts the most talk not in English first, and back", async ({ page }) => {
+	await page.goto('/genres/war/');
+	const first = () => page.locator('.fcards b').first().textContent();
+	expect(await first()).toBe('M*A*S*H');
+	await page.locator('[data-sort=share]').click();
+	expect(await first()).toBe('All Quiet on the Western Front');
+	await page.locator('[data-sort=year]').click();
+	expect(await first()).toBe('M*A*S*H');
+});
+
+test("pointing at a group's wall names the film in that row, and a click opens it", async ({ page, isMobile }) => {
+	test.skip(isMobile, 'a mouse hover; touch names the film on the first tap');
+	await page.goto('/genres/war/');
+	const wall = page.locator('.gwall');
+	await wall.scrollIntoViewIfNeeded();
+	// the first row is M*A*S*H, oldest first
+	await wall.hover({ position: { x: 100, y: 8 } });
+	await expect(page.locator('.tip')).toContainText('M*A*S*H');
+	await wall.click({ position: { x: 100, y: 8 } });
+	await expect(page).toHaveURL(/\/films\/m-a-s-h-1970\/$/);
+});
+
+test("pointing at a dot on an index page's ruler names its film, and a click opens it", async ({ page, isMobile }) => {
+	test.skip(isMobile, 'a mouse hover; touch names the film on the first tap');
+	await page.goto('/years/');
+	const ruler = page.locator('.rrows canvas').first();
+	await expect.poll(() => ruler.evaluate((c: HTMLCanvasElement) => c.width !== 300)).toBe(true);
+	// 1970's films with no other language sit at 0%, the ruler's left end
+	await ruler.hover({ position: { x: 9, y: 18 } });
+	await expect(page.locator('.tip')).toContainText('1970');
+	await ruler.click({ position: { x: 9, y: 18 } });
+	await expect(page).toHaveURL(/\/films\/[^/]+-1970\/$/);
+});
+
+test('an index page draws a ruler for every group', async ({ page }) => {
+	await page.goto('/years/');
+	await expect(page.locator('.rrows a')).toHaveCount(56);
+	await expect.poll(() => page.locator('.rrows canvas').first().evaluate((c: HTMLCanvasElement) => c.width !== 300)).toBe(true);
 });
 
 test("a film page's words-per-minute lane moves the playhead too", async ({ page }) => {

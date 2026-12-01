@@ -1,9 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
-import StripKey from '../../components/StripKey.astro';
-import FilmRows from '../../components/FilmRows.astro';
-import { genres, groupShare } from '../../lib/groups.mjs';
-import { films } from '../../lib/film-index.mjs';
+import GroupPage from '../../components/GroupPage.astro';
+import { directorNames, directorPath, directors, genrePath, genres } from '../../lib/groups.mjs';
 import { pct } from '../../lib/format.mjs';
 
 export function getStaticPaths() {
@@ -11,15 +9,13 @@ export function getStaticPaths() {
 }
 const { genre: g } = Astro.props;
 const most = [...g.films].sort((a, b) => b.share - a.share)[0];
+const names = new Set(g.films.flatMap(directorNames));
+const more = [
+	{ heading: 'Other genres', links: genres.map((o) => ({ href: genrePath(o.slug), label: o.name, note: pct(o.share), current: o === g })) },
+	{ heading: `Directors with ${g.name} nominees`, links: directors.filter((d) => names.has(d.name)).map((d) => ({ href: directorPath(d.slug), label: d.name })) },
+];
 ---
 
 <Base title={`${g.name} nominees`} description={`The ${g.films.length} ${g.name} films nominated for Best Picture from 1970 to 2025: ${pct(g.share)} of their dialogue isn't in English.`} nav="films">
-	<div class="lede grouphead"><div><p class="kicker"><a href="/genres/">Genres</a></p><h1>{g.name}</h1>
-		<p>{g.films.length} nominees, oldest first. The most not in English: {most.title}, {pct(most.share)}.</p></div>
-		<p class="bigstat"><strong>{pct(g.share)}</strong> of their talk isn't in English, against {pct(groupShare(films))} across all 351</p></div>
-	<StripKey />
-	<FilmRows films={g.films} />
-	<script>
-		import '../../scripts/groups.js';
-	</script>
+	<GroupPage kind="genres" group={g} heading={g.name} line={`Most: ${most.title}, ${pct(most.share)}.`} more={more} />
 </Base>

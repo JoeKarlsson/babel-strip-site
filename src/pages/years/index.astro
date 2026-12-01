@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import GroupIndex from '../../components/GroupIndex.astro';
+import { yearPath, years } from '../../lib/groups.mjs';
+---
+
+<Base title="Years" description="Every year's Best Picture nominees from 1970 to 2025, and how much of each year's dialogue isn't in English." nav="films">
+	<GroupIndex kind="years" heading="Years" lede="Every year's nominees, oldest first." groups={years.map((y) => ({ ...y, href: yearPath(y.name) }))} />
+</Base>

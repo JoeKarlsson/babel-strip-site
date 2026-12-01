@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import GroupPage from '../../components/GroupPage.astro';
+import { directorNames, directorPath, directors, genrePath, genres, yearPath, years } from '../../lib/groups.mjs';
+import { pct } from '../../lib/format.mjs';
+
+export function getStaticPaths() {
+	return years.map((year, i) => ({ params: { year: year.name }, props: { year, prev: years[i - 1], next: years[i + 1] } }));
+}
+const { year: y, prev, next } = Astro.props;
+const winner = y.films.find((f) => f.won);
+const names = new Set(y.films.flatMap(directorNames));
+const more = [
+	{ heading: 'Its directors', links: directors.filter((d) => names.has(d.name)).map((d) => ({ href: directorPath(d.slug), label: d.name })) },
+	{ heading: 'Its genres', links: genres.filter((g) => g.films.some((f) => f.year === +y.name)).map((g) => ({ href: genrePath(g.slug), label: g.name, note: String(g.films.filter((f) => f.year === +y.name).length) })) },
+];
+const nav = [prev && { href: yearPath(prev.name), label: prev.name }, next && { href: yearPath(next.name), label: next.name }];
+---
+
+<Base title={`The ${y.name} nominees`} description={`The ${y.films.length} films from ${y.name} nominated for Best Picture: ${pct(y.share)} of their dialogue isn't in English.`} nav="films">
+	<GroupPage kind="years" group={y} heading={`The ${y.name} nominees`} line={winner ? `${winner.title} won.` : ''} nav={nav} more={more} />
+</Base>

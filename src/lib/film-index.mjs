@@ -37,6 +37,8 @@ export function buildFilmIndex() {
 			english: f.english,
 			languages: f.languages.filter(([, seconds]) => seconds >= HOVER_CARD_MIN_SECONDS).slice(0, 3),
 			minutes: f.minutes.map((code) => code === null ? SILENT : code === 'en' ? ENGLISH : charOf.get(code)).join(''),
+			// [the screenplay's share in another language, the share heard], for a film page's slope chart
+			...(f.script && { script: f.script }),
 		})),
 	};
 }
