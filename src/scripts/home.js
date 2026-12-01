@@ -162,7 +162,7 @@ const stage = view.querySelector('.stage');
 let level = 'all', focus = byId.tt0071562;
 // a stage's resize observers, disconnected when the ladder swaps it: an old view's drawing code must not run on the new one
 let stageObservers = [];
-const watchStage = (el, draw) => { const o = new ResizeObserver(draw); o.observe(el); stageObservers.push(o); };
+const watchStage = (el, draw) => { stageObservers.push(watchSize(el, draw)); };
 const ladderLabels = () => { view.querySelector('[data-level=year]').textContent = `${focus.year} nominees`; view.querySelector('[data-level=film]').textContent = focus.title; };
 const setLevel = (l) => { level = l; view.querySelectorAll('[data-level]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.level === l))); render(); };
 view.querySelector('.ladder').addEventListener('click', (e) => { const b = e.target.closest('[data-level]'); if (b) setLevel(b.dataset.level); });

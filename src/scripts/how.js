@@ -2,7 +2,7 @@
 // steps scroll past; with reduced motion, every step carries its own still drawing instead.
 import { hm, hms } from '../lib/format.mjs';
 import { langName, ownName } from '../lib/languages.mjs';
-import { fit, prefersReducedMotion } from './strip.js';
+import { fit, prefersReducedMotion, watchSize } from './strip.js';
 
 const { windows, minutes, duration: T } = JSON.parse(document.getElementById('walk-data').textContent);
 const INK = '#111111', TINT = '#ffffff', BAND = '#ff8126', SPEECH = '#3a3a3a';
@@ -11,7 +11,8 @@ const firstOther = minutes.findIndex((code) => code && code !== 'en');
 
 // the sticky graphic sits under the sticky header, whose height changes with the width
 const header = document.querySelector('header.site');
-new ResizeObserver(() => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px')).observe(header);
+// tracks the header's height, not width, so it doesn't use watchSize; the next frame keeps it out of the observer's loop
+new ResizeObserver(() => requestAnimationFrame(() => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px'))).observe(header);
 
 // Step 3 zooms in on four minutes from just before the first Italian window
 const firstItalian = windows.find(([, , label]) => label === 'it')[0];
@@ -94,7 +95,7 @@ function draw(canvas, s, [a, b]) {
 await document.fonts.load('600 14px "Bricolage Grotesque"');
 if (prefersReducedMotion()) {
 	// every step drawn once, in place
-	document.querySelectorAll('.step').forEach((el) => { const s = +el.dataset.step, c = el.querySelector('canvas'); new ResizeObserver(() => draw(c, s, STEPS[s].view)).observe(el); });
+	document.querySelectorAll('.step').forEach((el) => { const s = +el.dataset.step, c = el.querySelector('canvas'); watchSize(el, () => draw(c, s, STEPS[s].view)); });
 } else {
 	const graphic = document.querySelector('.graphic'), canvas = graphic.querySelector('canvas'), cap = graphic.querySelector('.cap');
 	let cur = 0, view = STEPS[0].view.slice(), frame = 0;
@@ -114,6 +115,6 @@ if (prefersReducedMotion()) {
 	// design-ok: scroll-driven steps, Joe's concept-site exception (2026-11-24); reduced motion gets static drawings
 	const io = new IntersectionObserver((entries) => entries.forEach((e) => e.isIntersecting && show(+e.target.dataset.step)), { rootMargin: '-45% 0px -45% 0px' });
 	document.querySelectorAll('.step').forEach((el) => io.observe(el));
-	new ResizeObserver(() => draw(canvas, cur, view)).observe(graphic);
+	watchSize(graphic, () => draw(canvas, cur, view));
 	cap.textContent = `1. ${STEPS[0].cap}`;
 }

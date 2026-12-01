@@ -63,6 +63,19 @@ export function zoomStrip(canvas, f, m, w, h, span = 31) {
 }
 
 /** Calls `draw` now and whenever `element` changes size */
-export const watchSize = (element, draw) => new ResizeObserver(draw).observe(element);
+// Redraws when the element's width changes. Every drawing here follows the width (heights come from it), and drawing
+// changes heights, so redrawing on height changes, or inside the observer's own callback, would feed the observer its own
+// changes: WebKit reports that as "ResizeObserver loop completed with undelivered notifications".
+export function watchSize(element, draw) {
+	let lastWidth = -1, queued = false;
+	const observer = new ResizeObserver(([entry]) => {
+		const width = Math.round(entry.contentRect.width);
+		if (width === lastWidth || queued) return;
+		lastWidth = width; queued = true;
+		requestAnimationFrame(() => { queued = false; draw(); });
+	});
+	observer.observe(element);
+	return observer;
+}
 
 export const prefersReducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
