@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import { directorPath, directors, MIN_GROUP_FILMS } from '../../lib/groups.mjs';
+import { pct } from '../../lib/format.mjs';
+---
+
+<Base title="Directors" description={`Every director with ${MIN_GROUP_FILMS} or more Best Picture nominees from 1970 to 2025, and how much of their films' dialogue isn't in English.`} nav="films">
+	<div class="lede"><h1>Directors</h1>
+		<p>Everyone with {MIN_GROUP_FILMS} or more nominees.</p></div>
+	<ol class="dirlist">
+		{directors.map((d) => <li><a href={directorPath(d.slug)}><b>{d.name}</b></a> <span class="small">{d.films.length} films, {pct(d.share)} not in English</span></li>)}
+	</ol>
+</Base>

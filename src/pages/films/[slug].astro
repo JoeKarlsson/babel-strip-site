@@ -6,13 +6,14 @@ import { films, jsonForScriptElement } from '../../lib/film-index.mjs';
 import { othersOf, stretchesOf } from '../../lib/film.mjs';
 import { dur, eraOf, filmPath, hms, pct, stillSrcset, stillUrl } from '../../lib/format.mjs';
 import { langName, ownName, sayLanguage } from '../../lib/languages.mjs';
+import { directorPath, directors, genrePath, genres } from '../../lib/groups.mjs';
 
 export function getStaticPaths() {
 	return films.map((film) => ({ params: { slug: film.slug }, props: { film } }));
 }
 
 const { film: f } = Astro.props;
-const { windows } = JSON.parse(readFileSync(join(process.cwd(), 'src/data/generated/films', `${f.id}.json`), 'utf8'));
+const { windows, talk } = JSON.parse(readFileSync(join(process.cwd(), 'src/data/generated/films', `${f.id}.json`), 'utf8'));
 const band = eraOf(f.year)[2];
 const others = othersOf(f);
 const colorOf = Object.fromEntries(others.map(([code, , color]) => [code, color]));
@@ -54,9 +55,12 @@ const imdbGroups = [['Listed and heard', listed.filter((n) => heard.has(n))], ['
 const unheardListed = listed.some((n) => !heard.has(n));
 
 const script = f.script && { planned: f.script[0], measured: f.script[1], max: Math.max(f.script[0], f.script[1], 0.01) };
+// the director and genre pages this film is on
+const directorPages = new Map(directors.map((d) => [d.name, directorPath(d.slug)]));
+const filmGenres = genres.filter((g) => g.films.includes(f));
 const siblings = films.filter((g) => g.year === f.year && g !== f);
 
-const pageData = { id: f.id, year: f.year, total, start, windows, others: others.map(([code, , color]) => [code, color]), siblings: siblings.map((g) => g.id) };
+const pageData = { id: f.id, year: f.year, total, start, windows, talk, others: others.map(([code, , color]) => [code, color]), siblings: siblings.map((g) => g.id) };
 const description = `${f.title} (${f.year}): ${say} Its language minute by minute, from the audio.`;
 ---
 
@@ -72,13 +76,14 @@ const description = `${f.title} (${f.year}): ${say} Its language minute by minut
 	<section class="film-top">
 		<div>
 			<h1>{f.title}</h1>
-			<p class="meta">{f.year}. {f.won ? 'Won Best Picture' : 'Nominated for Best Picture'}. {f.director}. {f.runtime} minutes.</p>
+			<p class="meta">{f.year}. {f.won ? 'Won Best Picture' : 'Nominated for Best Picture'}. {f.director.split(', ').map((name, i) => <>{i > 0 && ', '}{directorPages.has(name) ? <a href={directorPages.get(name)}>{name}</a> : name}</>)}. {f.runtime} minutes.{filmGenres.length > 0 && <> {filmGenres.map((g, i) => <>{i > 0 && ', '}<a href={genrePath(g.slug)}>{g.name}</a></>)}.</>}</p>
 			<p class="say">{say}</p>
 		</div>
 		<div class="screen"><img src={stillUrl(f)} srcset={stillSrcset(f)} width="1280" height="720" sizes="(max-width: 760px) calc(100vw - 32px), min(46vw, 760px)" fetchpriority="high" alt={`A still from ${f.title}`} /><span class="tc">{hms(start)} of {hms(total)}</span><div class="sub" set:html={startCaption} /></div>
 		<div class="strip-sec">
 			<div class="stripwrap"><div class="labels"></div><canvas class="strip" tabindex="0" role="slider" aria-label="Moment in the film" aria-valuemin="0" aria-valuemax={Math.round(total)} aria-valuenow={Math.round(start)} aria-valuetext={`${hms(start)}, ${startCaption.replace(/<[^>]*>/g, ' ').trim()}`}></canvas><div class="playhead"></div></div>
 			<div class="hours"></div>
+			<div class="talkwrap"><p class="lane-title">How much is said <span>words spoken each minute</span></p><canvas class="talk" aria-hidden="true"></canvas><i class="talkhead"></i></div>
 			<p class="film-key"><span><i class="bg-white"></i>English</span><span><i class="hatch"></i>Unclear</span><span><i class="bg-band"></i>No one talking</span><span class="small">Every stretch of talking, to the second.</span></p>
 			<p class="hint"><span class="say-mouse">Move along</span><span class="say-touch">Touch</span> the strip to see what's spoken at each moment; the still shows it. <span class="say-mouse">Click</span><span class="say-touch">Tap</span> a language to light it up.</p>
 		</div>

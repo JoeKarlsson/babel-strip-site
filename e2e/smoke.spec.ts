@@ -3,7 +3,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const PAGES = ['/', '/films/', '/films/the-godfather-part-ii-1974/', '/films/parasite-2019/', '/how-it-works/', '/privacy/'];
+const PAGES = ['/', '/films/', '/films/the-godfather-part-ii-1974/', '/films/parasite-2019/', '/how-it-works/', '/privacy/', '/genres/', '/genres/war/', '/directors/francis-ford-coppola/'];
 
 const watchErrors = (page: Page) => {
 	const errors: string[] = [];
@@ -221,4 +221,22 @@ test('every film is a link on the films page, without any script', async ({ brow
 	await page.goto('/films/');
 	await expect(page.locator('.filmlist a[href^="/films/"]')).toHaveCount(351);
 	await context.close();
+});
+
+test('a genre page and a director page list their films, each strip drawn', async ({ page }) => {
+	await page.goto('/genres/war/');
+	await expect(page.locator('.frows a')).toHaveCount(18);
+	await page.goto('/directors/francis-ford-coppola/');
+	await expect(page.locator('.frows a')).toHaveCount(5);
+	// an undrawn canvas keeps the browser's default 300 px bitmap width
+	await expect.poll(() => page.$$eval('.frows canvas', (cs) => cs.every((c) => c.width !== 300))).toBe(true);
+});
+
+test("a film page's words-per-minute lane moves the playhead too", async ({ page }) => {
+	await page.goto('/films/the-godfather-part-ii-1974/');
+	const lane = page.locator('canvas.talk');
+	await lane.scrollIntoViewIfNeeded();
+	const box = (await lane.boundingBox())!;
+	await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+	await expect(page.locator('canvas.strip')).toHaveAttribute('aria-valuenow', /^(5[0-9]{3}|6[0-1][0-9]{2})$/);
 });

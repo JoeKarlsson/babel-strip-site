@@ -64,3 +64,23 @@ export function shares(segments) {
 		high: speech ? round3((other + unsure) / speech) : null,
 	};
 }
+
+// Japanese, Chinese, Thai, Khmer, Lao and Burmese are written without spaces, so a transcript's whitespace word
+// count is near zero for them; about two characters make a word, which keeps their minutes on the same scale
+const UNSPACED = new Set(['ja', 'zh', 'th', 'km', 'lo', 'my']);
+const CHARS_PER_WORD = 2;
+
+/** Words spoken in each started minute, from enrich.json's windows; a window crossing a minute is split by time. */
+export function wordsPerMinute(windows, duration) {
+	const minutes = new Array(Math.ceil(duration / 60)).fill(0);
+	for (const w of windows) {
+		const words = UNSPACED.has(w.label) ? (w.chars ?? 0) / CHARS_PER_WORD : w.words ?? 0, length = w.end - w.start;
+		if (!words || length <= 0) continue;
+		for (let t = w.start; t < w.end; ) {
+			const m = Math.min(Math.floor(t / 60), minutes.length - 1), edge = Math.min(w.end, (m + 1) * 60);
+			minutes[m] += words * (edge - t) / length;
+			t = edge;
+		}
+	}
+	return minutes.map(Math.round);
+}

@@ -105,6 +105,11 @@ main { padding: 0 var(--gutter) 32px; min-height: 100svh; }
 .hours { position: relative; height: 22px; font-size: 15px; margin-top: 6px; font-weight: 600; }
 .hours span { position: absolute; transform: translateX(-50%); }
 .hours span:first-child { transform: none; }
+.talkwrap { position: relative; margin-top: 10px; }
+.talkwrap .lane-title { margin: 0 0 4px; font-weight: 800; font-size: 17px; }
+.talkwrap .lane-title span { font-weight: 500; }
+.talkwrap canvas.talk { display: block; width: 100%; cursor: crosshair; touch-action: pan-y; border: 2px solid var(--ink); }
+.talkhead { position: absolute; left: 0; bottom: 0; height: 0; width: 3px; background: var(--paper); outline: 2px solid var(--ink); pointer-events: none; display: none; }
 .playhead { position: absolute; left: 0; top: 64px; bottom: 0; width: 3px; background: var(--paper); outline: 2px solid var(--ink); pointer-events: none; display: none; }
 h2.sec { font-weight: 800; font-size: clamp(28px, 3vw, 40px); margin: 44px 0 6px; }
 .small { color: var(--muted); font-size: 17px; max-width: 36em; }
@@ -343,12 +348,45 @@ main:focus { outline: none; }
 .strip-sec .playhead { top: 128px; }
 /* each canvas's drawn height (plus its border), reserved before its script draws it, so nothing below it jumps */
 .strip-sec canvas.strip { height: 114px; }
+.strip-sec canvas.talk { height: 76px; }
+.frows canvas { height: 24px; }
+.gtiles canvas { height: 114px; }
 canvas[data-v=among] { height: 220px; }
 .siblings canvas { height: 16px; }
 footer .reel canvas { height: 40px; }
-@media (max-width: 759.98px) { .strip-sec canvas.strip { height: 68px; } }
+@media (max-width: 759.98px) { .strip-sec canvas.strip { height: 68px; } .strip-sec canvas.talk { height: 48px; } }
 /* every film as a list: its own page */
 .filmlist { padding-bottom: 48px; }
 .filmlist h2 { margin: 28px 0 8px; font-size: 28px; font-weight: 800; }
 .filmlist ol { margin: 0; padding-left: 2.4em; columns: 3 22em; column-gap: 32px; }
 .filmlist li { break-inside: avoid; margin: 0 0 4px; }
+
+/* genre and director pages */
+.gtiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.gtiles a { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 12px 14px 14px; border: var(--rule); text-decoration: none; background: var(--paper); }
+.gtiles a:hover, .gtiles a:focus-visible { background: var(--e3); }
+.gtiles b { font-size: 24px; line-height: 1.1; }
+.gtiles .num { font-size: 16px; }
+.gtiles .num strong { display: block; font-size: 30px; line-height: 1; }
+.gtiles canvas { display: block; width: 100%; margin-top: auto; border: 2px solid var(--ink); }
+.gnote { margin: 16px 0 48px; }
+.grouphead { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 24px; align-items: end; margin-bottom: 18px; }
+.grouphead .kicker { margin: 36px 0 0; font-weight: 700; font-size: 17px; }
+.grouphead h1 { margin-top: 4px; }
+.bigstat { margin: 0 0 24px; font-size: 18px; }
+.bigstat strong { display: block; font-size: clamp(48px, 6vw, 88px); line-height: 1; }
+.frows { list-style: none; margin: 0 0 48px; padding: 0; border-top: var(--rule); }
+.frows a { display: grid; grid-template-columns: 150px minmax(0, 260px) minmax(0, 1fr) 80px; gap: 16px; align-items: center; padding: 10px 0; border-bottom: var(--rule); text-decoration: none; }
+.frows a:hover, .frows a:focus-visible { background: var(--e3); }
+.frows img, .frows .noimg { width: 150px; aspect-ratio: 16 / 9; object-fit: cover; border: 2px solid var(--ink); }
+.frows .nm b { display: block; font-size: 20px; line-height: 1.15; }
+.frows canvas { display: block; width: 100%; border: 2px solid var(--ink); }
+.frows .pc { font-weight: 800; font-size: 20px; text-align: right; font-variant-numeric: tabular-nums; }
+.dirlist { columns: 2 22em; column-gap: 32px; padding-left: 2.2em; margin: 0 0 48px; }
+.dirlist li { break-inside: avoid; margin: 0 0 6px; }
+@media (max-width: 760px) {
+  .grouphead { grid-template-columns: 1fr; }
+  .frows a { grid-template-columns: 96px minmax(0, 1fr) 64px; gap: 10px; }
+  .frows img, .frows .noimg { width: 96px; }
+  .frows canvas { grid-column: 1 / -1; grid-row: 2; }
+}

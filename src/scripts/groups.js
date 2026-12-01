@@ -1,0 +1,25 @@
+// The genre and director pages: each film row's strip on one scale for all 351, and each genre tile's tiny wall,
+// one row per film
+import { loadFilmIndex } from './film-index.js';
+import { css, drawStrip, fit, minuteColor, watchSize } from './strip.js';
+import { eraOf } from '../lib/format.mjs';
+
+const index = await loadFilmIndex();
+document.querySelectorAll('canvas[data-strip]').forEach((c) => {
+	const f = index.byId[c.dataset.strip];
+	watchSize(c, () => drawStrip(c, f, c.clientWidth, 20, index.maxMinutes));
+});
+// every tile's wall is 110 px tall (reserved in CSS, so nothing jumps): a big genre packs its rows thinner, a small one
+// leaves paper under its rows
+const WALL_HEIGHT = 110, MAX_ROW = 4;
+document.querySelectorAll('canvas[data-wall]').forEach((c) => {
+	const group = c.dataset.wall.split(' ').map((id) => index.byId[id]);
+	watchSize(c, () => {
+		const w = c.clientWidth, row = Math.min(MAX_ROW, WALL_HEIGHT / group.length), ctx = fit(c, w, WALL_HEIGHT), mw = w / index.maxMinutes;
+		ctx.fillStyle = css('--paper'); ctx.fillRect(0, 0, w, WALL_HEIGHT);
+		group.forEach((f, r) => {
+			ctx.fillStyle = css('--' + eraOf(f.year)[2]); ctx.fillRect(0, r * row, f.minutes.length * mw, row);
+			[...f.minutes].forEach((ch, m) => { if (ch === '.') return; ctx.fillStyle = minuteColor(ch); ctx.fillRect(m * mw, r * row, mw + 0.35, row); });
+		});
+	});
+});

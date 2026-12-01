@@ -1,6 +1,7 @@
 // A film page: the strip of every stretch of talking, to the second, that drives the still's caption; the languages
 // that light up and step through their scenes; the ranking among all 351; the other nominees' strips.
 import { eraOf, escapeHtml, filmPath, hms, pct } from '../lib/format.mjs';
+import { minuteLanguages } from '../lib/data.mjs';
 import { LANG_COLORS, stretchesOf } from '../lib/film.mjs';
 import { langName, sayLanguage } from '../lib/languages.mjs';
 import { loadFilmIndex } from './film-index.js';
@@ -20,6 +21,11 @@ view.querySelectorAll('[data-left]').forEach((el) => { el.style.left = el.datase
 const screen = view.querySelector('.screen'), sub = screen.querySelector('.sub'), tc = screen.querySelector('.tc');
 const c = view.querySelector('canvas.strip'), wrap = view.querySelector('.stripwrap'), playhead = view.querySelector('.playhead');
 const labels = view.querySelector('.labels'), hours = view.querySelector('.hours');
+const talk = view.querySelector('canvas.talk'), talkhead = view.querySelector('.talkhead');
+const minuteCodes = minuteLanguages(windows.map(([start, end, label]) => ({ start, end, label })), total);
+// One scale for every film, so a talky film looks talkier than a quiet one: 250 words a minute fills the lane, and
+// the few minutes past it are cut at the top
+const TALK_FULL = 250;
 let pxPerSec = 1, lit = null, cur = page.start;
 const step = {};
 const windowAt = (sec) => windows.find(([a, b]) => sec >= a && sec < b);
@@ -31,6 +37,9 @@ function at(sec) {
 	tc.textContent = `${hms(cur)} of ${hms(total)}`;
 	playhead.style.display = 'block';
 	playhead.style.translate = c.offsetLeft + c.clientLeft + cur * pxPerSec - 1.5 + 'px 0';
+	talkhead.style.display = 'block';
+	talkhead.style.height = talk.offsetHeight + 'px';
+	talkhead.style.translate = talk.offsetLeft + talk.clientLeft + cur * (talk.clientWidth / total) - 1.5 + 'px 0';
 	c.setAttribute('aria-valuenow', String(Math.round(cur)));
 	c.setAttribute('aria-valuetext', `${hms(cur)}, ${sub.textContent}`);
 }
@@ -51,7 +60,19 @@ function paint() {
 		ctx.fillStyle = (lit && code !== lit) || code === 'en' ? '#ffffff' : code === 'uncertain' ? hatch : colorOf[code] || '#111111';
 		ctx.fillRect(a * pxPerSec, 0, Math.max((b - a) * pxPerSec, 2), h); // even a 6-second stretch stays visible
 	}
+	paintTalk(hatch);
 	at(cur);
+}
+// Words per minute as bars, in each minute's language; a minute without enough labeled speech for one is hatched
+function paintTalk(hatch) {
+	const w = talk.clientWidth, h = innerWidth < 760 ? 44 : 72, ctx = fit(talk, w, h), mw = w / (total / 60);
+	ctx.fillStyle = css('--' + eraOf(year)[2]); ctx.fillRect(0, 0, w, h);
+	page.talk.forEach((words, m) => {
+		if (!words) return;
+		const code = minuteCodes[m], bh = Math.max(2, Math.min(words / TALK_FULL, 1) * h);
+		ctx.fillStyle = !code ? hatch : (lit && code !== lit) || code === 'en' ? '#ffffff' : colorOf[code] || '#111111';
+		ctx.fillRect(m * mw, h - bh, Math.max(mw - 0.5, 1), bh);
+	});
 }
 /** '1:24' under an hour, '2:02:23' after */
 const when = (sec) => sec < 3600 ? `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}` : hms(sec);
@@ -82,9 +103,11 @@ function layout() {
 watchSize(wrap, layout);
 // The labels are measured to place them, so measure again once the font arrives: a narrower fallback (Linux's) grows on the swap
 document.fonts.load('800 17px "Bricolage Grotesque"').then(layout);
-const scrub = (e) => { const r = c.getBoundingClientRect(); at((e.clientX - r.left - c.clientLeft) / pxPerSec); };
-c.addEventListener('pointermove', scrub);
-c.addEventListener('pointerdown', scrub);
+for (const lane of [c, talk]) {
+	const scrub = (e) => { const r = lane.getBoundingClientRect(); at((e.clientX - r.left - lane.clientLeft) / (lane.clientWidth / total)); };
+	lane.addEventListener('pointermove', scrub);
+	lane.addEventListener('pointerdown', scrub);
+}
 c.addEventListener('keydown', (e) => {
 	const delta = { ArrowLeft: -10, ArrowDown: -10, ArrowRight: 10, ArrowUp: 10, PageDown: 60, PageUp: -60 }[e.key];
 	if (delta) { e.preventDefault(); at(cur + delta); }

@@ -1,7 +1,7 @@
 // The data rules the pages rest on. The full check, every film against analysis/shares.csv, runs in `npm run data`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { correct, fold, minuteLanguages, shares } from '../src/lib/data.mjs';
+import { correct, fold, minuteLanguages, shares, wordsPerMinute } from '../src/lib/data.mjs';
 import { parseCsv, slugify } from '../src/lib/text.mjs';
 
 const seg = (start, end, label) => ({ start, end, label });
@@ -40,4 +40,10 @@ test('parseCsv handles quoted commas, doubled quotes and newlines inside quotes'
 
 test('slugify drops accents and punctuation', () => {
 	assert.equal(slugify('Amélie & Co.', 2001), 'amelie-and-co-2001');
+});
+
+test('wordsPerMinute: splits a window across minutes by time, and counts unspaced scripts by characters', () => {
+	const w = (start, end, label, words, chars) => ({ start, end, label, words, chars });
+	// 40 words over 50-70 s: half in minute 0, half in minute 1; Japanese: 1 "word", 30 characters, so 15 words
+	assert.deepEqual(wordsPerMinute([w(50, 70, 'it', 40, 160), w(130, 140, 'ja', 1, 30)], 180), [20, 20, 15]);
 });

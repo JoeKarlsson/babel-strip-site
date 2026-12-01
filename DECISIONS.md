@@ -2,6 +2,13 @@
 
 Joe's verdicts on the site's design, newest first. Each one stands until he changes it.
 
+## 2026-12-01: round 16 verdicts: talk lane, scene cards, genre and director pages go in
+
+- The words-per-minute lane under the strip (4A) goes in, to try, with a subtitle that says what it is.
+- The longest scenes as cards placed on the strip: "I like that. We should add that."
+- Genre pages: "Let's use those." A little long, "maybe that's fine." Director pages: "That looks fine."
+- The mockups are too wordy: "you're so wordy."
+
 ## 2026-12-01: mock up real subtitles on the still, scene cards and a talk waveform; genre and director pages wanted
 
 - Of seven film-page ideas, Joe picked three to mock up: real subtitles on the still (the line spoken at that moment, with its English translation), the longest scenes as cards placed on the strip, and a strip whose height follows words per minute. The comic strip of language switches, the contact sheet and extra TMDB stills weren't picked.
