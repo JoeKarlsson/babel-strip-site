@@ -38,6 +38,28 @@ npm run icons        # the PNG icons from public/favicon.svg
 
 Every push runs the checks in `.github/workflows/site.yml`. The site will live at https://babel.joekarlsson.com and isn't deployed yet; `robots.txt` keeps crawlers out until launch.
 
+## Launch
+
+Only on Joe's go. From the pre-launch reviews (security, agent readiness, web standards, performance), in order:
+
+In the repo, one commit:
+- [ ] `public/robots.txt` becomes `User-agent: *`, `Allow: /` and the `Sitemap:` line, with both pre-launch comments gone.
+- [ ] `lighthouserc.json` stops skipping `is-crawlable`, and the matching comment in `.github/workflows/site.yml` goes.
+- [ ] `.github/workflows/site.yml` gets its GitHub Pages deploy job, and the "no deploy job" comment at its top goes.
+- [ ] The repo goes public. That publishes the committed frames and subtitle excerpts too, which DECISIONS.md allows.
+
+In Cloudflare (the joekarlsson.com zone), before DNS points at Pages:
+- [ ] Security > Bots: Bot Fight Mode, "Block AI bots" and AI Crawl Control don't block search or AI crawlers, and Managed robots.txt is off, so it doesn't add Disallow lines to ours.
+- [ ] A Transform Rule sets `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` and `Content-Security-Policy: frame-ancestors 'none'` (a meta CSP can't carry `frame-ancestors`).
+- [ ] `babel.joekarlsson.com` is a proxied CNAME to Pages, with Always Use HTTPS on.
+
+On the live site, after the first deploy:
+- [ ] `curl -sSIL https://babel.joekarlsson.com/` shows those headers, and `http://` redirects to `https://`.
+- [ ] `/.git/HEAD`, `/.env` and a random path like `/zz-nope/` all return the 404 page.
+- [ ] `/films/babel-2006` (no slash) redirects with a 301 to `/films/babel-2006/`.
+- [ ] Purge Cloudflare's cache for `/robots.txt`, then `curl -sI -A 'OAI-SearchBot/1.3'`, `Claude-SearchBot`, `PerplexityBot` and `ChatGPT-User` each get a 200, the same as a browser.
+- [ ] Add the site to Search Console and Bing Webmaster Tools, submit the sitemap, and add `babel.joekarlsson.com` to Plausible.
+
 ## Credits
 
 Stills come from [TMDB](https://www.themoviedb.org/). This product uses the TMDB API but is not endorsed or certified by TMDB.
