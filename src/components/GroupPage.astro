@@ -1,0 +1,39 @@
+---
+// A genre's, director's or year's page (DECISIONS.md, 1A): the group's own wall of strips, its films as cards that sort,
+// and links to the groups around it
+import FilmCards from './FilmCards.astro';
+import { films } from '../lib/film-index.mjs';
+import { groupShare } from '../lib/groups.mjs';
+import { pct } from '../lib/format.mjs';
+
+/**
+ * kind: 'genres' | 'directors' | 'years', the section the page sits in
+ * group: { name, films, share }
+ * heading: the page's h1; line: the one sentence after the share; nav: [prev, next] as { href, label } or null
+ * more: [{ heading, links: [{ href, label, note, current }] }]
+ */
+const { kind, group, heading, line, nav, more } = Astro.props;
+const sections = [['genres', 'Genres'], ['directors', 'Directors'], ['years', 'Years']];
+// a row's height by how many films: a big genre's wall stays near a screen tall
+const density = group.films.length <= 24 ? 'rows-l' : group.films.length <= 80 ? 'rows-m' : 'rows-s';
+---
+<div class="ghead">
+	<nav class="gnav" aria-label="Browse by">{sections.map(([slug, label]) => <a href={`/${slug}/`} aria-current={slug === kind ? 'true' : undefined}>{label}</a>)}</nav>
+	{nav && <p class="ynav">{nav[0] ? <a href={nav[0].href} rel="prev">{nav[0].label}</a> : <span></span>}{nav[1] && <a href={nav[1].href} rel="next">{nav[1].label}</a>}</p>}
+	<h1>{heading}</h1>
+	<p class="gline">{group.films.length} films. <strong>{pct(group.share)}</strong> of their talk isn't in English; {pct(groupShare(films))} across all 351. {line}</p>
+</div>
+<div class={`gwall ${density}`} aria-hidden="true"><canvas></canvas>{group.films.map((f) => <i data-id={f.id}></i>)}</div>
+<p class="small gwall-note">One row per film, on one time scale.<span class="say-mouse"> Point at a row.</span></p>
+<div class="sortby" role="group" aria-label="Sort the films"><span>Sort</span><button type="button" data-sort="year" aria-pressed="true">Oldest first</button><button type="button" data-sort="share" aria-pressed="false">Most not in English</button></div>
+<FilmCards films={group.films} />
+{more.filter((m) => m.links.length).map((m) => (
+	<section class="gmore">
+		<h2>{m.heading}</h2>
+		<ul class="links">{m.links.map((l) => <li><a href={l.href} aria-current={l.current ? 'page' : undefined}>{l.label}{l.note && <small>{l.note}</small>}</a></li>)}</ul>
+	</section>
+))}
+<div class="tip" aria-hidden="true"></div>
+<script>
+	import '../scripts/groups.js';
+</script>

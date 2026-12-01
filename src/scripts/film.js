@@ -1,11 +1,14 @@
 // A film page: the strip of every stretch of talking, to the second, that drives the still's caption; the languages
-// that light up and step through their scenes; the ranking among all 351; the other nominees' strips.
-import { eraOf, escapeHtml, filmPath, hms, pct } from '../lib/format.mjs';
+// that light up and step through their scenes; where it sits among all 351; the script against the screen; the other
+// nominees' strips.
+import { eraOf, hms, pct } from '../lib/format.mjs';
 import { minuteLanguages } from '../lib/data.mjs';
 import { LANG_COLORS, stretchesOf } from '../lib/film.mjs';
 import { langName, plainCaption, sayLanguage, sayLine } from '../lib/languages.mjs';
 import { loadFilmIndex } from './film-index.js';
-import { css, drawStrip, fit, nearScreen, prefersReducedMotion, standLabels, watchSize } from './strip.js';
+import { setWidths } from './widths.js';
+import { css, fit, nearScreen, prefersReducedMotion, standLabels, watchSize } from './strip.js';
+import { drawCards, filmTip, nearest, pointAtFilms, SHARE_TICKS, shareScale, tickLabel } from './charts.js';
 
 const page = JSON.parse(document.getElementById('film-data').textContent);
 const { total, windows, year } = page;
@@ -14,8 +17,9 @@ const colorOf = Object.fromEntries(page.others.map(([code, color]) => [code, LAN
 const fillClass = (code) => code === 'en' ? 'bg-white' : code === 'uncertain' ? 'hatch' : `c${page.others.find(([c]) => c === code)?.[1] ?? 0}`;
 
 // the bars and scene blocks the page renders with their sizes in data attributes, which the CSP lets only a script apply
-view.querySelectorAll('[data-w]').forEach((el) => { el.style.width = el.dataset.w + '%'; });
+setWidths(view);
 view.querySelectorAll('[data-left]').forEach((el) => { el.style.left = el.dataset.left + '%'; });
+view.querySelectorAll('[data-flex]').forEach((el) => { el.style.flex = `${el.dataset.flex} 1 0`; });
 
 // ---------- the strip, the playhead and the still's caption ----------
 const screen = view.querySelector('.screen'), sub = screen.querySelector('.sub'), tc = screen.querySelector('.tc');
@@ -26,7 +30,9 @@ const minuteCodes = minuteLanguages(windows.map(([start, end, label]) => ({ star
 // One scale for every film, so a talky film looks talkier than a quiet one: 250 words a minute fills the lane, and
 // the few minutes past it are cut at the top
 const TALK_FULL = 250;
-let pxPerSec = 1, lit = null, cur = page.start;
+// lit: the language a click lit up; previewed: the one the sorted strip is pointed at, shown while the pointer is there
+let pxPerSec = 1, lit = null, previewed = null, cur = page.start;
+const shown = () => previewed ?? lit;
 const step = {};
 const windowAt = (sec) => windows.find(([a, b]) => sec >= a && sec < b);
 const caption = (code) => code === 'uncertain' ? "[speech the models couldn't place]" : sayLanguage(code);
@@ -79,7 +85,7 @@ function paint() {
 	ctx.fillStyle = css('--' + eraOf(year)[2]); ctx.fillRect(0, 0, w, h);
 	const hatch = hatchPattern(ctx);
 	for (const [a, b, code] of windows) {
-		ctx.fillStyle = (lit && code !== lit) || code === 'en' ? '#ffffff' : code === 'uncertain' ? hatch : colorOf[code] || '#111111';
+		ctx.fillStyle = (shown() && code !== shown()) || code === 'en' ? '#ffffff' : code === 'uncertain' ? hatch : colorOf[code] || '#111111';
 		ctx.fillRect(a * pxPerSec, 0, Math.max((b - a) * pxPerSec, 2), h); // even a 6-second stretch stays visible
 	}
 	paintTalk(hatch);
@@ -92,7 +98,7 @@ function paintTalk(hatch) {
 	page.talk.forEach((words, m) => {
 		if (!words) return;
 		const code = minuteCodes[m], bh = Math.max(2, Math.min(words / TALK_FULL, 1) * h);
-		ctx.fillStyle = !code ? hatch : (lit && code !== lit) || code === 'en' ? '#ffffff' : colorOf[code] || '#111111';
+		ctx.fillStyle = !code ? hatch : (shown() && code !== shown()) || code === 'en' ? '#ffffff' : colorOf[code] || '#111111';
 		ctx.fillRect(m * mw, h - bh, Math.max(mw - 0.5, 1), bh);
 	});
 }
@@ -139,63 +145,91 @@ view.addEventListener('click', (e) => {
 	if (!button) return;
 	const code = button.dataset.step, stretches = stretchesOf(windows, code);
 	if (lit !== code) { lit = code; step[code] = 0; } else step[code] = (step[code] + 1) % stretches.length;
-	view.querySelectorAll('.lrow').forEach((r) => r.classList.toggle('on', r.dataset.code === code));
-	view.querySelectorAll('.lrow:not(.head)').forEach((r) => { r.querySelector('.stepnote').textContent = r.dataset.code === code ? `Scene ${step[code] + 1} of ${stretches.length}. ${matchMedia('(hover: hover)').matches ? 'Click' : 'Tap'} again for the next.` : ''; });
+	view.querySelectorAll('.lrow, .seg').forEach((r) => r.classList.toggle('on', r.dataset.code === code));
+	view.querySelectorAll('.lrow').forEach((r) => { r.querySelector('.stepnote').textContent = r.dataset.code === code ? `Scene ${step[code] + 1} of ${stretches.length}. ${matchMedia('(hover: hover)').matches ? 'Click' : 'Tap'} again for the next.` : ''; });
 	paint(); move(stretches[step[code]][0] + 0.5);
 	c.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
 });
+// pointing at the sorted strip lights that language up on the film's strip
+const sortedStrip = view.querySelector('.lsort');
+sortedStrip?.addEventListener('pointerover', (e) => { const code = e.target.closest('.seg')?.dataset.code; if (code && code !== previewed) { previewed = code; paint(); } });
+sortedStrip?.addEventListener('pointerleave', () => { previewed = null; paint(); });
 // a scene card jumps the strip there
 view.querySelectorAll('.scards [data-a]').forEach((b) => b.addEventListener('click', () => { move(+b.dataset.a + 0.1); c.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' }); }));
 
-// ---------- the other nominees' strips and the ranking need the list of all 351 ----------
-const tip = document.querySelector('.tip');
-const showTip = (html, x, y) => {
-	tip.innerHTML = html; tip.style.display = 'block';
-	tip.style.translate = `${Math.min(x + 14, innerWidth - tip.offsetWidth - 8)}px ${y + 16 + tip.offsetHeight > innerHeight ? y - tip.offsetHeight - 10 : y + 16}px`;
-};
-const hideTip = () => { tip.style.display = 'none'; };
-
+// ---------- the other nominees' strips and the charts need the list of all 351 ----------
 // Loaded once those sections come near the screen, so the list doesn't compete with the still at the top
-await nearScreen(...view.querySelectorAll('.mods, .siblings'));
+await nearScreen(...view.querySelectorAll('.mods, .fcards'));
 const index = await loadFilmIndex();
 const self = index.byId[page.id];
-view.querySelectorAll('.siblings a').forEach((a) => {
-	const g = index.byId[a.dataset.id], cv = a.querySelector('canvas');
-	watchSize(cv, () => drawStrip(cv, g, cv.clientWidth, 12, index.maxMinutes));
-});
-
-// Among the nominees: all 351 as bars, tallest first; this film's bar in ink with its rank
+drawCards(index);
 await document.fonts.load('800 15px "Bricolage Grotesque"');
-const sorted = [...index.films].sort((p, q) => q.share - p.share), place = sorted.indexOf(self) + 1;
+
+// Among the nominees (DECISIONS.md, 5C): every nominee by year and share; this film in ink, its year's rivals ringed
 const among = view.querySelector('canvas[data-v=among]');
-let barWidth = 1;
-watchSize(among, () => {
-	const w = among.clientWidth, H = 220, top = 34, base = H - 24, ctx = fit(among, w, H);
-	barWidth = w / sorted.length;
+const FIRST_YEAR = Math.min(...index.films.map((g) => g.year)), LAST_YEAR = Math.max(...index.films.map((g) => g.year));
+let amongPoints = [], amongHot = null;
+// the films of one year spread a little side to side, in a fixed order, so a year's dots don't sit on one line
+const slotInYear = new Map(), seenInYear = {};
+for (const g of index.films) slotInYear.set(g, (seenInYear[g.year] = (seenInYear[g.year] ?? -1) + 1));
+function drawAmong() {
+	const small = innerWidth < 760, w = among.clientWidth, H = small ? 240 : 300, left = 40, top = 12, base = H - 26, ctx = fit(among, w, H);
+	const x = (g) => left + ((g.year - FIRST_YEAR) / (LAST_YEAR - FIRST_YEAR)) * (w - left - 12) + ((slotInYear.get(g) % 5) - 2) * (small ? 0.8 : 1.6);
+	const y = (share) => base - shareScale(share) * (base - top);
 	ctx.fillStyle = css('--paper'); ctx.fillRect(0, 0, w, H);
-	ctx.strokeStyle = '#d4d4d4'; ctx.lineWidth = 1;
-	[0, 0.5, 1].forEach((v) => { const y = base - v * (base - top) + 0.5; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); });
-	sorted.forEach((g, i) => { const h = Math.max(g.share * (base - top), g.share > 0 ? 1 : 0); ctx.fillStyle = g === self ? css('--ink') : '#b4b4b4'; ctx.fillRect(i * barWidth, base - h, Math.max(barWidth - 0.5, 0.5), h); });
-	// the scale on the right: the tallest bars, and this film's label, are on the left
-	ctx.fillStyle = css('--ink'); ctx.font = '600 13px "Bricolage Grotesque"';
-	const right = (t) => w - ctx.measureText(t).width;
-	ctx.fillText('100%', right('100%'), top - 4); ctx.fillText('50%', right('50%'), top + (base - top) / 2 - 4);
-	const x = (place - 0.5) * barWidth, h = self.share * (base - top);
-	ctx.fillRect(x - 1, base - h - 18, 2, 14);
-	ctx.font = '800 15px "Bricolage Grotesque"';
+	ctx.font = '600 13px "Bricolage Grotesque"';
+	for (const t of SHARE_TICKS) {
+		ctx.fillStyle = '#e4e4e4'; ctx.fillRect(left, Math.round(y(t)), w - left, 1);
+		ctx.fillStyle = css('--muted'); ctx.fillText(tickLabel(t), 0, y(t) + 4);
+	}
+	for (let decade = Math.ceil(FIRST_YEAR / 10) * 10; decade <= LAST_YEAR; decade += 10) ctx.fillText(String(decade), x({ year: decade }) - 14, H - 6);
+	amongPoints = index.films.map((g) => ({ f: g, x: x(g), y: y(g.share) }));
+	const dot = (p, r, fill, line) => { ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = line; ctx.strokeStyle = css('--ink'); ctx.stroke(); };
+	const rivals = amongPoints.filter((p) => p.f.year === self.year && p.f !== self), me = amongPoints.find((p) => p.f === self);
+	for (const p of amongPoints) if (p.f.year !== self.year) dot(p, small ? 2.5 : 3, p.f === amongHot ? css('--ink') : css('--' + eraOf(p.f.year)[2]), 1);
+	for (const p of rivals) dot(p, 5, p.f === amongHot ? css('--ink') : css('--paper'), 2.5);
+	dot(me, 7, css('--ink'), 1);
+	ctx.font = '800 15px "Bricolage Grotesque"'; ctx.fillStyle = css('--ink');
 	const label = `${self.title}, ${pct(self.share)}`, lw = ctx.measureText(label).width;
-	ctx.fillText(label, Math.min(Math.max(x - lw / 2, 0), w - lw), Math.max(14, base - h - 22));
-});
-const barAt = (e) => sorted[Math.floor((e.clientX - among.getBoundingClientRect().left) / barWidth)];
-among.addEventListener('pointermove', (e) => { const g = barAt(e); if (g) showTip(`<b>${escapeHtml(g.title)} (${g.year})</b>number ${sorted.indexOf(g) + 1}, ${pct(g.share)} not in English`, e.clientX, e.clientY); else hideTip(); });
-among.addEventListener('pointerleave', hideTip);
-// A mouse opens the bar it points at. A finger can't point first, and the bars are a pixel wide on a phone: the first
-// tap names the film, a second tap on the same bar opens it
-let amongPointer = 'mouse', named = null;
-among.addEventListener('pointerdown', (e) => { amongPointer = e.pointerType; });
-among.addEventListener('click', (e) => {
-	const g = barAt(e);
-	if (!g) return;
-	if (amongPointer !== 'mouse' && named !== g) { named = g; return showTip(`<b>${escapeHtml(g.title)} (${g.year})</b>number ${sorted.indexOf(g) + 1}, ${pct(g.share)} not in English. Tap again to open it.`, e.clientX, e.clientY); }
-	location.href = filmPath(g.slug);
-});
+	ctx.fillText(label, me.x + 12 + lw > w ? me.x - 12 - lw : me.x + 12, Math.max(14, me.y + 5));
+}
+watchSize(among, drawAmong);
+pointAtFilms(among, (px, py) => nearest(amongPoints, px, py, 12)?.f ?? null, { onHot: (g) => { amongHot = g; drawAmong(); } });
+
+// The script against the screen (DECISIONS.md, 5E): a line per film with a screenplay, from its script's share to the
+// share heard; this film in ink
+const slope = view.querySelector('canvas[data-v=slope]');
+if (slope) {
+	const scripted = index.films.filter((g) => g.script);
+	let ends = { left: 0, right: 0, y: () => 0 }, slopeHot = null;
+	const drawSlope = () => {
+		const w = slope.clientWidth, H = 300, top = 26, base = H - 10, left = 64, right = w - 64, ctx = fit(slope, w, H);
+		const y = (share) => base - shareScale(share) * (base - top);
+		ends = { left, right, y };
+		ctx.fillStyle = css('--paper'); ctx.fillRect(0, 0, w, H);
+		ctx.font = '600 13px "Bricolage Grotesque"'; ctx.fillStyle = css('--muted');
+		for (const t of SHARE_TICKS) ctx.fillText(tickLabel(t), 0, y(t) + 4);
+		ctx.font = '800 14px "Bricolage Grotesque"'; ctx.fillStyle = css('--ink');
+		ctx.fillText('Script', left - 22, 14); ctx.fillText('Screen', right - 24, 14);
+		ctx.fillRect(left - 1, top, 2, base - top); ctx.fillRect(right - 1, top, 2, base - top);
+		const line = (g, color, width) => { ctx.beginPath(); ctx.moveTo(left, y(g.script[0])); ctx.lineTo(right, y(g.script[1])); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke(); };
+		for (const g of scripted) if (g !== self && g !== slopeHot) line(g, '#c9c9c9', 1);
+		if (slopeHot && slopeHot !== self) line(slopeHot, css('--muted'), 2.5);
+		line(self, css('--ink'), 4);
+		ctx.font = '800 15px "Bricolage Grotesque"'; ctx.fillStyle = css('--ink');
+		ctx.fillText(self.title, left + 8, Math.max(top + 14, y(self.script[0]) - 8));
+	};
+	watchSize(slope, drawSlope);
+	// the line nearest the pointer at its distance across, within 6 px
+	const lineAt = (px, py) => {
+		const t = (px - ends.left) / (ends.right - ends.left);
+		if (t < 0 || t > 1) return null;
+		let best = null, distance = 6;
+		for (const g of scripted) {
+			const d = Math.abs(ends.y(g.script[0]) + (ends.y(g.script[1]) - ends.y(g.script[0])) * t - py);
+			if (d < distance) { distance = d; best = g; }
+		}
+		return best;
+	};
+	pointAtFilms(slope, lineAt, { label: (g) => filmTip(g, `script ${pct(g.script[0])}, screen ${pct(g.script[1])}`), onHot: (g) => { slopeHot = g; drawSlope(); } });
+}

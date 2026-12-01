@@ -1,31 +1,91 @@
-// The genre and director pages: each film row's strip on one scale for all 351, and each genre tile's tiny wall,
-// one row per film
+// The genre, director and year pages: the group's wall (one row per film), the cards and their sort; and the index
+// pages' rulers (each group's films as dots on one share line)
 import { loadFilmIndex } from './film-index.js';
-import { css, drawStrip, fit, minuteColor, watchSize } from './strip.js';
+import { css, fit, minuteColor, watchSize } from './strip.js';
+import { drawCards, nearest, pointAtFilms, SHARE_TICKS, shareScale, tickLabel } from './charts.js';
 import { eraOf } from '../lib/format.mjs';
 
 const index = await loadFilmIndex();
-// Each strip is drawn as it nears the screen: drawing Drama's 322 at once held a phone's main thread for 383 ms
-const nearing = new IntersectionObserver((entries) => entries.forEach(({ isIntersecting, target: c }) => {
-	if (!isIntersecting) return;
-	nearing.unobserve(c);
-	watchSize(c, () => drawStrip(c, index.byId[c.dataset.strip], c.clientWidth, 20, index.maxMinutes));
-}), { rootMargin: '400px' });
-document.querySelectorAll('canvas[data-strip]').forEach((c) => nearing.observe(c));
-// every tile's wall is 110 px tall (reserved in CSS, so nothing jumps): a big genre packs its rows thinner, a small one
-// leaves paper under its rows
-const WALL_HEIGHT = 110, MAX_ROW = 4;
-document.querySelectorAll('canvas[data-wall]').forEach((c) => {
-	const group = c.dataset.wall.split(' ').map((id) => index.byId[id]);
-	watchSize(c, () => {
-		const w = c.clientWidth, row = Math.min(MAX_ROW, WALL_HEIGHT / group.length), ctx = fit(c, w, WALL_HEIGHT), mw = w / index.maxMinutes;
-		ctx.fillStyle = css('--paper'); ctx.fillRect(0, 0, w, WALL_HEIGHT);
-		group.forEach((f, r) => {
-			// whole-pixel rows: a big genre's sub-pixel rows would blend into pastel
-			const top = Math.round(r * row), height = Math.max(1, Math.round((r + 1) * row) - top);
-			ctx.fillStyle = '#d4d4d4'; ctx.fillRect(0, top, w, height);
-			ctx.fillStyle = css('--' + eraOf(f.year)[2]); ctx.fillRect(0, top, f.minutes.length * mw, height);
-			[...f.minutes].forEach((ch, m) => { if (ch === '.') return; ctx.fillStyle = minuteColor(ch); ctx.fillRect(m * mw, top, mw + 0.35, height); });
+drawCards(index);
+
+// ---------- a group's wall ----------
+const wall = document.querySelector('.gwall');
+if (wall) {
+	const canvas = wall.querySelector('canvas');
+	let order = [...wall.querySelectorAll('i')].map((row) => index.byId[row.dataset.id]), hot = null, queued = false;
+	const rowHeight = () => wall.clientHeight / order.length;
+	// a minute's colour, or for every row but the one pointed at, a grey that keeps its shape
+	const dimColor = (ch) => ch === 'e' ? '#ffffff' : '#b4b4b4';
+	const draw = () => {
+		queued = false;
+		const w = wall.clientWidth, h = wall.clientHeight, ctx = fit(canvas, w, h), rh = h / order.length, mw = w / index.maxMinutes;
+		ctx.fillStyle = '#d4d4d4'; ctx.fillRect(0, 0, w, h);
+		order.forEach((f, r) => {
+			const dim = hot && f !== hot, top = Math.round(r * rh), height = Math.max(1, Math.round((r + 1) * rh) - top - (rh >= 6 ? 1 : 0));
+			ctx.fillStyle = dim ? '#ececec' : css('--' + eraOf(f.year)[2]); ctx.fillRect(0, top, f.minutes.length * mw, height);
+			for (let m = 0; m < f.minutes.length; m++) {
+				const ch = f.minutes[m];
+				if (ch === '.') continue;
+				ctx.fillStyle = dim ? dimColor(ch) : minuteColor(ch);
+				ctx.fillRect(m * mw, top, mw + 0.35, height);
+			}
 		});
+	};
+	watchSize(wall, draw);
+	pointAtFilms(canvas, (x, y) => order[Math.floor(y / rowHeight())] ?? null, { onHot: (f) => { hot = f; if (!queued) { queued = true; requestAnimationFrame(draw); } } });
+
+	// the sort: the cards and the wall's rows in the same order
+	const sortby = document.querySelector('.sortby'), cards = document.querySelector('.fcards');
+	sortby.classList.add('ready');
+	sortby.addEventListener('click', (e) => {
+		const button = e.target.closest('[data-sort]');
+		if (!button) return;
+		sortby.querySelectorAll('[data-sort]').forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+		const byShare = button.dataset.sort === 'share';
+		const items = [...cards.children].sort((p, q) => byShare ? q.dataset.share - p.dataset.share || p.dataset.order - q.dataset.order : p.dataset.order - q.dataset.order);
+		cards.append(...items);
+		order = items.map((li) => index.byId[li.querySelector('a').dataset.id]);
+		draw();
 	});
+}
+
+// ---------- the index pages' rulers ----------
+const PAD = 8, DOT = 3.5;
+const xOf = (share, w) => PAD + shareScale(share) * (w - 2 * PAD);
+const rulers = document.querySelectorAll('.rrows canvas');
+rulers.forEach((canvas) => {
+	const films = canvas.dataset.ids.split(' ').map((id) => index.byId[id]).sort((a, b) => a.share - b.share);
+	const share = +canvas.closest('a').querySelector('.pc').dataset.share;
+	let points = [], hot = null;
+	const draw = () => {
+		const w = canvas.clientWidth, h = canvas.clientHeight, ctx = fit(canvas, w, h), mid = h / 2, maxLane = Math.floor((mid - DOT) / (DOT * 2)) * 2;
+		// films too close to sit side by side stack up and down from the line; past the canvas's height they overlap
+		points = [];
+		for (const f of films) {
+			const x = xOf(f.share, w);
+			let lane = 0;
+			while (lane < maxLane && points.some((p) => p.lane === lane && Math.abs(p.x - x) < DOT * 2)) lane++;
+			points.push({ f, x, lane, y: mid + (lane % 2 ? -1 : 1) * Math.ceil(lane / 2) * DOT * 2 });
+		}
+		ctx.fillStyle = '#d4d4d4'; ctx.fillRect(PAD, mid, w - 2 * PAD, 1);
+		ctx.fillStyle = css('--ink'); ctx.fillRect(xOf(share, w) - 1.5, 2, 3, h - 4);
+		for (const p of points) {
+			ctx.beginPath(); ctx.arc(p.x, p.y, p.f === hot ? DOT + 1.5 : DOT, 0, Math.PI * 2);
+			ctx.fillStyle = p.f === hot ? css('--ink') : css('--' + eraOf(p.f.year)[2]); ctx.fill();
+			ctx.lineWidth = 1; ctx.strokeStyle = css('--ink'); ctx.stroke();
+		}
+	};
+	watchSize(canvas, draw);
+	// the row is a link to the group; pointing at a dot names its film
+	pointAtFilms(canvas, (x, y) => nearest(points, x, y, 10)?.f ?? null, { open: false, onHot: (f) => { hot = f; draw(); } });
+});
+const ticks = document.querySelector('.raxis .ticks');
+if (ticks) watchSize(ticks, () => {
+	const w = ticks.clientWidth;
+	ticks.replaceChildren(...SHARE_TICKS.map((t) => {
+		const span = document.createElement('span');
+		span.textContent = tickLabel(t);
+		span.style.left = xOf(t, w) + 'px';
+		return span;
+	}));
 });

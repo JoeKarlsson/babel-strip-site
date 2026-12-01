@@ -1,21 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
-import StripKey from '../../components/StripKey.astro';
+import GroupIndex from '../../components/GroupIndex.astro';
 import { genrePath, genres } from '../../lib/groups.mjs';
-import { pct } from '../../lib/format.mjs';
 ---
 
 <Base title="Genres" description="The Best Picture nominees from 1970 to 2025 by genre, and how much of each genre's dialogue isn't in English." nav="films">
-	<div class="lede"><h1>Genres</h1>
-		<p>Each tile is every nominee in the genre, one row per film. Most talk not in English first.</p></div>
-	<StripKey />
-	<ul class="gtiles">
-		{genres.map((g) => (
-			<li><a href={genrePath(g.slug)}><b>{g.name}</b><span class="num"><strong>{pct(g.share)}</strong> not in English, {g.films.length} films</span><canvas data-wall={g.films.map((f) => f.id).join(' ')} aria-hidden="true"></canvas></a></li>
-		))}
-	</ul>
-	<p class="small gnote">A film counts in every genre IMDb gives it, so nearly all are Drama.</p>
-	<script>
-		import '../../scripts/groups.js';
-	</script>
+	<GroupIndex kind="genres" heading="Genres" lede="Most talk not in English first. A film counts in every genre IMDb gives it." groups={genres.map((g) => ({ ...g, href: genrePath(g.slug) }))} />
 </Base>
