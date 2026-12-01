@@ -12,9 +12,11 @@ interface Props {
 	nav?: 'films' | 'how';
 	/** The era colour behind a film page's header and strip */
 	band?: 'e1' | 'e2' | 'e3';
+	/** False where an image, not text, is the largest thing on the first screen: the preload would compete with it */
+	preloadFont?: boolean;
 }
 
-const { title, description, image, imageAlt = '', noindex = false, nav, band = 'e1' } = Astro.props;
+const { title, description, image, imageAlt = '', noindex = false, nav, band = 'e1', preloadFont = true } = Astro.props;
 
 const SITE_NAME = 'Babel Strip';
 const pageTitle = title === SITE_NAME ? title : `${title} | ${SITE_NAME}`;
@@ -49,7 +51,7 @@ const CSP = [
 		<meta name="author" content="Joe Karlsson" />
 		<meta name="color-scheme" content="only light" />
 		<meta name="theme-color" content="#ffffff" />
-		<link rel="preload" href="/fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin />
+		{preloadFont && <link rel="preload" href="/fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin />}
 		<link rel="preconnect" href="https://image.tmdb.org" />
 		<meta property="og:type" content="website" />
 		<meta property="og:site_name" content={SITE_NAME} />

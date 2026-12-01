@@ -60,7 +60,7 @@ const pageData = { id: f.id, year: f.year, total, start, windows, others: others
 const description = `${f.title} (${f.year}): ${say} Which language is spoken, moment by moment, heard from the audio.`;
 ---
 
-<Base title={`${f.title} (${f.year})`} description={description} band={band} image={stillUrl(f.backdrop, 'w1280')} imageAlt={`A still from ${f.title}`}>
+<Base title={`${f.title} (${f.year})`} description={description} band={band} image={stillUrl(f.backdrop, 'w1280')} imageAlt={`A still from ${f.title}`} preloadFont={false}>
 	<script type="application/json" id="film-data" is:inline set:html={jsonForScriptElement(pageData)} slot="head" />
 	<section class="film-top">
 		<div>
