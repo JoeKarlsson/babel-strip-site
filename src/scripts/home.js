@@ -6,7 +6,7 @@ import { loadFilmIndex } from './film-index.js';
 import { css, drawStrip, fit, minuteColor, nearScreen, prefersReducedMotion, spotlight, watchSize, zoomStrip } from './strip.js';
 
 const { films, byId, chars, codeOf, maxMinutes: MAXMIN } = await loadFilmIndex();
-const say = (f, m, withOwnName = true) => sayLanguage(codeOf(f.minutes[m]), withOwnName);
+const say = (f, m) => sayLanguage(codeOf(f.minutes[m]));
 const view = document.getElementById('view');
 const setWidths = (root) => root.querySelectorAll('[data-w]').forEach((el) => { el.style.width = el.dataset.w + '%'; });
 
@@ -93,19 +93,7 @@ dockStrip.addEventListener('click', (e) => { const r = dockStrip.getBoundingClie
 }
 
 // ---------- the first screen ----------
-const redrawOnSpot = []; // the first screen's strips, redrawn when the spotlight changes
-view.querySelectorAll('.hero .still').forEach((still) => {
-	// the strip under a still scrubs it: the still's caption and time follow the pointer along the whole film
-	const f = byId[still.dataset.id], m = +still.dataset.minute, c = still.querySelector('canvas'), sub = still.querySelector('.sub'), tc = still.querySelector('.tc');
-	const length = f.minutes.length;
-	const show = (minute, at = minute) => { sub.innerHTML = say(f, minute, false); tc.textContent = `This minute, ${hm(minute)}`; drawStrip(c, f, c.clientWidth, 16, length, at); };
-	const minuteAt = (e) => { const r = c.getBoundingClientRect(); return Math.max(0, Math.min(length - 0.01, (e.clientX - r.left) / (r.width / length))); };
-	watchSize(c, () => show(m)); redrawOnSpot.push(() => show(m));
-	c.addEventListener('pointermove', (e) => { const at = minuteAt(e); show(Math.floor(at), at); });
-	c.addEventListener('pointerleave', () => show(m));
-	c.addEventListener('pointerdown', (e) => show(Math.floor(minuteAt(e))));
-	c.addEventListener('click', (e) => e.preventDefault()); // the picture opens the film; the strip only scrubs
-});
+const redrawOnSpot = []; // the first screen's rising rows, redrawn when the spotlight changes
 {
 	// the wall's first rows, rising into the bottom of the screen; the label scrolls down to the whole wall
 	const peek = view.querySelector('.peek canvas'), ROW = 5, rows = 30;
