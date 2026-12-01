@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Awards from '../../components/Awards.astro';
 import { films } from '../../lib/film-index.mjs';
 import { ERAS, filmPath, pct } from '../../lib/format.mjs';
 
@@ -13,7 +14,7 @@ const eras = ERAS.map(([first, last]) => ({ first, last, films: films.filter((f)
 		{eras.map(({ first, last, films: group }) => (
 			<section>
 				<h2>{first} to {last}</h2>
-				<ol>{group.map((f) => <li><a href={filmPath(f.slug)}>{f.title}</a> ({f.year}{f.won ? ', won' : ''}): {pct(f.share)} not in English</li>)}</ol>
+				<ol>{group.map((f) => <li><a href={filmPath(f.slug)}>{f.title}</a> <Awards film={f} iconOnly /> ({f.year}): {pct(f.share)} not in English</li>)}</ol>
 			</section>
 		))}
 	</div>

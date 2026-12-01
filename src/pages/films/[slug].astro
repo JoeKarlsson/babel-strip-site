@@ -2,12 +2,14 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import Base from '../../layouts/Base.astro';
+import Awards from '../../components/Awards.astro';
 import { films, jsonForScriptElement } from '../../lib/film-index.mjs';
 import { othersOf, stretchesOf } from '../../lib/film.mjs';
 import { dur, eraOf, filmPath, hms, pct, stillSrcset, stillUrl } from '../../lib/format.mjs';
 import { langName, ownName, sayLanguage, sayLine } from '../../lib/languages.mjs';
 import media from '../../data/media.json';
 import { directorPath, directors, genrePath, genres } from '../../lib/groups.mjs';
+import { awardsOf } from '../../lib/awards.mjs';
 
 export function getStaticPaths() {
 	return films.map((film) => ({ params: { slug: film.slug }, props: { film } }));
@@ -85,7 +87,8 @@ const description = `${f.title} (${f.year}): ${say} Its language minute by minut
 	<section class="film-top">
 		<div>
 			<h1>{f.title}</h1>
-			<p class="meta">{f.year}. {f.won ? 'Won Best Picture' : 'Nominated for Best Picture'}. {f.director.split(', ').map((name, i) => <>{i > 0 && ', '}{directorPages.has(name) ? <a href={directorPages.get(name)}>{name}</a> : name}</>)}. {f.runtime} minutes.{filmGenres.length > 0 && <> {filmGenres.map((g, i) => <>{i > 0 && ', '}<a href={genrePath(g.slug)}>{g.name}</a></>)}.</>}</p>
+			{awardsOf(f).length > 0 && <p class="awards"><Awards film={f} /></p>}
+			<p class="meta">{f.year}.{!f.won && ' Nominated for Best Picture.'} {f.director.split(', ').map((name, i) => <>{i > 0 && ', '}{directorPages.has(name) ? <a href={directorPages.get(name)}>{name}</a> : name}</>)}. {f.runtime} minutes.{filmGenres.length > 0 && <> {filmGenres.map((g, i) => <>{i > 0 && ', '}<a href={genrePath(g.slug)}>{g.name}</a></>)}.</>}</p>
 			<p class="say">{say}</p>
 		</div>
 		<div class="screen"><img src={stillUrl(f)} srcset={stillSrcset(f)} width="1280" height="720" sizes="(max-width: 760px) calc(100vw - 32px), min(46vw, 760px)" fetchpriority="high" alt={`A still from ${f.title}`} /><span class="tc">{hms(start)} of {hms(total)}</span><div class="sub" set:html={startCaption} /></div>
@@ -167,7 +170,7 @@ const description = `${f.title} (${f.year}): ${say} Its language minute by minut
 			<p class="small">The other films up for Best Picture that year, each with its strip.</p>
 			<div class="siblings">
 				{siblings.map((g) => (
-					<a href={filmPath(g.slug)} data-id={g.id}><img src={stillUrl(g, 400)} srcset={stillSrcset(g)} sizes="(max-width: 760px) calc(100vw - 32px), 320px" width="1280" height="720" alt="" loading="lazy" /><div class="t"><b>{g.title}</b><span class="small">{pct(g.share)} not in English</span><canvas aria-hidden="true"></canvas></div></a>
+					<a href={filmPath(g.slug)} data-id={g.id}><span class="sib-awards"><Awards film={g} iconOnly /></span><img src={stillUrl(g, 400)} srcset={stillSrcset(g)} sizes="(max-width: 760px) calc(100vw - 32px), 320px" width="1280" height="720" alt="" loading="lazy" /><div class="t"><b>{g.title}</b><span class="small">{pct(g.share)} not in English</span><canvas aria-hidden="true"></canvas></div></a>
 				))}
 			</div>
 		</>

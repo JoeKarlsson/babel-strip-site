@@ -122,9 +122,11 @@ h2.sec { font-weight: 800; font-size: clamp(28px, 3vw, 40px); margin: 44px 0 6px
 .lrow .nm.nm { flex-direction: column; align-items: flex-start; gap: 2px; } /* wins over the older .lrow .nm row layout */
 .lrow .stepnote:empty { display: none; }
 
-.saxis { position: relative; height: 30px; border: 2px solid var(--ink); background: var(--paper); margin: 0 0 12px; }
+.saxis { position: relative; height: 44px; border: 2px solid var(--ink); background: var(--paper); margin: 0 0 12px; }
 .saxis b { position: absolute; top: 0; bottom: 0; min-width: 22px; border-left: 2px solid var(--ink); border-right: 2px solid var(--ink); }
-.saxis span { position: absolute; left: 50%; top: 50%; translate: -50% -50%; background: var(--paper); border: 2px solid var(--ink); font-size: 13px; font-weight: 800; line-height: 1; padding: 2px 4px; }
+/* numbers alternate top and bottom, so two scenes close together never cover each other's number */
+.saxis span { position: absolute; z-index: 1; left: 50%; top: 2px; translate: -50% 0; background: var(--paper); border: 2px solid var(--ink); font-size: 13px; font-weight: 800; line-height: 1; padding: 2px 4px; }
+.saxis b:nth-child(even) span { top: auto; bottom: 2px; }
 .scards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
 .scards button { all: unset; box-sizing: border-box; width: 100%; height: 100%; cursor: pointer; display: flex; flex-direction: column; border: var(--rule); background: var(--paper); }
 .scards button:hover .when, .scards button:focus-visible .when { background: var(--e3); }
@@ -394,3 +396,11 @@ footer .reel canvas { height: 40px; }
   .frows img, .frows .noimg { width: 96px; }
   .frows canvas { grid-column: 1 / -1; grid-row: 2; }
 }
+
+/* prize marks: Best Picture and Cannes's top prize */
+.award { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 800; line-height: 1.3; background: var(--paper); color: var(--ink); border: 2px solid var(--ink); padding: 2px 10px 2px 6px; margin-right: 6px; white-space: nowrap; vertical-align: middle; }
+.award svg { width: 18px; height: 18px; flex: none; }
+.award.icon { padding: 2px; margin-right: 4px; }
+.film-top .awards { margin: -4px 0 12px; }
+.siblings a .sib-awards { position: absolute; left: 8px; top: 8px; z-index: 1; display: flex; }
+.frows .nm .award { margin-top: 4px; }
