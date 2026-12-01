@@ -12,24 +12,29 @@ Needs Node 22.23 or later and npm 12.
 git clone git@github.com:JoeKarlsson/babel-strip-site.git
 cd babel-strip-site
 npm install
-npm run data     # clones babel-strip-data at the pinned commit into .data/ and builds src/data/generated/
-npm run dev      # http://localhost:4321
+npm run data       # the pinned dataset into src/data/generated/, and the film stills into public/stills/
+npm run dev:url    # prints the dev server's URL, starting one if this checkout has none
 ```
 
-With a checkout of babel-strip-data already at the pinned commit: `BABEL_DATA_DIR=../babel-strip-data npm run data`.
+`npm run data` clones babel-strip-data at the pinned commit into `.data/`, then copies each film's still from TMDB once (kept in `.cache/tmdb/`) and writes the sizes the site serves itself. With a checkout of babel-strip-data already at the pinned commit: `BABEL_DATA_DIR=../babel-strip-data npm run data`.
+
+Astro 7 runs its dev and preview servers in the background, each on the first free port, so several projects and sessions can run at once. `npm run dev:url` finds this checkout's server, or starts one, and refuses a server on a nearby port that belongs to another checkout. Stop it with `npx astro dev stop`. For the built site: `npm run build`, then `npx astro preview` (it prints its URL; `npx astro preview stop` stops it).
 
 ## Development
 
 ```sh
-npm test         # the data rules (folding, minute strips, CSV) and the built pages
-npm run build    # dist/
-npm run e2e      # Playwright on the built site: desktop, Pixel, iPhone, with axe
-npm run lighthouse
+npm test             # the data rules, the 404's guess, and every built page (metadata, sitemap, links, stills)
+npm run build        # dist/
+npm run e2e          # Playwright on the built site: desktop, Pixel, iPhone, with axe; 320 px and 2560 px
+npm run lighthouse   # mobile, every category 90 or above, LCP, CLS and TBT budgets
+npm run check-links  # every outside link in dist/
+npm run og           # public/og.jpg, the link preview, from the built home page
+npm run icons        # the PNG icons from public/favicon.svg
 ```
 
 `data-source.json` pins the dataset commit. To move to a newer dataset, update the pin and run `npm run data`: it fails if any film's share differs from that commit's `analysis/shares.csv`, so the site always says what the published data says.
 
-Every push runs the checks in `.github/workflows/site.yml`. The site isn't deployed yet.
+Every push runs the checks in `.github/workflows/site.yml`. The site will live at https://babel.joekarlsson.com and isn't deployed yet; `robots.txt` keeps crawlers out until launch.
 
 ## Credits
 
