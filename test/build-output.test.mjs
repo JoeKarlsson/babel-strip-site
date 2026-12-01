@@ -99,6 +99,13 @@ test('every film has its stills, and no page loads an image from another site', 
 	for (const { path, html } of pages) assert.doesNotMatch(html, /<img[^>]+src="https?:/, `${path}: an image from another site`);
 });
 
+test('every link ships with an href, so crawlers and the prefetcher can follow it before any script runs', () => {
+	for (const { path, html } of pages) {
+		const bare = html.match(/<a(?=[\s>])(?![^>]*\shref=)[^>]*>/g) ?? [];
+		assert.deepEqual(bare, [], `${path}: links without an href`);
+	}
+});
+
 test("the privacy page carries TMDB's required credit and logo, since the stills come from its API", () => {
 	const html = pages.find((p) => p.path === '/privacy/').html;
 	assert.match(html, /This product uses the TMDB API but is not endorsed or certified by TMDB\./);
