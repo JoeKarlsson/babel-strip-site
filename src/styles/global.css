@@ -409,3 +409,4 @@ footer .reel canvas { height: 40px; }
 .hc .award svg { width: 15px; height: 15px; }
 .siblings a .sib-awards { position: absolute; left: 8px; top: 8px; z-index: 1; display: flex; }
 .frows .nm .award { margin: 0 0 0 8px; }
+.wallnote { margin: 12px 0 0; font-weight: 600; }

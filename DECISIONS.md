@@ -2,6 +2,10 @@
 
 Joe's verdicts on the site's design, newest first. Each one stands until he changes it.
 
+## 2026-12-01: the wall gets one line of headline numbers
+
+- Asked whether the home page should carry its findings as text, since crawlers can't read the canvas wall: yes, as one line under the wall ("Across all 351, 5.7% of the talk isn't in English; 155 films have none."), computed from the data.
+
 ## 2026-12-01: the live site shows the films' own English subtitles and the saved frames
 
 - Asked whether the live site may show the films' own English subtitle lines (about 15 films, the ones whose subtitle track covers their other-language dialogue) on the still and the scene cards, plus the frames saved every 10 seconds for the 26 pilot films, as short excerpts: yes.

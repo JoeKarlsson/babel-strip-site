@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import { buildFilmIndex, datasetRaw, films, jsonForScriptElement } from '../lib/film-index.mjs';
 import { filmPath, hm, pct, stillSrcset, stillUrl } from '../lib/format.mjs';
 import { langName, ownName, sayLanguage } from '../lib/languages.mjs';
+import { groupShare } from '../lib/groups.mjs';
 
 const index = buildFilmIndex();
 const byTitle = (title) => {
@@ -17,6 +18,8 @@ const lead = reel[0];
 // The spotlight's languages: the fourteen heard in the most minutes across all 351 films (the index lists them in that order)
 const spots = Object.entries(index.chars).slice(0, 14).map(([char, code]) => ({ char, code, own: ownName(code), name: langName(code) }));
 const focus = byTitle('The Godfather Part II');
+// the wall's caption: its headline numbers as text, for readers and crawlers that don't run the canvas (DECISIONS.md)
+const noneCount = films.filter((f) => f.share === 0).length;
 const DESCRIPTION = 'Which language is spoken, minute by minute, in every Best Picture nominee from 1970 to 2025, heard from the audio: each film a strip, one block per minute.';
 ---
 
@@ -50,6 +53,7 @@ const DESCRIPTION = 'Which language is spoken, minute by minute, in every Best P
 		<p class="spotnote" aria-live="polite"></p>
 	</div>
 	<div class="stage"></div>
+	<p class="small wallnote">Across all 351, {pct(groupShare(films))} of the talk isn't in English; {noneCount} films have none.</p>
 	<section class="box guess">
 		<h2>Guess first</h2>
 		<div class="body">
