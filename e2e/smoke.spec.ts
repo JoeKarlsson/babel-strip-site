@@ -194,8 +194,20 @@ test('a language label on the strip keeps keyboard focus when pressed', async ({
 	await expect(page.locator('.flab').first()).toBeFocused();
 });
 
+test('the year and film steps stay hidden until a pin picks a film', async ({ page }) => {
+	await page.goto('/');
+	await expect(page.locator('[data-level=year]')).toBeHidden();
+	const wall = page.locator('canvas[data-era]').first();
+	await wall.scrollIntoViewIfNeeded();
+	await wall.click({ position: { x: 200, y: 2 } });
+	await expect(page.locator('[data-level=year]')).toBeVisible();
+});
+
 test("the year view's films can be reached and opened from the keyboard", async ({ page }) => {
 	await page.goto('/');
+	const wall = page.locator('canvas[data-era]').first();
+	await wall.scrollIntoViewIfNeeded();
+	await wall.click({ position: { x: 200, y: 2 } });
 	await page.locator('[data-level=year]').click();
 	const title = page.locator('.ytitle').first();
 	await title.focus();

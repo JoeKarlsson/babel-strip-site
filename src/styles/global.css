@@ -352,4 +352,3 @@ footer .reel canvas { height: 40px; }
 .filmlist h2 { margin: 28px 0 8px; font-size: 28px; font-weight: 800; }
 .filmlist ol { margin: 0; padding-left: 2.4em; columns: 3 22em; column-gap: 32px; }
 .filmlist li { break-inside: avoid; margin: 0 0 4px; }
-.allfilms { margin: 12px 0 0; font-weight: 600; }

@@ -193,6 +193,7 @@ let level = 'all', focus = byId.tt0071562;
 // a stage's resize observers, disconnected when the ladder swaps it: an old view's drawing code must not run on the new one
 let stageObservers = [];
 const watchStage = (el, draw) => { stageObservers.push(watchSize(el, draw)); };
+// The year and film steps appear once a pin picks a film; before that they'd name a film the visitor never chose
 const ladderLabels = () => { view.querySelector('[data-level=year]').textContent = `${focus.year} nominees`; view.querySelector('[data-level=film]').textContent = focus.title; };
 const setLevel = (l) => { level = l; view.querySelectorAll('[data-level]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.level === l))); render(); };
 view.querySelector('.ladder').addEventListener('click', (e) => { const b = e.target.closest('[data-level]'); if (b) setLevel(b.dataset.level); });
@@ -212,6 +213,7 @@ let redrawStage = null;
 pinListeners.push(() => {
 	const changed = level === 'film' ? pinned.f !== focus : level === 'year' && pinned.f.year !== focus.year;
 	focus = pinned.f; ladderLabels();
+	view.querySelectorAll('[data-level=year], [data-level=film]').forEach((b) => { b.hidden = false; });
 	if (changed) render(); else redrawStage?.();
 });
 
@@ -235,7 +237,7 @@ function hourMarks(container, x, length) {
 function renderWall() {
 	stage.innerHTML = `<div class="wall"><div class="axis"><div>Era</div><div class="ticks"></div></div>
 		${ERAS.map(([first, last, band], i) => `<div class="era"><div class="lab">${first}–${String(last).slice(2)}<span>${films.filter((f) => f.year >= first && f.year <= last).length} films</span><i class="bg-${band}"></i></div><div class="cell"><canvas data-era="${i}" aria-hidden="true"></canvas><div class="pop"><span class="pt"></span><canvas></canvas></div></div></div>`).join('')}</div>
-		<p class="small"><span class="say-mouse">Hover a row to lift it out. Click a minute to pin it</span><span class="say-touch">Tap a row to lift it out. Tap it again to pin that minute</span>, then step through that film's stretches in other languages.</p>`;
+		`;
 	hourMarks(stage.querySelector('.ticks'), (m) => (m / MAXMIN) * 100 + '%', MAXMIN);
 	const ROW = 5, POP = 40;
 	const groups = ERAS.map(([first, last]) => films.filter((f) => f.year >= first && f.year <= last));

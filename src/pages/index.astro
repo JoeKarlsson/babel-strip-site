@@ -33,7 +33,7 @@ const DESCRIPTION = 'Which language is spoken, minute by minute, in every Best P
 }}>
 	<section class="hero" data-films={reel.map((f) => f.id).join(' ')}>
 		<div class="top">
-			<div><h1>Every minute of every Best Picture nominee, heard for its language</h1><p>351 films from 1970 to 2025, each drawn as a strip, one block per minute. Here's how to read one. <a href="/how-it-works/">How it was measured</a></p></div>
+			<div><h1>Every minute of every Best Picture nominee, heard for its language</h1><p>351 films from 1970 to 2025, each drawn as a strip, one block per minute.</p></div>
 			<div class="shot"><img src={stillUrl(lead, 800)} srcset={stillSrcset(lead)} sizes="(max-width: 760px) 100vw, 50vw" width="1280" height="720" fetchpriority="high" alt={`A still from ${lead.title}`} /><span class="tc">{hm(0)}</span><div class="sub" set:html={sayLanguage(lead.minutes[0], false)} /></div>
 		</div>
 		<div class="labs"></div>
@@ -42,7 +42,7 @@ const DESCRIPTION = 'Which language is spoken, minute by minute, in every Best P
 	</section>
 	<div class="controls" id="wall">
 		<h2 class="sr-only">All 351 films</h2>
-		<div class="ladder" role="group" aria-label="How much to show"><span>Show</span><button type="button" data-level="all" aria-pressed="true">All 351 films</button><button type="button" data-level="year" aria-pressed="false">{focus.year} nominees</button><button type="button" data-level="film" aria-pressed="false">{focus.title}</button></div>
+		<div class="ladder" role="group" aria-label="How much to show"><span>Show</span><button type="button" data-level="all" aria-pressed="true">All 351 films</button><button type="button" data-level="year" aria-pressed="false" hidden>{focus.year} nominees</button><button type="button" data-level="film" aria-pressed="false" hidden>{focus.title}</button></div>
 		<div class="spots" role="group" aria-label="Spotlight a language">
 			<span>Spotlight</span><button type="button" data-spot="" aria-pressed="true">Every language</button>
 			{spots.map(({ char, code, own, name }) => <button type="button" data-spot={char} aria-pressed="false"><span lang={own !== name ? code : undefined}>{own}</span>{own !== name && <> <small>{name}</small></>}</button>)}
@@ -50,7 +50,6 @@ const DESCRIPTION = 'Which language is spoken, minute by minute, in every Best P
 		<p class="spotnote" aria-live="polite"></p>
 	</div>
 	<div class="stage"></div>
-	<p class="small allfilms"><a href="/films/">Every film as a list</a></p>
 	<section class="box guess">
 		<h2>Guess first</h2>
 		<div class="body">

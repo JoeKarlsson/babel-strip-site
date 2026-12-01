@@ -2,6 +2,14 @@
 
 Joe's verdicts on the site's design, newest first. Each one stands until he changes it.
 
+## 2026-12-01: less explaining on the home page, and the film pages need more visuals than text
+
+- "You're over explaining stuff, and then it's confusing." The wall's "Hover a row to lift it out. Click a minute to pin it" line is gone, and the first screen's line no longer says "Here's how to read one" with "How it was measured" under it (How it works stays in the site bar).
+- The mid-page "Every film as a list" link is gone; the footer keeps it.
+- The wall's "1974 nominees" and "The Godfather Part II" buttons named a film nobody had picked. They appear only once a pin picks a film.
+- Film pages are still too text-heavy: "We just have like bar charts and the strip and then some text. That's not enough. I want it to be more visual and interactive," and more caption-based. Mockups first.
+- Wanted: a small icon on a film that won Best Picture or the Palme d'Or. Mockup first.
+
 ## 2026-12-01: the language colours are darker, so every one stands off every era colour
 
 Of three ways to handle language colours that blurred into the orange and blue era bands (keep them, darken them, or give each stretch an ink edge), Joe picked the darker colours (option A). Ink edges turned most short stretches into black lines.
