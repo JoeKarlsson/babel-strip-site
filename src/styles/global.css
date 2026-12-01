@@ -9,7 +9,7 @@ a { color: inherit; }
 img { display: block; max-width: 100%; }
 
 /* brutalist frame: 3px rules, black blocks, hard offset shadows on what floats */
-header.site { display: flex; flex-wrap: wrap; align-items: stretch; border-bottom: var(--rule); position: sticky; top: 0; background: var(--paper); z-index: 40; }
+header.site { display: flex; flex-wrap: wrap; align-items: stretch; border-bottom: var(--rule); position: sticky; top: 0; background: var(--paper); z-index: 40; padding-inline: max(0px, calc((100% - 1600px) / 2 - 24px)); }
 .mark { font-weight: 800; font-size: 28px; line-height: 1; text-decoration: none; padding: 18px 24px; border-right: var(--rule); display: flex; align-items: center; }
 .mark .o { color: #6e6e6e; }
 header nav { display: flex; }
@@ -20,6 +20,7 @@ header nav a:hover, header nav a[aria-current] { background: var(--ink); color: 
 .search { position: relative; margin-left: auto; flex: 0 1 460px; border-left: var(--rule); }
 .search input { width: 100%; height: 100%; min-height: 64px; font: inherit; font-size: 20px; font-weight: 600; padding: 12px 18px; border: 0; background: var(--paper); color: var(--ink); }
 .search input:focus { outline: none; background: var(--e3); }
+.search input:focus-visible { outline: 3px solid var(--ink); outline-offset: -6px; }
 .results { position: absolute; right: -3px; top: calc(100% + 3px); width: min(520px, 100vw); background: var(--paper); border: var(--rule); box-shadow: 8px 8px 0 var(--ink); list-style: none; margin: 0; padding: 0; display: none; z-index: 50; max-height: 75vh; overflow-y: auto; } /* design-ok: brutalist hard shadow on a floating panel */
 .results.open { display: block; }
 .results a { display: grid; grid-template-columns: 112px 1fr; gap: 4px 14px; padding: 10px; text-decoration: none; border-bottom: var(--rule); }
@@ -34,9 +35,9 @@ html { scroll-padding-top: 140px; }
 :root { --gutter: max(32px, calc((100vw - 1600px) / 2)); }
 main { padding: 0 var(--gutter) 32px; min-height: 100svh; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.lede h1 { font-weight: 800; font-size: clamp(40px, 6.2vw, 92px); line-height: 0.98; margin: 36px 0 18px; max-width: 14ch; }
+.lede h1 { font-weight: 800; font-size: clamp(40px, 6.2vw, 92px); line-height: 0.98; margin: 36px 0 18px; max-width: 14ch; overflow-wrap: break-word; min-width: 0; }
 .lede > p { font-size: clamp(20px, 1.9vw, 26px); font-weight: 600; max-width: 34ch; margin: 0 0 24px; }
-.prose { max-width: 68ch; padding-bottom: 48px; }
+.prose { max-width: 36em; padding-bottom: 48px; }
 .prose h2 { font-size: 28px; font-weight: 800; margin: 36px 0 8px; }
 .prose li { margin: 4px 0; }
 
@@ -85,7 +86,7 @@ main { padding: 0 var(--gutter) 32px; min-height: 100svh; }
 
 /* film page */
 .film-top { background: var(--band); margin: 0 calc(-1 * var(--gutter)); padding: 28px var(--gutter) 32px; border-bottom: var(--rule); display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
-.film-top h1 { font-weight: 800; font-size: clamp(44px, 6.6vw, 104px); line-height: 0.95; margin: 0 0 12px; }
+.film-top h1 { font-weight: 800; font-size: clamp(44px, 6.6vw, 104px); line-height: 0.95; margin: 0 0 12px; overflow-wrap: break-word; min-width: 0; }
 .film-top .meta { margin: 0 0 18px; font-size: 19px; }
 .film-top .say { font-size: clamp(20px, 1.9vw, 26px); line-height: 1.3; margin: 0; max-width: 26ch; font-weight: 600; }
 .screen { position: relative; border: var(--rule); box-shadow: 10px 10px 0 var(--ink); background: var(--ink); aspect-ratio: 16 / 9; overflow: hidden; } /* design-ok: brutalist hard shadow */
@@ -100,9 +101,9 @@ main { padding: 0 var(--gutter) 32px; min-height: 100svh; }
 .hours { position: relative; height: 22px; font-size: 15px; margin-top: 6px; font-weight: 600; }
 .hours span { position: absolute; transform: translateX(-50%); }
 .hours span:first-child { transform: none; }
-.playhead { position: absolute; top: 64px; bottom: 0; width: 3px; background: var(--paper); outline: 2px solid var(--ink); pointer-events: none; display: none; }
+.playhead { position: absolute; left: 0; top: 64px; bottom: 0; width: 3px; background: var(--paper); outline: 2px solid var(--ink); pointer-events: none; display: none; }
 h2.sec { font-weight: 800; font-size: clamp(28px, 3vw, 40px); margin: 44px 0 6px; }
-.small { color: var(--muted); font-size: 17px; max-width: 68ch; }
+.small { color: var(--muted); font-size: 17px; max-width: 36em; }
 /* film page views */
 .film-key { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin: 10px 0 0; font-size: 17px; font-weight: 600; }
 .film-key i { display: inline-block; width: 22px; height: 14px; border: 2px solid var(--ink); vertical-align: -2px; margin-right: 6px; }
@@ -116,6 +117,7 @@ h2.sec { font-weight: 800; font-size: clamp(28px, 3vw, 40px); margin: 44px 0 6px
 .scenes li { border-bottom: 2px solid var(--ink); } .scenes li:last-child { border-bottom: 0; }
 .scenes button { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1.2fr) auto minmax(120px, 1fr); gap: 16px; align-items: center; padding: 12px 14px; }
 .scenes button:hover, .scenes button:focus-visible { background: var(--e3); }
+.scenes button:focus-visible, .lrow .nmb:focus-visible, .ytitle:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .scenes .what { font-size: 22px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
 .scenes .what i { width: 18px; height: 18px; border: 2px solid var(--ink); flex: none; }
 .scenes .when { font-size: 17px; font-variant-numeric: tabular-nums; }
@@ -128,7 +130,7 @@ h2.sec { font-weight: 800; font-size: clamp(28px, 3vw, 40px); margin: 44px 0 6px
 
 .mod { margin-top: 56px; border-top: var(--rule); padding-top: 18px; }
 .mod h2 { margin: 0 0 4px; font-size: clamp(26px, 2.6vw, 36px); font-weight: 800; }
-.mod .lead { margin: 0 0 16px; max-width: 72ch; font-size: 18px; }
+.mod .lead { margin: 0 0 16px; max-width: 36em; font-size: 18px; }
 .mod canvas { display: block; width: 100%; }
 .mod .note { margin: 8px 0 0; color: var(--muted); font-size: 16px; max-width: 72ch; }
 .mod h3 { margin: 0 0 8px; font-size: 20px; font-weight: 800; }
@@ -144,7 +146,7 @@ h2.sec { font-weight: 800; font-size: clamp(28px, 3vw, 40px); margin: 44px 0 6px
 /* film page: one colour per language, shared by the strip, its labels and the table */
 .labels { position: absolute; left: 0; right: 0; top: 0; height: 100px; }
 .labels svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.flab { position: absolute; display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 17px; line-height: 1; white-space: nowrap; background: var(--band); padding: 2px 4px 2px 0; cursor: pointer; border: 0; color: inherit; font-family: inherit; }
+.flab { position: absolute; min-height: 24px; display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 17px; line-height: 1; white-space: nowrap; background: var(--band); padding: 2px 4px 2px 0; cursor: pointer; border: 0; color: inherit; font-family: inherit; }
 .flab small { font-weight: 400; font-size: 14px; }
 .flab i, .lrow .sw { display: inline-block; width: 16px; height: 16px; border: 2px solid var(--ink); flex: none; }
 .hatch { background: #d4d4d4 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M0 6L6 0' stroke='%23111' stroke-width='1'/%3E%3C/svg%3E"); }
@@ -163,7 +165,9 @@ h2.sec { font-weight: 800; font-size: clamp(28px, 3vw, 40px); margin: 44px 0 6px
 .lrow.on { background: var(--e3); }
 .film-note { margin-top: 10px; }
 .siblings { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px; margin-top: 16px; }
-.siblings a { text-decoration: none; display: block; border: var(--rule); background: var(--paper); }
+.siblings a { position: relative; text-decoration: none; display: block; border: var(--rule); background: var(--paper); }
+/* the lifted card still covers the spot it lifted from, so a pointer at its bottom-right edge doesn't flicker on and off */
+.siblings a:hover::after { content: ''; position: absolute; inset: 0 -6px -6px 0; }
 .siblings a:hover { box-shadow: 8px 8px 0 var(--ink); transform: translate(-3px, -3px); } /* design-ok: brutalist hard shadow on a card you can open */
 .siblings img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-bottom: var(--rule); }
 .siblings .t { padding: 10px 12px 12px; }
@@ -181,6 +185,7 @@ h2.sec { font-weight: 800; font-size: clamp(28px, 3vw, 40px); margin: 44px 0 6px
 button, .dock a { font: inherit; font-weight: 800; font-size: 17px; border: var(--rule); background: var(--paper); color: var(--ink); padding: 8px 16px; cursor: pointer; text-decoration: none; }
 button:hover:not(:disabled), .dock a:hover { background: var(--ink); color: var(--paper); }
 button:disabled { opacity: 0.35; cursor: default; } /* design-ok: the standard disabled state */
+button:active:not(:disabled), .dock a:active { scale: 0.97; }
 [data-check] { background: var(--ink); color: var(--paper); }
 .reveal canvas { display: block; width: 100%; margin-top: 10px; border: 2px solid var(--ink); }
 .verdict { font-weight: 800; font-size: 20px; margin: 10px 0 0; }
@@ -199,8 +204,8 @@ button:disabled { opacity: 0.35; cursor: default; } /* design-ok: the standard d
 .hero .key i { display: inline-flex; width: 26px; height: 16px; border: 2px solid var(--ink); vertical-align: -3px; margin-right: 6px; }
 .hero .key i b { flex: 1; }
 .hero .still { position: absolute; display: block; color: inherit; text-decoration: none; border: var(--rule); box-shadow: 8px 8px 0 var(--ink); background: var(--paper); z-index: 3; } /* design-ok: brutalist hard shadow */
-/* the six stills: left, top and width in % of the first screen; the box generates none, so they sit on the screen itself */
-.hero .stills { display: contents; }
+/* the six stills: left, top and width in % of the first screen's column, so on a wide screen they stay beside the name */
+.hero .stills { position: absolute; inset: 0 var(--gutter); }
 .hero .s0 { left: 60%; top: 5%; width: 20%; } .hero .s1 { left: 81%; top: 22%; width: 16%; } .hero .s2 { left: 63%; top: 46%; width: 18%; }
 .hero .s3 { left: 83%; top: 57%; width: 15%; } .hero .s4 { left: 44%; top: 63%; width: 15%; } .hero .s5 { left: 64%; top: 76%; width: 13%; }
 .hero .still:hover { box-shadow: 12px 12px 0 var(--ink); } /* design-ok: brutalist hard shadow */
@@ -215,7 +220,7 @@ button:disabled { opacity: 0.35; cursor: default; } /* design-ok: the standard d
 .hero .peek canvas { cursor: pointer; }
 .hero .still canvas { cursor: ew-resize; touch-action: pan-y; }
 .hero .peek canvas { display: block; width: 100%; }
-.hero .peek .lab { position: absolute; right: 32px; top: 10px; z-index: 2; background: var(--ink); color: var(--paper); font-weight: 800; font-size: 16px; padding: 6px 10px; border: 0; }
+.hero .peek .lab { position: absolute; right: 32px; top: 10px; z-index: 2; background: var(--ink); color: var(--paper); font-weight: 800; font-size: 16px; padding: 6px 10px; border: 0; min-height: 44px; }
 .hero .peek .lab:hover { background: var(--e3); color: var(--ink); }
 .box.guess { margin: 48px 0 0; }
 .controls { border: var(--rule); border-bottom: 0; padding: 14px 16px; display: grid; gap: 12px; }
@@ -232,7 +237,8 @@ button:disabled { opacity: 0.35; cursor: default; } /* design-ok: the standard d
 .yrow.on { background: var(--e3); }
 .yrow img { width: 200px; aspect-ratio: 16 / 9; object-fit: cover; border: 2px solid var(--ink); }
 .yrow h3 { margin: 0; font-size: 24px; line-height: 1.1; }
-.yrow h3:hover { text-decoration: underline; }
+.ytitle { all: unset; cursor: pointer; }
+.ytitle:hover { text-decoration: underline; }
 .yrow canvas { display: block; width: 100%; margin-top: 8px; border: 2px solid var(--ink); cursor: crosshair; }
 .filmview { border: var(--rule); padding: 18px; }
 .filmview h3 { margin: 0 0 8px; font-size: clamp(28px, 3.4vw, 48px); line-height: 1.05; }
@@ -265,6 +271,12 @@ footer .reel canvas { display: block; width: 100%; border: 2px solid var(--paper
 @media (prefers-reduced-motion: reduce) { .siblings a:hover { transform: none; } }
 
 @media (max-width: 760px) {
+  /* three stacked rows would cover a quarter of a phone's screen and the focused control under them */
+  header.site { position: relative; }
+  html { scroll-padding-top: 16px; }
+  footer .fcols > div > a { padding: 10px 0; margin: 0; }
+  .lost a { display: inline-block; padding: 10px 0; }
+  .lrow .nmb { min-height: 44px; }
   .mark { border-right: 0; padding: 14px 16px; }
   header nav { flex-basis: 100%; order: 3; border-top: var(--rule); }
   header nav a { padding: 12px 16px; }
@@ -273,7 +285,7 @@ footer .reel canvas { display: block; width: 100%; border: 2px solid var(--paper
   .search { flex-basis: 100%; border-left: 0; border-top: var(--rule); }
   :root { --gutter: 16px; }
   .film-top, .strip-sec { margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
-  .film-top { grid-template-columns: 1fr; }
+  .film-top { grid-template-columns: minmax(0, 1fr); }
   .axis, .era { grid-template-columns: 1fr; }
   .axis > div:first-child { display: none; }
   .era .lab { padding: 8px 12px; font-size: 22px; }
@@ -310,9 +322,23 @@ footer .reel canvas { display: block; width: 100%; border: 2px solid var(--paper
 :root.era-e2 { --band: var(--e2); } :root.era-e3 { --band: var(--e3); }
 /* 404 */
 .lost { padding: 36px 0 24px; }
-.lost h1 { font-weight: 800; font-size: clamp(56px, 10vw, 150px); line-height: 0.9; margin: 0 0 18px; }
+.lost h1 { font-weight: 800; font-size: clamp(56px, 10vw, 150px); line-height: 0.9; margin: 0 0 18px; overflow-wrap: break-word; min-width: 0; }
 .lost p { font-size: clamp(20px, 1.9vw, 26px); max-width: 34ch; margin: 0 0 18px; font-weight: 600; }
 main:focus { outline: none; }
 /* the film page's strip leaves room above it for the language labels and their leader lines */
-.strip-sec .stripwrap { padding-top: 100px; }
-.strip-sec .playhead { top: 100px; }
+.strip-sec .stripwrap { padding-top: 104px; }
+.strip-sec .playhead { top: 104px; }
+/* each canvas's drawn height (plus its border), reserved before its script draws it, so nothing below it jumps */
+.hero .peek canvas { height: 150px; }
+.hero .still canvas { height: 19px; }
+.strip-sec canvas.strip { height: 114px; }
+canvas[data-v=among] { height: 220px; }
+.siblings canvas { height: 16px; }
+footer .reel canvas { height: 40px; }
+@media (max-width: 759.98px) { .strip-sec canvas.strip { height: 68px; } }
+/* the home wall as a plain list of links */
+.filmlist { border: var(--rule); border-top: 0; padding: 12px 16px; }
+.filmlist summary { font-weight: 800; cursor: pointer; }
+.filmlist h3 { margin: 18px 0 6px; font-size: 20px; }
+.filmlist ol { margin: 0; padding-left: 2.4em; columns: 3 22em; column-gap: 32px; font-size: 16px; }
+.filmlist li { break-inside: avoid; margin: 0 0 4px; }

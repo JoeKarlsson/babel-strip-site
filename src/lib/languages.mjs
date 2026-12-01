@@ -15,5 +15,5 @@ export function sayLanguage(code, withOwnName = true) {
 	// a listener heard another language without being able to name it
 	if (code === 'other:by-ear') return '[speaking another language]';
 	const name = langName(code), own = ownName(code);
-	return `[speaking ${name}]${withOwnName && own !== name ? `<small>${own}</small>` : ''}`;
+	return `[speaking ${name}]${withOwnName && own !== name ? `<small lang="${code}">${own}</small>` : ''}`;
 }

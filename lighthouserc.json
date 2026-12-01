@@ -6,9 +6,10 @@
 				"/",
 				"/films/the-godfather-part-ii-1974/",
 				"/films/parasite-2019/",
-				"/how-it-works/"
+				"/how-it-works/",
+				"/privacy/"
 			],
-			"numberOfRuns": 3,
+			"numberOfRuns": 5,
 			"settings": {
 				"skipAudits": [
 					"is-crawlable"

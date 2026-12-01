@@ -2,7 +2,12 @@
 // any other language in ink, no one talking left as the era's colour.
 import { eraOf } from '../lib/format.mjs';
 
-export const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+// The page's colour tokens never change after load, and a wall draw asks for them about 90,000 times
+const tokens = new Map();
+export const css = (name) => {
+	if (!tokens.has(name)) tokens.set(name, getComputedStyle(document.documentElement).getPropertyValue(name).trim());
+	return tokens.get(name);
+};
 
 /** The spotlit language's minute character, or null for all; with one on, every other language drops to the tint */
 export const spotlight = { char: null };
@@ -12,7 +17,9 @@ export function fit(canvas, w, h) {
 	const ratio = devicePixelRatio || 1;
 	canvas.width = Math.round(w * ratio);
 	canvas.height = Math.round(h * ratio);
-	canvas.style.height = h + 'px';
+	// a border-box canvas's CSS height includes its border; without it the drawing is squeezed into h minus the border
+	const border = getComputedStyle(canvas).boxSizing === 'border-box' ? canvas.offsetHeight - canvas.clientHeight : 0;
+	canvas.style.height = h + border + 'px';
 	const ctx = canvas.getContext('2d');
 	ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
 	return ctx;
@@ -62,12 +69,15 @@ export function zoomStrip(canvas, f, m, w, h, span = 31) {
 	return [Math.max(0, first), Math.min(ms.length, first + span)];
 }
 
-/** Calls `draw` now and whenever `element` changes size */
-// Redraws when the element's width changes. Every drawing here follows the width (heights come from it), and drawing
-// changes heights, so redrawing on height changes, or inside the observer's own callback, would feed the observer its own
-// changes: WebKit reports that as "ResizeObserver loop completed with undelivered notifications".
+/**
+ * Calls `draw` now, so no frame shows a blank canvas, and again whenever `element`'s width changes.
+ * Every drawing here follows the width (heights come from it), and drawing changes heights, so redrawing on height
+ * changes, or inside the observer's own callback, would feed the observer its own changes: WebKit reports that as
+ * "ResizeObserver loop completed with undelivered notifications".
+ */
 export function watchSize(element, draw) {
-	let lastWidth = -1, queued = false;
+	let lastWidth = Math.round(element.getBoundingClientRect().width), queued = false;
+	draw();
 	const observer = new ResizeObserver(([entry]) => {
 		const width = Math.round(entry.contentRect.width);
 		if (width === lastWidth || queued) return;

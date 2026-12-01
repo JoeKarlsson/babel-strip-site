@@ -43,8 +43,8 @@ jobs:
           path: |
             .cache/tmdb
             public/stills
+          # No restore-keys: an older cache would bring back a film's old still after tmdb.json changes it
           key: stills-${{ hashFiles('src/data/tmdb.json', 'scripts/build-stills.mjs') }}
-          restore-keys: stills-
 
       # Clones the public babel-strip-data repo at the commit pinned in data-source.json, and fails if any
       # film's share differs from the published analysis/shares.csv

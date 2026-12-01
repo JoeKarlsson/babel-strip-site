@@ -16,17 +16,24 @@ const card = document.querySelector('.hc');
 const breakdown = (f) => [['English', f.english], ...f.languages.map(([code, seconds]) => [langName(code), seconds])].map(([name, seconds]) => [name, seconds, f.speech ? seconds / f.speech : 0]);
 // below: top edge wanted under the lifted row; above: bottom edge wanted over it (when the card doesn't fit below)
 function showCard(f, m, x, below, above = below) {
-	card.innerHTML = `<div class="shot"><img src="${stillUrl(f)}" alt=""><span class="tc">${hm(m)} of ${hm(f.minutes.length)}</span><div class="sub">${say(f, m)}</div></div>
-		<div class="in"><h3>${escapeHtml(f.title)}</h3><p class="meta">${f.year}. ${f.won ? 'Won Best Picture' : 'Nominated'}. ${escapeHtml(f.director)}. ${f.runtime} min.</p><canvas></canvas><p class="zoom"></p>
-		<ul class="bars">${breakdown(f).slice(0, 4).map(([name, , share]) => `<li><b>${name}</b><span class="t"><i data-w="${Math.max(share * 100, 1)}"></i></span><span class="p">${pct(share)}</span></li>`).join('')}</ul>
-		<div class="go"><span class="say-mouse">Click to pin this minute</span><span class="say-touch">Tap the lifted row again to pin this minute</span></div></div>`;
-	setWidths(card);
+	if (card.dataset.id !== f.id) buildCard(f);
+	card.querySelector('.tc').textContent = `${hm(m)} of ${hm(f.minutes.length)}`;
+	card.querySelector('.sub').innerHTML = say(f, m);
 	card.style.display = 'block';
 	const zoom = card.querySelector('canvas'), [z0, z1] = zoomStrip(zoom, f, m, zoom.clientWidth, 26);
 	card.querySelector('.zoom').textContent = `Close-up, ${hm(z0)} to ${hm(z1)}. The lifted row shows the whole film.`;
 	const w = card.offsetWidth, h = card.offsetHeight;
 	card.style.left = Math.max(8, Math.min(x - w / 2, innerWidth - w - 16)) + 'px';
 	card.style.top = (below + h + 16 <= innerHeight ? below : Math.max(8, above - h)) + 'px';
+}
+// The card's film-wide parts, built once per film; moving along the same film only changes the minute
+function buildCard(f) {
+	card.dataset.id = f.id;
+	card.innerHTML = `<div class="shot"><img src="${stillUrl(f)}" alt=""><span class="tc"></span><div class="sub"></div></div>
+		<div class="in"><h3>${escapeHtml(f.title)}</h3><p class="meta">${f.year}. ${f.won ? 'Won Best Picture' : 'Nominated'}. ${escapeHtml(f.director)}. ${f.runtime} min.</p><canvas></canvas><p class="zoom"></p>
+		<ul class="bars">${breakdown(f).slice(0, 4).map(([name, , share]) => `<li><b>${name}</b><span class="t"><i data-w="${Math.max(share * 100, 1)}"></i></span><span class="p">${pct(share)}</span></li>`).join('')}</ul>
+		<div class="go"><span class="say-mouse">Click to pin this minute</span><span class="say-touch">Tap the lifted row again to pin this minute</span></div></div>`;
+	setWidths(card);
 }
 const hideCard = () => { card.style.display = 'none'; };
 
@@ -144,6 +151,8 @@ view.querySelectorAll('.hero .still').forEach((still) => {
 	gbar.addEventListener('keydown', (e) => {
 		if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); setGuess(guess + 5); }
 		if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); setGuess(guess - 5); }
+		const jump = { Home: 0, End: 100, PageUp: guess + 20, PageDown: guess - 20 }[e.key];
+		if (jump !== undefined) { e.preventDefault(); setGuess(jump); }
 	});
 	view.querySelector('[data-check]').addEventListener('click', () => {
 		const real = guessFilm.share * 100, off = Math.round(guess - real);
@@ -177,10 +186,17 @@ view.querySelector('.spots').addEventListener('click', (e) => {
 	view.querySelector('.spotnote').textContent = code ? `${ownName(code)} (${langName(code)}) is the main language of at least one minute in ${filmsWith(spotlight.char)} of the 351 films. Everything else spoken drops to white.` : '';
 	render();
 });
-pinListeners.push(() => { focus = pinned.f; ladderLabels(); if (level !== 'all') render(); });
+// A pin in the year or film view moves only the playhead when it stays in the same film (film view) or year (year view);
+// rebuilding the view would swap out the canvas just clicked
+let redrawStage = null;
+pinListeners.push(() => {
+	const changed = level === 'film' ? pinned.f !== focus : level === 'year' && pinned.f.year !== focus.year;
+	focus = pinned.f; ladderLabels();
+	if (changed) render(); else redrawStage?.();
+});
 
 function render() {
-	stageObservers.forEach((o) => o.disconnect()); stageObservers = [];
+	stageObservers.forEach((o) => o.disconnect()); stageObservers = []; redrawStage = null;
 	stage.innerHTML = ''; stage.onclick = null; hideCard();
 	ladderLabels();
 	({ all: renderWall, year: renderYear, film: renderFilm })[level]();
@@ -198,7 +214,7 @@ function hourMarks(container, x, length) {
 
 function renderWall() {
 	stage.innerHTML = `<div class="wall"><div class="axis"><div>Era</div><div class="ticks"></div></div>
-		${ERAS.map(([first, last, band], i) => `<div class="era"><div class="lab">${first}–${String(last).slice(2)}<span>${films.filter((f) => f.year >= first && f.year <= last).length} films</span><i class="bg-${band}"></i></div><div class="cell"><canvas data-era="${i}"></canvas><div class="pop"><span class="pt"></span><canvas></canvas></div></div></div>`).join('')}</div>
+		${ERAS.map(([first, last, band], i) => `<div class="era"><div class="lab">${first}–${String(last).slice(2)}<span>${films.filter((f) => f.year >= first && f.year <= last).length} films</span><i class="bg-${band}"></i></div><div class="cell"><canvas data-era="${i}" aria-hidden="true"></canvas><div class="pop"><span class="pt"></span><canvas></canvas></div></div></div>`).join('')}</div>
 		<p class="small"><span class="say-mouse">Hover a row to lift it out. Click a minute to pin it</span><span class="say-touch">Tap a row to lift it out. Tap it again to pin that minute</span>, then step through that film's stretches in other languages.</p>`;
 	hourMarks(stage.querySelector('.ticks'), (m) => (m / MAXMIN) * 100 + '%', MAXMIN);
 	const ROW = 5, POP = 40;
@@ -219,17 +235,25 @@ function renderWall() {
 		// the hovered film pops out of the wall: its row drawn tall, in place and at the same minute scale
 		const pop = c.nextElementSibling, popCanvas = pop.querySelector('canvas');
 		let lifted = null; // the film lifted out, and the band of the wall its tall strip covers
-		// Inside the lifted strip's band the same film stays lifted and only the minute follows the pointer;
-		// a different film lifts once the pointer leaves the band.
+		// Inside the lifted strip's band the same film stays lifted and only the minute follows the pointer.
+		// Leaving the band steps one row that way, so the band follows the pointer a row at a time and every film can
+		// be lifted; jumping to the row under the pointer would skip the rows the band covered.
+		const group = groups[+c.dataset.era];
 		const resolve = (e) => {
 			const y = e.clientY - c.getBoundingClientRect().top;
 			if (lifted && y >= lifted.top && y <= lifted.top + POP) {
 				const mx = minuteOf(c, e, lifted.f);
 				return { ...lifted, m: Math.floor(mx), mx };
 			}
-			const hit = at(c, e);
+			let hit = at(c, e);
 			if (!hit) return null;
-			return { ...hit, mx: minuteOf(c, e, hit.f), top: hit.row * ROW + ROW / 2 - POP / 2 };
+			const near = lifted && Math.abs(hit.row - lifted.row) <= POP / ROW;
+			if (near && e.pointerType === 'mouse') {
+				const row = lifted.row + Math.sign(hit.row - lifted.row);
+				hit = { f: group[row], row };
+			}
+			const mx = minuteOf(c, e, hit.f);
+			return { ...hit, m: Math.floor(mx), mx, top: hit.row * ROW + ROW / 2 - POP / 2 };
 		};
 		const drop = () => { lifted = null; pop.style.display = 'none'; hideCard(); };
 		const lift = (hit, x) => {
@@ -265,14 +289,14 @@ function renderWall() {
 
 function renderYear() {
 	const year = films.filter((f) => f.year === focus.year);
-	stage.innerHTML = `<div class="yearview">${year.map((f) => `<div class="yrow${f === focus ? ' on' : ''}" data-id="${f.id}"><img src="${stillUrl(f, 400)}" alt=""><div><h3>${escapeHtml(f.title)}</h3><p class="small">${f.won ? 'Won Best Picture' : 'Nominated'}. ${pct(f.share)} not in English.</p><canvas></canvas></div></div>`).join('')}</div>
-		<p class="small">The ${focus.year} nominees on one scale. Click a minute to pin it; click a title to climb down to that film.</p>`;
+	stage.innerHTML = `<div class="yearview">${year.map((f) => `<div class="yrow${f === focus ? ' on' : ''}" data-id="${f.id}"><img src="${stillUrl(f, 400)}" alt=""><div><h3><button type="button" class="ytitle">${escapeHtml(f.title)}</button></h3><p class="small">${f.won ? 'Won Best Picture' : 'Nominated'}. ${pct(f.share)} not in English. <a href="${filmPath(f.slug)}">Film page</a></p><canvas aria-hidden="true"></canvas></div></div>`).join('')}</div>
+		<p class="small">The ${focus.year} nominees on one scale. <span class="say-mouse">Click</span><span class="say-touch">Tap</span> a minute to pin it, or a title to climb down to that film.</p>`;
 	const rows = [...stage.querySelectorAll('.yrow')];
 	const draw = () => rows.forEach((row) => { const f = byId[row.dataset.id], c = row.querySelector('canvas'); drawStrip(c, f, c.clientWidth, 34, MAXMIN, pinned?.f === f ? pinned.m : -1); });
-	watchStage(stage.querySelector('.yearview'), draw);
+	watchStage(stage.querySelector('.yearview'), draw); redrawStage = draw;
 	stage.onclick = (e) => {
 		const row = e.target.closest('.yrow');
-		if (!row) return;
+		if (!row || e.target.closest('a')) return;
 		const f = byId[row.dataset.id];
 		if (e.target.tagName === 'CANVAS') {
 			const b = e.target.getBoundingClientRect(), m = Math.floor((e.clientX - b.left) / (b.width / MAXMIN));
@@ -283,8 +307,8 @@ function renderYear() {
 
 function renderFilm() {
 	const f = focus, runs = runsOf(f), length = f.minutes.length;
-	stage.innerHTML = `<div class="filmview"><h3>${escapeHtml(f.title)} <span class="small">${f.year}. ${pct(f.share)} not in English.</span></h3><div class="stripwrap"><canvas class="strip"></canvas></div><div class="hours"></div>
-		<p class="small">${runs.length} stretches in other languages. Click any minute to pin it and step through them. <a href="${filmPath(f.slug)}">Open the film page</a></p></div>`;
+	stage.innerHTML = `<div class="filmview"><h3>${escapeHtml(f.title)} <span class="small">${f.year}. ${pct(f.share)} not in English.</span></h3><div class="stripwrap"><canvas class="strip" aria-hidden="true"></canvas></div><div class="hours"></div>
+		<p class="small">${runs.length} stretches in other languages. <span class="say-mouse">Click</span><span class="say-touch">Tap</span> any minute to pin it and step through them. <a href="${filmPath(f.slug)}">Open the film page</a></p></div>`;
 	const wrap = stage.querySelector('.stripwrap'), c = wrap.querySelector('canvas');
 	const labeled = runs.filter((r, i) => runs.findIndex((q) => q.ch === r.ch) === i);
 	const draw = () => {
@@ -305,7 +329,7 @@ function renderFilm() {
 		});
 		hourMarks(stage.querySelector('.hours'), (m) => m * mw + 'px', length);
 	};
-	watchStage(wrap, draw);
+	watchStage(wrap, draw); redrawStage = draw;
 	c.addEventListener('click', (e) => { const b = c.getBoundingClientRect(); pin(f, Math.max(0, Math.min(length - 1, Math.floor((e.clientX - b.left - c.clientLeft) / (c.clientWidth / length))))); });
 }
 

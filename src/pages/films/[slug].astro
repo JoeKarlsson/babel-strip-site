@@ -60,7 +60,7 @@ const pageData = { id: f.id, year: f.year, total, start, windows, others: others
 const description = `${f.title} (${f.year}): ${say} Its language minute by minute, from the audio.`;
 ---
 
-<Base title={`${f.title} (${f.year})`} description={description} band={band} {...(f.backdrop && { image: new URL(`/stills/${f.id}-share.jpg`, Astro.site).href, imageAlt: `A still from ${f.title}` })} preloadFont={false} structuredData={{
+<Base title={`${f.title} (${f.year})`} description={description} band={band} {...(f.backdrop && { image: new URL(`/stills/${f.id}-share.jpg`, Astro.site).href, imageAlt: `A still from ${f.title}` })} nav="films" preloadFont={false} structuredData={{
 	'@type': 'WebPage',
 	name: `${f.title} (${f.year}): the language of every minute`,
 	description,
@@ -78,21 +78,21 @@ const description = `${f.title} (${f.year}): ${say} Its language minute by minut
 		<div class="screen"><img src={stillUrl(f)} srcset={stillSrcset(f)} width="1280" height="720" sizes="(max-width: 760px) calc(100vw - 32px), min(46vw, 760px)" fetchpriority="high" alt={`A still from ${f.title}`} /><span class="tc">{hms(start)} of {hms(total)}</span><div class="sub" set:html={startCaption} /></div>
 	</section>
 	<section class="strip-sec">
-		<p class="hint">Move along the strip to see what's spoken at each moment; the still above shows it. Click a language to light it up.</p>
+		<p class="hint"><span class="say-mouse">Move along</span><span class="say-touch">Touch</span> the strip to see what's spoken at each moment; the still above shows it. <span class="say-mouse">Click</span><span class="say-touch">Tap</span> a language to light it up.</p>
 		<div class="stripwrap"><div class="labels"><svg aria-hidden="true"></svg></div><canvas class="strip" tabindex="0" role="slider" aria-label="Moment in the film" aria-valuemin="0" aria-valuemax={Math.round(total)} aria-valuenow={Math.round(start)} aria-valuetext={`${hms(start)}, ${startCaption.replace(/<[^>]*>/g, ' ').trim()}`}></canvas><div class="playhead"></div></div>
 		<div class="hours"></div>
 		<p class="film-key"><span><i class="bg-white"></i>English</span><span><i class="hatch"></i>Unclear</span><span><i class="bg-band"></i>No one talking</span><span class="small">Every stretch of talking, to the second.</span></p>
 	</section>
 	<h2 class="sec">How much of it is in each language</h2>
-	<p class="small">Of its {f.runtime} minutes, {speechMinutes} have someone talking; the rest is music, action or silence. Click a language to light it up on the strip, and again to step through its scenes.</p>
+	<p class="small">Of its {f.runtime} minutes, {speechMinutes} have someone talking; the rest is music, action or silence. <span class="say-mouse">Click</span><span class="say-touch">Tap</span> a language to light it up on the strip, and again to step through its scenes.</p>
 	<div class="lrows" role="table" aria-label="Languages heard">
 		<div class="lrow head" role="row"><span role="columnheader">Language</span><span role="columnheader">Heard</span><span role="columnheader">Share of the {speechMinutes} minutes of talking</span></div>
 		{rows.map((r) => (
 			<div class="lrow" role="row" data-code={r.code}>
 				<span class="nm" role="cell">
 					{r.stretches
-						? <button type="button" class="nmb" data-step={r.code}><i class={`sw ${fill(r.code)}`}></i>{r.name}{r.own !== r.name && <> <small>{r.own}</small></>}</button>
-						: <span class="nmb"><i class={`sw ${fill(r.code)}`}></i>{r.name}{r.own !== r.name && <> <small>{r.own}</small></>}</span>}
+						? <button type="button" class="nmb" data-step={r.code}><i class={`sw ${fill(r.code)}`}></i>{r.name}{r.own !== r.name && <> <small lang={r.code}>{r.own}</small></>}</button>
+						: <span class="nmb"><i class={`sw ${fill(r.code)}`}></i>{r.name}{r.own !== r.name && <> <small lang={r.code}>{r.own}</small></>}</span>}
 					<span class="stepnote small"></span>
 				</span>
 				<span class="min" role="cell">{dur(r.seconds)}</span>
@@ -111,14 +111,14 @@ const description = `${f.title} (${f.year}): ${say} Its language minute by minut
 						<li><button type="button" data-a={s.a}><span class="what"><i class={fill(s.code)}></i>{dur(s.b - s.a)} of {langName(s.code)}</span><span class="when">{sceneWhen(s.a)}</span><span class="where" aria-hidden="true"><b class={fill(s.code)} data-left={(s.a / total) * 100} data-w={Math.max(((s.b - s.a) / total) * 100, 0.6)}></b></span></button></li>
 					))}
 				</ol>
-				<p class="note">The bar on each line is the whole film; the block shows where the scene falls. Click a scene to jump there.</p>
+				<p class="note">The bar on each line is the whole film; the block shows where the scene falls. <span class="say-mouse">Click</span><span class="say-touch">Tap</span> a scene to jump there.</p>
 			</section>
 		)}
 		<section class="mod">
 			<h2>Among the nominees</h2>
 			<p class="lead">{f.share > 0 ? `${f.title} is number ${place} of the 351 nominees for how much of its dialogue isn't in English.` : `${f.title} is one of the ${noneCount} nominees with no other language at all.`}</p>
 			<canvas data-v="among" aria-hidden="true"></canvas>
-			<p class="note">Every Best Picture nominee since 1970 as one bar, sorted from the most dialogue not in English to the least. {noneCount} have none. Point at a bar for its film; click to open it.</p>
+			<p class="note">Every Best Picture nominee since 1970 as one bar, sorted from the most dialogue not in English to the least. {noneCount} have none. <span class="say-mouse">Point at a bar for its film; click to open it.</span><span class="say-touch">Tap a bar for its film, and again to open it.</span></p>
 		</section>
 		<section class="mod">
 			<h2>IMDb's list against what we heard</h2>

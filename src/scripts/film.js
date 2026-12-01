@@ -21,7 +21,7 @@ view.querySelectorAll('[data-left]').forEach((el) => { el.style.left = el.datase
 const screen = view.querySelector('.screen'), sub = screen.querySelector('.sub'), tc = screen.querySelector('.tc');
 const c = view.querySelector('canvas.strip'), wrap = view.querySelector('.stripwrap'), playhead = view.querySelector('.playhead');
 const labels = view.querySelector('.labels'), svg = labels.querySelector('svg'), hours = view.querySelector('.hours');
-const LABEL_H = 100; // the room above the strip for the labels, as .strip-sec .stripwrap's padding in global.css
+const LABEL_H = 104, LANE = 26; // four lanes of labels above the strip, as .strip-sec .stripwrap's padding in global.css
 let pxPerSec = 1, lit = null, cur = page.start;
 const step = {};
 const windowAt = (sec) => windows.find(([a, b]) => sec >= a && sec < b);
@@ -32,7 +32,7 @@ function at(sec) {
 	sub.innerHTML = w ? caption(w[2]) : sayLanguage(null);
 	tc.textContent = `${hms(cur)} of ${hms(total)}`;
 	playhead.style.display = 'block';
-	playhead.style.left = c.offsetLeft + c.clientLeft + cur * pxPerSec - 1.5 + 'px';
+	playhead.style.translate = c.offsetLeft + c.clientLeft + cur * pxPerSec - 1.5 + 'px 0';
 	c.setAttribute('aria-valuenow', String(Math.round(cur)));
 	c.setAttribute('aria-valuetext', `${hms(cur)}, ${sub.textContent}`);
 }
@@ -43,7 +43,8 @@ const hatchPattern = (ctx) => {
 	t.fillStyle = '#d4d4d4'; t.fillRect(0, 0, 6, 6); t.strokeStyle = '#111'; t.beginPath(); t.moveTo(0, 6); t.lineTo(6, 0); t.stroke();
 	return ctx.createPattern(tile, 'repeat');
 };
-function draw() {
+// The strip itself, repainted when a language lights up
+function paint() {
 	const w = c.clientWidth, h = innerWidth < 760 ? 64 : 110, ctx = fit(c, w, h);
 	pxPerSec = w / total;
 	ctx.fillStyle = css('--' + eraOf(year)[2]); ctx.fillRect(0, 0, w, h);
@@ -52,6 +53,21 @@ function draw() {
 		ctx.fillStyle = (lit && code !== lit) || code === 'en' ? '#ffffff' : code === 'uncertain' ? hatch : colorOf[code] || '#111111';
 		ctx.fillRect(a * pxPerSec, 0, Math.max((b - a) * pxPerSec, 2), h); // even a 6-second stretch stays visible
 	}
+	at(cur);
+}
+/** The lane and left edge where a label `lw` wide, wanted at `x`, fits without touching a label already placed */
+const fitLane = (laneEnd, x, lw, w) => {
+	for (let lane = 0; lane < laneEnd.length; lane++) {
+		const left = Math.min(Math.max(x, laneEnd[lane] + 8), w - lw);
+		if (left >= laneEnd[lane] + 8) return [lane, left];
+	}
+	return null;
+};
+// The labels and hour marks, laid out again only when the width changes: rebuilding them on a click would take away
+// the focus of the label just pressed
+function layout() {
+	paint();
+	const w = c.clientWidth;
 	// each language named once, at its first stretch, with a line that lands exactly on it
 	labels.querySelectorAll('.flab').forEach((x) => x.remove());
 	let lines = '';
@@ -61,11 +77,14 @@ function draw() {
 		if (!first) return;
 		const x = first[0] * pxPerSec, [name, own] = nameOf(code), el = document.createElement('button');
 		el.type = 'button'; el.className = 'flab'; el.dataset.step = code;
-		el.innerHTML = `<i class="${fillClass(code)}"></i>${name}${own !== name ? ` <small>${own}</small>` : ''}`;
+		el.innerHTML = `<i class="${fillClass(code)}"></i>${name}${own !== name ? ` <small lang="${code}">${own}</small>` : ''}`;
 		labels.append(el);
-		let lane = laneEnd.findIndex((end) => x > end + 8);
-		if (lane < 0) lane = laneEnd.indexOf(Math.min(...laneEnd));
-		const lw = el.offsetWidth, left = Math.min(Math.max(x, laneEnd[lane] + 8), w - lw), top = lane * 24;
+		// no lane with room: drop the language's own name (the table below has it), then, as a last resort, share the
+		// lane that ends first
+		let spot = fitLane(laneEnd, x, el.offsetWidth, w);
+		if (!spot && el.querySelector('small')) { el.querySelector('small').remove(); spot = fitLane(laneEnd, x, el.offsetWidth, w); }
+		const lane = spot?.[0] ?? laneEnd.indexOf(Math.min(...laneEnd));
+		const lw = el.offsetWidth, left = spot?.[1] ?? Math.min(Math.max(x, laneEnd[lane] + 8), w - lw), top = lane * LANE;
 		el.style.left = left + 'px'; el.style.top = top + 'px';
 		laneEnd[lane] = left + lw;
 		const yb = top + el.offsetHeight;
@@ -78,14 +97,13 @@ function draw() {
 		span.style.left = m * 60 * pxPerSec + 'px';
 		return span;
 	}));
-	at(cur);
 }
-watchSize(wrap, draw);
+watchSize(wrap, layout);
 const scrub = (e) => { const r = c.getBoundingClientRect(); at((e.clientX - r.left - c.clientLeft) / pxPerSec); };
 c.addEventListener('pointermove', scrub);
 c.addEventListener('pointerdown', scrub);
 c.addEventListener('keydown', (e) => {
-	const delta = { ArrowLeft: -10, ArrowRight: 10, PageDown: 60, PageUp: -60 }[e.key];
+	const delta = { ArrowLeft: -10, ArrowDown: -10, ArrowRight: 10, ArrowUp: 10, PageDown: 60, PageUp: -60 }[e.key];
 	if (delta) { e.preventDefault(); at(cur + delta); }
 	if (e.key === 'Home') { e.preventDefault(); at(0); }
 	if (e.key === 'End') { e.preventDefault(); at(total - 1); }
@@ -98,12 +116,12 @@ view.addEventListener('click', (e) => {
 	const code = button.dataset.step, stretches = stretchesOf(windows, code);
 	if (lit !== code) { lit = code; step[code] = 0; } else step[code] = (step[code] + 1) % stretches.length;
 	view.querySelectorAll('.lrow').forEach((r) => r.classList.toggle('on', r.dataset.code === code));
-	view.querySelectorAll('.lrow:not(.head)').forEach((r) => { r.querySelector('.stepnote').textContent = r.dataset.code === code ? `Scene ${step[code] + 1} of ${stretches.length}. Click again for the next.` : ''; });
-	draw(); at(stretches[step[code]][0] + 0.5);
+	view.querySelectorAll('.lrow:not(.head)').forEach((r) => { r.querySelector('.stepnote').textContent = r.dataset.code === code ? `Scene ${step[code] + 1} of ${stretches.length}. ${matchMedia('(hover: hover)').matches ? 'Click' : 'Tap'} again for the next.` : ''; });
+	paint(); at(stretches[step[code]][0] + 0.5);
 	c.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
 });
 // a scene in the list jumps the strip there
-view.querySelectorAll('.scenes [data-a]').forEach((b) => b.addEventListener('click', () => { at(+b.dataset.a + 0.1); c.scrollIntoView({ block: 'center' }); }));
+view.querySelectorAll('.scenes [data-a]').forEach((b) => b.addEventListener('click', () => { at(+b.dataset.a + 0.1); c.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' }); }));
 
 // ---------- the other nominees' strips and the ranking need the list of all 351 ----------
 const tip = document.querySelector('.tip');
@@ -114,6 +132,11 @@ const showTip = (html, x, y) => {
 };
 const hideTip = () => { tip.style.display = 'none'; };
 
+// Loaded once those sections come near the screen, so the list doesn't compete with the still at the top
+await new Promise((resolve) => {
+	const observer = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) { observer.disconnect(); resolve(); } }, { rootMargin: '300px' });
+	view.querySelectorAll('.mods, .siblings').forEach((el) => observer.observe(el));
+});
 const index = await loadFilmIndex();
 const self = index.byId[page.id];
 view.querySelectorAll('.siblings a').forEach((a) => {
@@ -146,4 +169,13 @@ watchSize(among, () => {
 const barAt = (e) => sorted[Math.floor((e.clientX - among.getBoundingClientRect().left) / barWidth)];
 among.addEventListener('pointermove', (e) => { const g = barAt(e); if (g) showTip(`<b>${escapeHtml(g.title)} (${g.year})</b>number ${sorted.indexOf(g) + 1}, ${pct(g.share)} not in English`, e.clientX, e.clientY); else hideTip(); });
 among.addEventListener('pointerleave', hideTip);
-among.addEventListener('click', (e) => { const g = barAt(e); if (g) location.href = filmPath(g.slug); });
+// A mouse opens the bar it points at. A finger can't point first, and the bars are a pixel wide on a phone: the first
+// tap names the film, a second tap on the same bar opens it
+let amongPointer = 'mouse', named = null;
+among.addEventListener('pointerdown', (e) => { amongPointer = e.pointerType; });
+among.addEventListener('click', (e) => {
+	const g = barAt(e);
+	if (!g) return;
+	if (amongPointer !== 'mouse' && named !== g) { named = g; return showTip(`<b>${escapeHtml(g.title)} (${g.year})</b>number ${sorted.indexOf(g) + 1}, ${pct(g.share)} not in English. Tap again to open it.`, e.clientX, e.clientY); }
+	location.href = filmPath(g.slug);
+});

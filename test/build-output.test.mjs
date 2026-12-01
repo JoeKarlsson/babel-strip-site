@@ -104,3 +104,13 @@ test('every slider ships with its value, before any script runs', () => {
 		for (const [tag] of html.matchAll(/<[^>]+role="slider"[^>]*>/g)) assert.match(tag, /aria-valuenow="\d+"/, `${path}: ${tag}`);
 	}
 });
+
+test("each film page's still loads first: high priority, a srcset, never lazy", () => {
+	for (const { path, html } of pages.filter((p) => p.path.startsWith('/films/'))) {
+		const img = html.match(/<div class="screen"><img[^>]*>/)?.[0];
+		assert.ok(img, `${path}: no still`);
+		assert.match(img, /fetchpriority="high"/, path);
+		assert.match(img, /srcset="/, path);
+		assert.doesNotMatch(img, /loading="lazy"/, path);
+	}
+});

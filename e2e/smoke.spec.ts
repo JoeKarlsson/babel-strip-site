@@ -86,3 +86,66 @@ test.describe('the narrowest phone and the widest screen', () => {
 		}
 	});
 });
+
+test.describe('layout and controls the reviewers measured', () => {
+	test.skip(({ browserName }) => browserName === 'webkit', 'WebKit has no layout-shift entries');
+
+	for (const width of [1280, 2560]) {
+		test(`pages don't jump while they load at ${width} px`, async ({ page, isMobile }) => {
+			test.skip(isMobile, 'desktop widths');
+			await page.setViewportSize({ width, height: 1000 });
+			await page.addInitScript(() => {
+				window.__shift = 0;
+				new PerformanceObserver((list) => { for (const e of list.getEntries()) if (!e.hadRecentInput) window.__shift += e.value; }).observe({ type: 'layout-shift', buffered: true });
+			});
+			for (const path of PAGES) {
+				await page.goto(path);
+				await page.waitForLoadState('networkidle');
+				await page.waitForTimeout(500);
+				expect(await page.evaluate(() => window.__shift), path).toBeLessThanOrEqual(0.02);
+			}
+		});
+	}
+});
+
+test('the strip labels never cover each other, at 320 px or on a computer', async ({ page }) => {
+	for (const [width, path] of [[320, '/films/the-godfather-part-ii-1974/'], [320, '/films/munich-2005/'], [320, '/films/reds-1981/'], [1440, '/films/reds-1981/']]) {
+		await page.setViewportSize({ width: +width, height: 900 });
+		await page.goto(String(path));
+		const boxes = await page.locator('.flab').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
+		expect(boxes.length, String(path)).toBeGreaterThan(0);
+		const overlaps = boxes.flatMap((a, i) => boxes.slice(i + 1).filter((b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom));
+		expect(overlaps, `${path} at ${width}`).toEqual([]);
+	}
+});
+
+test('a long film title wraps instead of pushing the page sideways at 320 px', async ({ page }) => {
+	await page.setViewportSize({ width: 320, height: 700 });
+	await page.goto('/films/blackkklansman-2018/');
+	expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});
+
+test('a language label on the strip keeps keyboard focus when pressed', async ({ page }) => {
+	await page.goto('/films/the-godfather-part-ii-1974/');
+	const label = page.locator('.flab').first();
+	await label.focus();
+	await page.keyboard.press('Enter');
+	await expect(page.locator('.flab').first()).toBeFocused();
+});
+
+test("the year view's films can be reached and opened from the keyboard", async ({ page }) => {
+	await page.goto('/');
+	await page.locator('[data-level=year]').click();
+	const title = page.locator('.ytitle').first();
+	await title.focus();
+	await page.keyboard.press('Enter');
+	await expect(page.locator('[data-level=film]')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('every film is a link on the home page, without any script', async ({ browser }) => {
+	const context = await browser.newContext({ javaScriptEnabled: false });
+	const page = await context.newPage();
+	await page.goto('/');
+	await expect(page.locator('.filmlist a[href^="/films/"]')).toHaveCount(351);
+	await context.close();
+});

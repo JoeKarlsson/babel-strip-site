@@ -14,7 +14,7 @@
 .step canvas { display: none; }
 .graphic { position: sticky; top: 100px; align-self: start; margin-top: 10vh; border: var(--rule); box-shadow: 10px 10px 0 var(--ink); background: var(--e1); } /* design-ok: brutalist hard shadow, as on round 6 */
 .graphic .cap { background: var(--ink); color: var(--paper); font-weight: 800; font-size: 17px; padding: 8px 14px; }
-.graphic canvas { display: block; width: 100%; }
+.graphic canvas { display: block; width: 100%; height: 380px; } /* its drawn height, reserved before how.js draws it */
 .result { border-top: var(--rule); padding: 32px 0 0; }
 .result .big { font-weight: 800; font-size: clamp(28px, 3vw, 42px); line-height: 1.15; max-width: 30ch; margin: 0 0 12px; }
 .result .small { color: var(--muted); font-size: 18px; max-width: 64ch; }
@@ -24,10 +24,13 @@
 
 @media (max-width: 760px) {
   .walk { grid-template-columns: 1fr; gap: 0; }
-  .graphic { order: -1; top: calc(var(--header-h, 120px) + 8px); margin-top: 16px; box-shadow: 6px 6px 0 var(--ink); z-index: 5; } /* design-ok: brutalist hard shadow */
+  .graphic { order: -1; top: 8px; margin-top: 16px; box-shadow: 6px 6px 0 var(--ink); z-index: 5; } /* design-ok: brutalist hard shadow */
   .graphic .cap { font-size: 15px; padding: 6px 10px; }
   .step { min-height: 60vh; padding-top: 18vh; }
   .step p { max-width: none; }
+}
+@media (max-width: 637.98px) {
+  .graphic canvas { height: 230px; } /* how.js draws it 230 tall when it's under 600 wide */
 }
 /* reduced motion: no sticky graphic; every step carries its own still drawing */
 @media (prefers-reduced-motion: reduce) {

@@ -9,11 +9,6 @@ const INK = '#111111', TINT = '#ffffff', BAND = '#ff8126', SPEECH = '#3a3a3a';
 const ms = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 const firstOther = minutes.findIndex((code) => code && code !== 'en');
 
-// the sticky graphic sits under the sticky header, whose height changes with the width
-const header = document.querySelector('header.site');
-// tracks the header's height, not width, so it doesn't use watchSize; the next frame keeps it out of the observer's loop
-new ResizeObserver(() => requestAnimationFrame(() => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px'))).observe(header);
-
 // Step 3 zooms in on four minutes from just before the first Italian window
 const firstItalian = windows.find(([, , label]) => label === 'it')[0];
 const zoomFrom = Math.floor((firstItalian - 10) / 10) * 10;
@@ -98,15 +93,20 @@ if (prefersReducedMotion()) {
 	document.querySelectorAll('.step').forEach((el) => { const s = +el.dataset.step, c = el.querySelector('canvas'); watchSize(el, () => draw(c, s, STEPS[s].view)); });
 } else {
 	const graphic = document.querySelector('.graphic'), canvas = graphic.querySelector('canvas'), cap = graphic.querySelector('.cap');
-	let cur = 0, view = STEPS[0].view.slice(), frame = 0;
+	let cur = 0, view = STEPS[0].view.slice(), frame = 0, first = true;
 	const show = (s) => {
 		cur = s; cap.textContent = `${s + 1}. ${STEPS[s].cap}`;
+		// the first step shown, say after the browser restores a scrolled page, is drawn in place: nobody asked for a zoom
+		if (first) { first = false; view = STEPS[s].view.slice(); return draw(canvas, s, view); }
 		// a zoom between views, under 250 ms; other changes redraw at once
 		const from = view.slice(), to = STEPS[s].view, t0 = performance.now();
 		cancelAnimationFrame(frame);
 		const stepFrame = (now) => {
 			const k = Math.min(1, (now - t0) / 240), eased = 1 - (1 - k) ** 3;
-			view = [from[0] + (to[0] - from[0]) * eased, from[1] + (to[1] - from[1]) * eased];
+			// the span grows or shrinks geometrically, so a zoom from the whole film to four minutes eases out as it looks,
+			// instead of covering most of the visible change in the first frames
+			const s0 = from[1] - from[0], s1 = to[1] - to[0], g = s0 === s1 ? eased : (s0 * (s1 / s0) ** eased - s0) / (s1 - s0);
+			view = [from[0] + (to[0] - from[0]) * g, from[1] + (to[1] - from[1]) * g];
 			draw(canvas, cur, view);
 			if (k < 1) frame = requestAnimationFrame(stepFrame);
 		};
