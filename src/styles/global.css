@@ -35,6 +35,10 @@ html { scroll-padding-top: 140px; }
 main { padding: 0 var(--gutter) 32px; min-height: 100svh; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .lede h1 { font-weight: 800; font-size: clamp(40px, 6.2vw, 92px); line-height: 0.98; margin: 36px 0 18px; max-width: 14ch; }
+.lede > p { font-size: clamp(20px, 1.9vw, 26px); font-weight: 600; max-width: 34ch; margin: 0 0 24px; }
+.prose { max-width: 68ch; padding-bottom: 48px; }
+.prose h2 { font-size: 28px; font-weight: 800; margin: 36px 0 8px; }
+.prose li { margin: 4px 0; }
 
 .box { border: var(--rule); margin: 0 0 40px; }
 .box h2 { margin: 0; padding: 12px 18px; background: var(--ink); color: var(--paper); font-size: 22px; font-weight: 800; }

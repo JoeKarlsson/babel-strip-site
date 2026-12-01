@@ -1,0 +1,28 @@
+// The 404's "Looking for…?" line: the film whose slug is closest to the URL that missed, so a typo, a missing
+// year (/films/parasite/) or a different spelling still lands somewhere. Same rule as joekarlsson.com's 404.
+
+const lastSegment = (path) => decodeURIComponent(path).toLowerCase().replace(/\.html?$/, '').split('/').filter(Boolean).pop() ?? '';
+
+function editDistance(a, b) {
+	let previous = Array.from({ length: b.length + 1 }, (_, i) => i);
+	for (let i = 1; i <= a.length; i++) {
+		const current = [i];
+		for (let j = 1; j <= b.length; j++) current[j] = Math.min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+		previous = current;
+	}
+	return previous[b.length];
+}
+
+const similarity = (a, b) => 1 - editDistance(a, b) / Math.max(a.length, b.length);
+
+/** The closest film ({slug}), or null when no slug, with or without its year, is at least 70% the same */
+export function findClosestFilm(path, films) {
+	const wanted = lastSegment(path);
+	if (wanted.length < 4) return null;
+	let best = null, bestSimilarity = 0.7;
+	for (const film of films) {
+		const score = Math.max(similarity(wanted, film.slug), similarity(wanted, film.slug.replace(/-\d{4}$/, '')));
+		if (score > bestSimilarity) [best, bestSimilarity] = [film, score];
+	}
+	return best;
+}

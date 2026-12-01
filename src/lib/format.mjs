@@ -21,7 +21,13 @@ export const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (ch) => ({ 
 export const ERAS = [[1970, 1989, 'e1'], [1990, 2009, 'e2'], [2010, 2025, 'e3']];
 export const eraOf = (year) => ERAS.find(([first, last]) => year >= first && year <= last);
 
-/** A TMDB image URL at one of its sizes (w300, w500, w780, w1280) */
-export const stillUrl = (backdrop, size = 'w780') => backdrop ? `https://image.tmdb.org/t/p/${size}${backdrop}` : '';
+/** The widths scripts/build-stills.mjs writes each film's still at */
+export const STILL_WIDTHS = [400, 800, 1280];
+
+/** A film's still, served from this site, at one of STILL_WIDTHS; '' for a film TMDB has no still for */
+export const stillUrl = (film, width = 800) => film.backdrop ? `/stills/${film.id}-${width}.webp` : '';
+
+/** Every width of a film's still, for an img's srcset */
+export const stillSrcset = (film) => STILL_WIDTHS.map((width) => `${stillUrl(film, width)} ${width}w`).join(', ');
 
 export const filmPath = (slug) => `/films/${slug}/`;

@@ -12,7 +12,7 @@ async function showResults() {
 	const index = await loadFilmIndex(), query = normalize(input.value.trim());
 	hits = query ? index.films.filter((f) => normalize(f.title).includes(query) || String(f.year) === query).slice(0, 8) : [];
 	selected = hits.length ? 0 : -1;
-	list.innerHTML = hits.map((f, i) => `<a href="${filmPath(f.slug)}" role="option" id="result-${i}" aria-selected="${i === selected}"><img src="${stillUrl(f.backdrop, 'w300')}" alt=""><span><b>${escapeHtml(f.title)}</b> <span class="y">${f.year}, ${pct(f.share)} not in English</span></span><canvas></canvas></a>`).join('')
+	list.innerHTML = hits.map((f, i) => `<a href="${filmPath(f.slug)}" role="option" id="result-${i}" aria-selected="${i === selected}"><img src="${stillUrl(f, 400)}" alt=""><span><b>${escapeHtml(f.title)}</b> <span class="y">${f.year}, ${pct(f.share)} not in English</span></span><canvas></canvas></a>`).join('')
 		|| (query ? '<div class="none">No nominee by that name. Try part of the title or a year.</div>' : '');
 	list.classList.toggle('open', !!query);
 	input.setAttribute('aria-expanded', String(!!query));

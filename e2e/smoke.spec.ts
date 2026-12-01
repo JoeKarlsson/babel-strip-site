@@ -3,7 +3,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const PAGES = ['/', '/films/the-godfather-part-ii-1974/', '/films/parasite-2019/', '/how-it-works/'];
+const PAGES = ['/', '/films/the-godfather-part-ii-1974/', '/films/parasite-2019/', '/how-it-works/', '/privacy/'];
 
 const watchErrors = (page: Page) => {
 	const errors: string[] = [];
@@ -28,7 +28,7 @@ for (const path of PAGES) {
 		await page.waitForLoadState('networkidle');
 		const { violations } = await new AxeBuilder({ page }).analyze();
 		const bad = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
-		expect(bad.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
+		expect(bad.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(' | ')}`)).toEqual([]);
 	});
 }
 
@@ -48,4 +48,41 @@ test("a film page lights a language from its table and steps through its scenes"
 	await italian.click();
 	await expect(page.locator('.lrow[data-code="it"] .stepnote')).toContainText('Scene 2 of');
 	await expect(page.locator('.screen .sub')).toContainText('Italian');
+});
+
+test('a missed film URL offers the film it meant', async ({ page }) => {
+	const errors = watchErrors(page);
+	const response = await page.goto('/films/parasite/');
+	expect(response?.status()).toBe(404);
+	await expect(page.locator('[data-closest] a')).toHaveText('Parasite (2019)');
+	await expect(page.locator('[data-closest] a')).toHaveAttribute('href', '/films/parasite-2019/');
+	// The 404 the server answered with is the only error a visitor's browser reports
+	expect(errors.filter((e) => !e.includes('404'))).toEqual([]);
+});
+
+test.describe('the narrowest phone and the widest screen', () => {
+	test.skip(({ isMobile }) => isMobile, 'set widths on the desktop project only');
+
+	for (const path of [...PAGES, '/no-such-page/']) {
+		test(`${path} has no sideways scroll at 320 px`, async ({ page }) => {
+			await page.setViewportSize({ width: 320, height: 700 });
+			await page.goto(path);
+			await page.waitForLoadState('networkidle');
+			expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+		});
+	}
+
+	test('every page starts its h1 on the same column edge at 1280 and 2560 px', async ({ page }) => {
+		for (const width of [1280, 2560]) {
+			await page.setViewportSize({ width, height: 1200 });
+			const lefts = [];
+			for (const path of [...PAGES, '/no-such-page/']) {
+				await page.goto(path);
+				lefts.push(Math.round(await page.locator('h1').evaluate((h) => h.getBoundingClientRect().left)));
+			}
+			expect(new Set(lefts).size, `h1 left edges at ${width}: ${lefts.join(', ')}`).toBe(1);
+			// One centered column at most 1600 px wide
+			expect(lefts[0]).toBe(Math.max(32, (width - 1600) / 2));
+		}
+	});
 });

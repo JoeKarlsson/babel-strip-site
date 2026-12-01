@@ -8,14 +8,18 @@
 		"npm": ">=12.2.1"
 	},
 	"scripts": {
-		"data": "node scripts/build-data.mjs",
+		"data": "node scripts/build-data.mjs && node scripts/build-stills.mjs",
 		"dev": "astro dev",
 		"build": "astro build",
 		"preview": "astro preview",
 		"test": "node --test test/*.test.mjs",
 		"e2e": "playwright test",
 		"lighthouse": "lhci autorun",
-		"lint:comments": "sh scripts/check-comments.sh"
+		"lint:comments": "sh scripts/check-comments.sh",
+		"og": "node scripts/render-share-image.mjs",
+		"icons": "node scripts/make-icons.mjs",
+		"dev:url": "bash scripts/dev-url.sh",
+		"check-links": "node scripts/check-external-links.mjs"
 	},
 	"dependencies": {
 		"astro": "7.4.13"
@@ -23,7 +27,8 @@
 	"devDependencies": {
 		"@axe-core/playwright": "4.14.0",
 		"@lhci/cli": "0.16.1",
-		"@playwright/test": "1.65.1"
+		"@playwright/test": "1.65.1",
+		"sharp": "0.35.6"
 	},
 	"packageManager": "npm@12.2.1"
 }

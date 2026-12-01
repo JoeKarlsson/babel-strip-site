@@ -2,8 +2,7 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-	// The domain isn't decided yet (babel.joekarlsson.com is the working choice); canonicals and the sitemap use this
-	site: process.env.SITE_URL ?? 'https://babel.joekarlsson.com',
+	site: 'https://babel.joekarlsson.com',
 	trailingSlash: 'always',
 	build: {
 		format: 'directory',

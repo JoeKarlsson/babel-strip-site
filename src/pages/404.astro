@@ -2,10 +2,14 @@
 import Base from '../layouts/Base.astro';
 ---
 
-<Base title="No film here" description="That page isn't on Babel Strip." noindex>
+<Base title="No film here" description="That page isn't on Babel Strip." noindex notFound>
 	<section class="lost">
 		<h1>No film here</h1>
+		<p data-closest hidden>Looking for <a></a>?</p>
 		<p>That page isn't on the site. Find a film by its title or year in the box above, or start from every film.</p>
 		<p><a href="/">All 351 films</a> · <a href="/how-it-works/">How it works</a></p>
 	</section>
+	<script>
+		import '../scripts/not-found.js';
+	</script>
 </Base>

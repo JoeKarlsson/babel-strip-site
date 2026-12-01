@@ -1,0 +1,16 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { findClosestFilm } from '../src/lib/closest-film.mjs';
+
+const films = [{ slug: 'parasite-2019' }, { slug: 'the-godfather-part-ii-1974' }, { slug: 'the-godfather-1972' }, { slug: 'rocky-1976' }];
+
+test('a missed film URL finds the film it meant', () => {
+	assert.equal(findClosestFilm('/films/parasite/', films)?.slug, 'parasite-2019');
+	assert.equal(findClosestFilm('/films/the-godfather-part-2-1974/', films)?.slug, 'the-godfather-part-ii-1974');
+	assert.equal(findClosestFilm('/films/rocky-1977/', films)?.slug, 'rocky-1976');
+});
+
+test('nothing close enough, or too short to guess, finds nothing', () => {
+	assert.equal(findClosestFilm('/films/oppenheimer-2023/', films), null);
+	assert.equal(findClosestFilm('/x/', films), null);
+});

@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { STILL_WIDTHS } from '../src/lib/format.mjs';
 
 const DIST = new URL('../dist/', import.meta.url).pathname;
 if (!existsSync(DIST)) throw new Error('dist/ is missing: run `npm run build` first');
@@ -19,26 +20,87 @@ test('every film has a page', () => {
 	for (const f of films) assert.ok(existsSync(join(DIST, `films/${f.slug}/index.html`)), `no page for ${f.title}`);
 });
 
-test('every page has one h1, a title, a description and the CSP', () => {
+const meta = (html, pattern) => html.match(pattern)?.[1];
+const indexable = pages.filter(({ html }) => !/<meta name="robots" content="noindex"/.test(html));
+
+test('every page has one h1, a title, a short description, a canonical, a share image that exists, and the CSP', () => {
 	for (const { path, html } of pages) {
 		assert.equal((html.match(/<h1[\s>]/g) ?? []).length, 1, `${path}: h1 count`);
 		assert.match(html, /<title>[^<]+<\/title>/, `${path}: title`);
-		assert.match(html, /<meta name="description" content="[^"]+"/, `${path}: description`);
+		const description = meta(html, /<meta name="description" content="([^"]+)"/);
+		assert.ok(description && description.length <= 160, `${path}: description of ${description?.length} characters`);
 		assert.match(html, /http-equiv="Content-Security-Policy"/, `${path}: CSP`);
+		assert.match(html, /<meta name="color-scheme" content="only light">/, `${path}: color-scheme`);
+		assert.match(html, /<meta name="darkreader-lock">/, `${path}: darkreader-lock`);
+		const image = meta(html, /<meta property="og:image" content="([^"]+)"/);
+		assert.ok(image?.startsWith('https://babel.joekarlsson.com/') && existsSync(join(DIST, new URL(image).pathname)), `${path}: og:image ${image}`);
 	}
+	for (const { path, html } of indexable) assert.equal(meta(html, /<link rel="canonical" href="([^"]+)"/), `https://babel.joekarlsson.com${path}`, `${path}: canonical`);
+});
+
+test('no two indexable pages share a title or a description', () => {
+	for (const pattern of [/<title>([^<]+)<\/title>/, /<meta name="description" content="([^"]+)"/]) {
+		const seen = new Map();
+		for (const { path, html } of indexable) {
+			const value = meta(html, pattern);
+			assert.ok(!seen.has(value), `${path} and ${seen.get(value)} share "${value}"`);
+			seen.set(value, path);
+		}
+	}
+});
+
+test('the sitemap lists every indexable page and nothing else', () => {
+	const listed = [...readFileSync(join(DIST, 'sitemap.xml'), 'utf8').matchAll(/<loc>https:\/\/babel\.joekarlsson\.com([^<]+)<\/loc>/g)].map((m) => m[1]).sort();
+	assert.deepEqual(listed, indexable.map(({ path }) => path).sort());
+	assert.match(readFileSync(join(DIST, 'robots.txt'), 'utf8'), /^Sitemap: https:\/\/babel\.joekarlsson\.com\/sitemap\.xml$/m);
+});
+
+test('every internal link and asset resolves to a built file', () => {
+	const missing = [];
+	for (const { path, html } of pages) {
+		for (const [, ref] of html.matchAll(/(?:href|src|srcset)="([^"]+)"/g)) {
+			for (const part of ref.split(',')) {
+				const url = part.trim().split(/\s+/)[0];
+				if (!url.startsWith('/') || url.startsWith('//')) continue;
+				const file = decodeURIComponent(url.split(/[?#]/)[0]);
+				if (!existsSync(file.endsWith('/') ? join(DIST, file, 'index.html') : join(DIST, file))) missing.push(`${path} -> ${url}`);
+			}
+		}
+	}
+	assert.deepEqual(missing, []);
+});
+
+test("security.txt has a contact and won't expire in the next 30 days", () => {
+	const txt = readFileSync(join(DIST, '.well-known/security.txt'), 'utf8');
+	assert.match(txt, /^Contact: https:\/\//m);
+	const days = (new Date(txt.match(/^Expires: (.+)$/m)[1]) - Date.now()) / 86_400_000;
+	assert.ok(days > 30, `security.txt expires in ${Math.round(days)} days: renew it`);
 });
 
 test('no inline scripts or style attributes, which the CSP blocks', () => {
 	for (const { path, html } of pages) {
-		const inline = [...html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*type="application\/json")[^>]*>/g)];
+		const inline = [...html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*type="application\/(?:ld\+)?json")[^>]*>/g)];
 		assert.equal(inline.length, 0, `${path}: inline script ${inline[0]?.[0]}`);
 		assert.doesNotMatch(html, /\sstyle="/, `${path}: style attribute`);
 	}
 });
 
 test('no release names in anything shipped', () => {
-	// Media files' title tags carry release names; TMDB image file names can contain these letters by chance, so
-	// only page text outside image URLs is checked
-	const leak = /\b(BluRay|1080p|720p|x264|x265|WEB-DL|WEBRip|REMUX|RARBG)\b|\.mkv\b/i;
-	for (const { path, html } of pages) assert.doesNotMatch(html.replace(/https:\/\/image\.tmdb\.org\/[^"' )]+/g, ''), leak, path);
+	// Media files' title tags carry release names
+	const leak = /\b(BluRay|1080p|720p|x264|x265|WEB-DL|WEBRip|REMUX|RARBG|YTS)\b|\.mkv\b/i;
+	for (const { path, html } of pages) assert.doesNotMatch(html, leak, path);
+});
+
+test('every film has its stills, and no page loads an image from another site', () => {
+	for (const f of films.filter((film) => film.backdrop)) {
+		for (const name of [...STILL_WIDTHS.map((w) => `${f.id}-${w}.webp`), `${f.id}-share.jpg`]) assert.ok(existsSync(join(DIST, 'stills', name)), `${f.title}: no ${name}`);
+	}
+	for (const { path, html } of pages) assert.doesNotMatch(html, /<img[^>]+src="https?:/, `${path}: an image from another site`);
+});
+
+test('every slider ships with its value, before any script runs', () => {
+	// axe flagged the film strip on a busy iPhone run: its value was only set once film.js ran
+	for (const { path, html } of pages) {
+		for (const [tag] of html.matchAll(/<[^>]+role="slider"[^>]*>/g)) assert.match(tag, /aria-valuenow="\d+"/, `${path}: ${tag}`);
+	}
 });

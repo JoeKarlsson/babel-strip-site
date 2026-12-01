@@ -37,9 +37,18 @@ jobs:
       - name: Audit what ships
         run: npm audit --omit=dev --audit-level=high
 
+      # TMDB's stills and the sizes made from them, so a run downloads only what changed in tmdb.json
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            .cache/tmdb
+            public/stills
+          key: stills-${{ hashFiles('src/data/tmdb.json', 'scripts/build-stills.mjs') }}
+          restore-keys: stills-
+
       # Clones the public babel-strip-data repo at the commit pinned in data-source.json, and fails if any
       # film's share differs from the published analysis/shares.csv
-      - name: Data from the pinned public dataset
+      - name: Data from the pinned public dataset, and the stills
         run: npm run data
 
       - name: Build
@@ -66,3 +75,6 @@ jobs:
           path: .lighthouseci
           include-hidden-files: true
           if-no-files-found: ignore
+
+      - name: Outside links
+        run: npm run check-links

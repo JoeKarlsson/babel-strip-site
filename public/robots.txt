@@ -1,3 +1,6 @@
 # The site is private until launch: nothing should be indexed if a build is ever served before then.
+# At launch this becomes "Allow: /" (and Lighthouse's is-crawlable audit comes back on in lighthouserc.json).
 User-agent: *
 Disallow: /
+
+Sitemap: https://babel.joekarlsson.com/sitemap.xml

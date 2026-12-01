@@ -9,3 +9,6 @@ src/data/generated/
 .data/
 .DS_Store
 .env
+# Written by scripts/build-stills.mjs from TMDB's stills (kept in .cache/tmdb/); never committed
+public/stills/
+.cache/

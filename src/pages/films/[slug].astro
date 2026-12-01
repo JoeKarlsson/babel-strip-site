@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import Base from '../../layouts/Base.astro';
 import { films, jsonForScriptElement } from '../../lib/film-index.mjs';
 import { othersOf, stretchesOf } from '../../lib/film.mjs';
-import { dur, eraOf, filmPath, hms, pct, stillUrl } from '../../lib/format.mjs';
+import { dur, eraOf, filmPath, hms, pct, stillSrcset, stillUrl } from '../../lib/format.mjs';
 import { langName, ownName, sayLanguage } from '../../lib/languages.mjs';
 
 export function getStaticPaths() {
@@ -57,10 +57,17 @@ const script = f.script && { planned: f.script[0], measured: f.script[1], max: M
 const siblings = films.filter((g) => g.year === f.year && g !== f);
 
 const pageData = { id: f.id, year: f.year, total, start, windows, others: others.map(([code, , color]) => [code, color]), siblings: siblings.map((g) => g.id) };
-const description = `${f.title} (${f.year}): ${say} Which language is spoken, moment by moment, heard from the audio.`;
+const description = `${f.title} (${f.year}): ${say} Its language minute by minute, from the audio.`;
 ---
 
-<Base title={`${f.title} (${f.year})`} description={description} band={band} image={stillUrl(f.backdrop, 'w1280')} imageAlt={`A still from ${f.title}`} preloadFont={false}>
+<Base title={`${f.title} (${f.year})`} description={description} band={band} {...(f.backdrop && { image: new URL(`/stills/${f.id}-share.jpg`, Astro.site).href, imageAlt: `A still from ${f.title}` })} preloadFont={false} structuredData={{
+	'@type': 'WebPage',
+	name: `${f.title} (${f.year}): the language of every minute`,
+	description,
+	url: new URL(filmPath(f.slug), Astro.site).href,
+	isPartOf: { '@type': 'WebSite', name: 'Babel Strip', url: Astro.site.href },
+	about: { '@type': 'Movie', name: f.title, dateCreated: String(f.year), director: f.director.split(', ').map((name) => ({ '@type': 'Person', name })), sameAs: `https://www.imdb.com/title/${f.id}/` },
+}}>
 	<script type="application/json" id="film-data" is:inline set:html={jsonForScriptElement(pageData)} slot="head" />
 	<section class="film-top">
 		<div>
@@ -68,11 +75,11 @@ const description = `${f.title} (${f.year}): ${say} Which language is spoken, mo
 			<p class="meta">{f.year}. {f.won ? 'Won Best Picture' : 'Nominated for Best Picture'}. {f.director}. {f.runtime} minutes.</p>
 			<p class="say">{say}</p>
 		</div>
-		<div class="screen"><img src={stillUrl(f.backdrop, 'w780')} srcset={['w300', 'w780', 'w1280'].map((w) => `${stillUrl(f.backdrop, w)} ${w.slice(1)}w`).join(', ')} sizes="(max-width: 760px) calc(100vw - 32px), min(46vw, 760px)" fetchpriority="high" alt={`A still from ${f.title}`} /><span class="tc">{hms(start)} of {hms(total)}</span><div class="sub" set:html={startCaption} /></div>
+		<div class="screen"><img src={stillUrl(f)} srcset={stillSrcset(f)} width="1280" height="720" sizes="(max-width: 760px) calc(100vw - 32px), min(46vw, 760px)" fetchpriority="high" alt={`A still from ${f.title}`} /><span class="tc">{hms(start)} of {hms(total)}</span><div class="sub" set:html={startCaption} /></div>
 	</section>
 	<section class="strip-sec">
 		<p class="hint">Move along the strip to see what's spoken at each moment; the still above shows it. Click a language to light it up.</p>
-		<div class="stripwrap"><div class="labels"><svg aria-hidden="true"></svg></div><canvas class="strip" tabindex="0" role="slider" aria-label="Moment in the film" aria-valuemin="0" aria-valuemax={Math.round(total)}></canvas><div class="playhead"></div></div>
+		<div class="stripwrap"><div class="labels"><svg aria-hidden="true"></svg></div><canvas class="strip" tabindex="0" role="slider" aria-label="Moment in the film" aria-valuemin="0" aria-valuemax={Math.round(total)} aria-valuenow={Math.round(start)} aria-valuetext={`${hms(start)}, ${startCaption.replace(/<[^>]*>/g, ' ').trim()}`}></canvas><div class="playhead"></div></div>
 		<div class="hours"></div>
 		<p class="film-key"><span><i class="bg-white"></i>English</span><span><i class="hatch"></i>Unclear</span><span><i class="bg-band"></i>No one talking</span><span class="small">Every stretch of talking, to the second.</span></p>
 	</section>
@@ -141,7 +148,7 @@ const description = `${f.title} (${f.year}): ${say} Which language is spoken, mo
 			<p class="small">The other films up for Best Picture that year, each with its strip.</p>
 			<div class="siblings">
 				{siblings.map((g) => (
-					<a href={filmPath(g.slug)} data-id={g.id}><img src={stillUrl(g.backdrop, 'w500')} alt="" loading="lazy" /><div class="t"><b>{g.title}</b><span class="small">{pct(g.share)} not in English</span><canvas aria-hidden="true"></canvas></div></a>
+					<a href={filmPath(g.slug)} data-id={g.id}><img src={stillUrl(g, 400)} srcset={stillSrcset(g)} sizes="(max-width: 760px) calc(100vw - 32px), 320px" width="1280" height="720" alt="" loading="lazy" /><div class="t"><b>{g.title}</b><span class="small">{pct(g.share)} not in English</span><canvas aria-hidden="true"></canvas></div></a>
 				))}
 			</div>
 		</>

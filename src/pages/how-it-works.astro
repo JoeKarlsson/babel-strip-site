@@ -12,7 +12,7 @@ const { windows } = JSON.parse(readFileSync(join(process.cwd(), 'src/data/genera
 const walkData = { windows, minutes: f.minutes, duration: f.duration };
 ---
 
-<Base title="How it works" description="How a minute of film gets its language: the audio track, the speech in it, each window named by two models, then added up minute by minute into the strip. Step by step, on The Godfather Part II." nav="how">
+<Base title="How it works" description="How a minute of film gets its language: find the speech in the audio, have two models name each window, add it up by the minute. Shown on The Godfather Part II." nav="how">
 	<script type="application/json" id="walk-data" is:inline set:html={jsonForScriptElement(walkData)} slot="head" />
 	<div class="how-page">
 		<div class="lede"><h1>How a minute gets its language</h1>

@@ -16,7 +16,7 @@ const card = document.querySelector('.hc');
 const breakdown = (f) => [['English', f.english], ...f.languages.map(([code, seconds]) => [langName(code), seconds])].map(([name, seconds]) => [name, seconds, f.speech ? seconds / f.speech : 0]);
 // below: top edge wanted under the lifted row; above: bottom edge wanted over it (when the card doesn't fit below)
 function showCard(f, m, x, below, above = below) {
-	card.innerHTML = `<div class="shot"><img src="${stillUrl(f.backdrop)}" alt=""><span class="tc">${hm(m)} of ${hm(f.minutes.length)}</span><div class="sub">${say(f, m)}</div></div>
+	card.innerHTML = `<div class="shot"><img src="${stillUrl(f)}" alt=""><span class="tc">${hm(m)} of ${hm(f.minutes.length)}</span><div class="sub">${say(f, m)}</div></div>
 		<div class="in"><h3>${escapeHtml(f.title)}</h3><p class="meta">${f.year}. ${f.won ? 'Won Best Picture' : 'Nominated'}. ${escapeHtml(f.director)}. ${f.runtime} min.</p><canvas></canvas><p class="zoom"></p>
 		<ul class="bars">${breakdown(f).slice(0, 4).map(([name, , share]) => `<li><b>${name}</b><span class="t"><i data-w="${Math.max(share * 100, 1)}"></i></span><span class="p">${pct(share)}</span></li>`).join('')}</ul>
 		<div class="go"><span class="say-mouse">Click to pin this minute</span><span class="say-touch">Tap the lifted row again to pin this minute</span></div></div>`;
@@ -50,7 +50,7 @@ const pinListeners = [];
 function pin(f, m) {
 	pinned = { f, m };
 	const runs = runsOf(f), k = runs.findIndex((r) => m >= r.from && m < r.to), ch = f.minutes[m];
-	dock.querySelector('img').src = stillUrl(f.backdrop, 'w780');
+	dock.querySelector('img').src = stillUrl(f);
 	dock.querySelector('.tc').textContent = `${hm(m)} of ${hm(f.minutes.length)}`;
 	dock.querySelector('.sub').innerHTML = say(f, m);
 	dock.querySelector('h3').textContent = `${f.title} (${f.year})`;
@@ -265,7 +265,7 @@ function renderWall() {
 
 function renderYear() {
 	const year = films.filter((f) => f.year === focus.year);
-	stage.innerHTML = `<div class="yearview">${year.map((f) => `<div class="yrow${f === focus ? ' on' : ''}" data-id="${f.id}"><img src="${stillUrl(f.backdrop, 'w300')}" alt=""><div><h3>${escapeHtml(f.title)}</h3><p class="small">${f.won ? 'Won Best Picture' : 'Nominated'}. ${pct(f.share)} not in English.</p><canvas></canvas></div></div>`).join('')}</div>
+	stage.innerHTML = `<div class="yearview">${year.map((f) => `<div class="yrow${f === focus ? ' on' : ''}" data-id="${f.id}"><img src="${stillUrl(f, 400)}" alt=""><div><h3>${escapeHtml(f.title)}</h3><p class="small">${f.won ? 'Won Best Picture' : 'Nominated'}. ${pct(f.share)} not in English.</p><canvas></canvas></div></div>`).join('')}</div>
 		<p class="small">The ${focus.year} nominees on one scale. Click a minute to pin it; click a title to climb down to that film.</p>`;
 	const rows = [...stage.querySelectorAll('.yrow')];
 	const draw = () => rows.forEach((row) => { const f = byId[row.dataset.id], c = row.querySelector('canvas'); drawStrip(c, f, c.clientWidth, 34, MAXMIN, pinned?.f === f ? pinned.m : -1); });
