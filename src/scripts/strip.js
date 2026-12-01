@@ -9,6 +9,12 @@ export const css = (name) => {
 	return tokens.get(name);
 };
 
+/** Resolves once any of the elements comes within 300px of the screen, so work below the first screen waits for it */
+export const nearScreen = (...elements) => new Promise((resolve) => {
+	const observer = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) { observer.disconnect(); resolve(); } }, { rootMargin: '300px' });
+	elements.forEach((el) => observer.observe(el));
+});
+
 /** The spotlit language's minute character, or null for all; with one on, every other language drops to the tint */
 export const spotlight = { char: null };
 

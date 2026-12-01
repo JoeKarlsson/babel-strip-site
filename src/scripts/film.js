@@ -4,7 +4,7 @@ import { eraOf, escapeHtml, filmPath, hms, pct } from '../lib/format.mjs';
 import { LANG_COLORS, stretchesOf } from '../lib/film.mjs';
 import { langName, ownName, sayLanguage } from '../lib/languages.mjs';
 import { loadFilmIndex } from './film-index.js';
-import { css, drawStrip, fit, prefersReducedMotion, watchSize } from './strip.js';
+import { css, drawStrip, fit, nearScreen, prefersReducedMotion, watchSize } from './strip.js';
 
 const page = JSON.parse(document.getElementById('film-data').textContent);
 const { total, windows, year } = page;
@@ -134,10 +134,7 @@ const showTip = (html, x, y) => {
 const hideTip = () => { tip.style.display = 'none'; };
 
 // Loaded once those sections come near the screen, so the list doesn't compete with the still at the top
-await new Promise((resolve) => {
-	const observer = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) { observer.disconnect(); resolve(); } }, { rootMargin: '300px' });
-	view.querySelectorAll('.mods, .siblings').forEach((el) => observer.observe(el));
-});
+await nearScreen(...view.querySelectorAll('.mods, .siblings'));
 const index = await loadFilmIndex();
 const self = index.byId[page.id];
 view.querySelectorAll('.siblings a').forEach((a) => {

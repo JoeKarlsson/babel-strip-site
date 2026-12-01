@@ -3,7 +3,7 @@ import { findClosestFilm } from '../lib/closest-film.mjs';
 import { escapeHtml, filmPath, pct, stillUrl } from '../lib/format.mjs';
 import { searchFilms } from '../lib/search.mjs';
 import { loadFilmIndex } from './film-index.js';
-import { drawStrip, fit, watchSize } from './strip.js';
+import { drawStrip, fit, nearScreen, watchSize } from './strip.js';
 
 // ---------- search: title or year, up to eight results, arrow keys and Enter ----------
 const box = document.querySelector('.search'), input = box.querySelector('input'), list = box.querySelector('.results'), status = box.querySelector('[role=status]');
@@ -48,11 +48,7 @@ input.addEventListener('keydown', (e) => {
 // ---------- footer: a random nominee's strip as the closing reel ----------
 // drawn once the footer comes near the screen, so the list of films doesn't load with every page's first screen
 const reel = document.querySelector('[data-reel]'), reelLink = document.querySelector('[data-reel-link]');
-const nearFooter = new Promise((resolve) => {
-	const observer = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) { observer.disconnect(); resolve(); } }, { rootMargin: '300px' });
-	observer.observe(reel);
-});
-nearFooter.then(loadFilmIndex).then(({ films }) => {
+nearScreen(reel).then(loadFilmIndex).then(({ films }) => {
 	const f = films[Math.floor(Math.random() * films.length)];
 	reelLink.textContent = `${f.title} (${f.year})`;
 	reelLink.href = filmPath(f.slug);

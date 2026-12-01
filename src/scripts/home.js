@@ -3,7 +3,7 @@
 import { ERAS, escapeHtml, filmPath, hm, pct, stillUrl } from '../lib/format.mjs';
 import { langName, ownName, sayLanguage } from '../lib/languages.mjs';
 import { loadFilmIndex } from './film-index.js';
-import { css, drawStrip, fit, minuteColor, prefersReducedMotion, spotlight, watchSize, zoomStrip } from './strip.js';
+import { css, drawStrip, fit, minuteColor, nearScreen, prefersReducedMotion, spotlight, watchSize, zoomStrip } from './strip.js';
 
 const { films, byId, chars, codeOf, maxMinutes: MAXMIN } = await loadFilmIndex();
 const say = (f, m, withOwnName = true) => sayLanguage(codeOf(f.minutes[m]), withOwnName);
@@ -228,7 +228,9 @@ function renderWall() {
 		ctx.fillStyle = css('--' + ERAS[i][2]); ctx.fillRect(0, 0, w, group.length * ROW);
 		group.forEach((f, r) => [...f.minutes].forEach((ch, m) => { if (ch === '.') return; ctx.fillStyle = minuteColor(ch); ctx.fillRect(m * mw, r * ROW, mw + 0.35, ROW - 1); }));
 	});
-	watchStage(stage.querySelector('.wall'), draw);
+	// the wall's 351 strips are the page's heaviest drawing: done once it nears the screen, not during load
+	const wall = stage.querySelector('.wall');
+	nearScreen(wall).then(() => { if (wall.isConnected) watchStage(wall, draw); });
 	const minuteOf = (c, e, f) => Math.max(0, Math.min(f.minutes.length - 0.01, (e.clientX - c.getBoundingClientRect().left) / (c.clientWidth / MAXMIN)));
 	const at = (c, e) => {
 		const r = c.getBoundingClientRect(), row = Math.floor((e.clientY - r.top) / ROW), f = groups[+c.dataset.era][row];
