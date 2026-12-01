@@ -2,6 +2,19 @@
 
 Joe's verdicts on the site's design, newest first. Each one stands until he changes it.
 
+## 2026-12-01: one template for genre, director and year pages; the film page's bar charts go
+
+Joe said the genre page "is especially bad" and the group pages "look different than the other pages". He wanted hover effects, better internal linking, a page for each year's nominees, and "more interesting" charts than bars on the film page. His picks from the mockup:
+
+- 1A: genre, director and year pages share one template: the group's own wall (point at a row for the film), then film cards with a hover lift and a sort toggle, then links to other genres and to directors.
+- 2B: the Genres, Directors and (new) Years index pages are ruler rows: each group's films as dots on one 0–100% line, with the group's share marked.
+- 3A and 3B: a page per year's nominees, with previous and next year; "Also nominated in 1994" on a film page gets a "See all 5" link to it.
+- 4: the bottom of Every film links to every genre, director and year.
+- 5B: the language bars become the film's talk as one strip sorted by language; pointing at a language lights it up on the film's strip.
+- 5C: "Among the nominees" becomes every nominee plotted by year and share, with this film's year-mates ringed.
+- 5E: "The script against the screen" becomes a slope chart of every film with a script, this one in ink.
+- Not picked: tiles with a mini wall for the index pages (2A), the dot ruler on group pages (1B), a waffle chart (5A), a beeswarm (5D).
+
 ## 2026-12-01: the wall gets one line of headline numbers
 
 - Asked whether the home page should carry its findings as text, since crawlers can't read the canvas wall: yes, as one line under the wall ("Across all 351, 5.7% of the talk isn't in English; 155 films have none."), computed from the data.
