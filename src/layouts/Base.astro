@@ -50,7 +50,8 @@ const CSP = [
 		<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<link rel="manifest" href="/site.webmanifest" />
-		<meta http-equiv="Content-Security-Policy" content={CSP} />
+		{/* Built pages only: the dev server serves styles and scripts inline, which this policy blocks, leaving it unstyled */}
+		{import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content={CSP} />}
 		<meta name="referrer" content="strict-origin-when-cross-origin" />
 		<title>{pageTitle}</title>
 		<meta name="description" content={description} />
