@@ -196,7 +196,7 @@ button:active:not(:disabled), .dock a:active { scale: 0.97; }
 @media (hover: none) { .say-mouse { display: none; } }
 @media (hover: hover) { .say-touch { display: none; } }
 /* landing first screen (B2): the name, a plain line with the key, stills that each carry their film's strip, and the wall rising in */
-.hero { position: relative; height: calc(100vh - 68px); min-height: 760px; margin: 0 calc(-1 * var(--gutter)) 0; overflow: hidden; background: var(--paper); }
+.hero { position: relative; height: calc(100svh - 68px); min-height: 760px; margin: 0 calc(-1 * var(--gutter)) 0; overflow: hidden; background: var(--paper); }
 .hero .name { position: absolute; left: var(--gutter); top: 36px; margin: 0; font-weight: 800; font-size: clamp(80px, 15vw, 230px); line-height: 0.82; z-index: 2; pointer-events: none; }
 /* the line sits just under the two-line name: 36px from the top, two lines of 0.82em, then 18px */
 .hero .tag { position: absolute; left: var(--gutter); top: calc(54px + 1.64 * clamp(80px, 15vw, 230px)); z-index: 4; max-width: 560px; background: var(--paper); padding: 4px 8px 8px 0; }
@@ -209,7 +209,7 @@ button:active:not(:disabled), .dock a:active { scale: 0.97; }
 /* the six stills: left, top and width in % of the first screen's column, so on a wide screen they stay beside the name */
 .hero .stills { position: absolute; inset: 0 var(--gutter); }
 .hero .s0 { left: 60%; top: 5%; width: 20%; } .hero .s1 { left: 81%; top: 22%; width: 16%; } .hero .s2 { left: 63%; top: 46%; width: 18%; }
-.hero .s3 { left: 83%; top: 57%; width: 15%; } .hero .s4 { left: 44%; top: 63%; width: 15%; } .hero .s5 { left: 64%; top: 76%; width: 13%; }
+.hero .s3 { left: 83%; top: 57%; width: 15%; } .hero .s4 { left: max(44%, 580px); top: 63%; width: 15%; } .hero .s5 { left: 64%; top: 76%; width: 13%; }
 .hero .still:hover { box-shadow: 12px 12px 0 var(--ink); } /* design-ok: brutalist hard shadow */
 .hero .still .shot { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--ink); }
 .hero .still img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -222,7 +222,7 @@ button:active:not(:disabled), .dock a:active { scale: 0.97; }
 .hero .peek canvas { cursor: pointer; }
 .hero .still canvas { cursor: ew-resize; touch-action: pan-y; }
 .hero .peek canvas { display: block; width: 100%; }
-.hero .peek .lab { position: absolute; right: 32px; top: 10px; z-index: 2; background: var(--ink); color: var(--paper); font-weight: 800; font-size: 16px; padding: 6px 10px; border: 0; min-height: 44px; }
+.hero .peek .lab { position: absolute; right: var(--gutter); top: 10px; z-index: 2; background: var(--ink); color: var(--paper); font-weight: 800; font-size: 16px; padding: 6px 10px; border: 0; min-height: 44px; }
 .hero .peek .lab:hover { background: var(--e3); color: var(--ink); }
 .box.guess { margin: 48px 0 0; }
 .controls { border: var(--rule); border-bottom: 0; padding: 14px 16px; display: grid; gap: 12px; }
