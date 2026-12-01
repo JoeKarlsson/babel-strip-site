@@ -45,7 +45,7 @@ const lineIn = (a, b) => captions.find(([s]) => s >= a && s < b);
 const start = (stretchesOf(windows, others[0]?.[0])[0] ?? windows[0] ?? [0])[0];
 const startWindow = windows.find(([a, b]) => start >= a && start < b);
 const startLine = captions.find(([a]) => Math.floor(a / 60) === Math.floor(start / 60));
-const startCaption = !startWindow ? '[no dialogue]' : startWindow[2] === 'uncertain' ? "[speech the models couldn't place]" : startLine && startWindow[2] !== 'en' ? sayLine(startLine[2], startLine[3]) : sayLanguage(startWindow[2]);
+const startCaption = !startWindow ? '[no dialogue]' : startWindow[2] === 'uncertain' ? "[speech the models couldn't place]" : startLine && startWindow[2] !== 'en' ? sayLine(startLine[2], startLine[3], startLine[4]) : sayLanguage(startWindow[2]);
 
 // How sure: the share the two speech models settled, and what was left unclear after the three judges
 const settledTotal = f.settled.models + f.settled.judges + f.settled.unclear;

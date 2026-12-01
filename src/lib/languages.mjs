@@ -19,5 +19,5 @@ export function sayLanguage(code, withOwnName = true) {
 	return `[speaking ${name}]${withOwnName && own !== name ? `<small lang="${code}">${own}</small>` : ''}`;
 }
 
-/** A line from the film's own English subtitles, with the language it translates under it */
-export const sayLine = (code, text) => `${escapeHtml(text)}<small>in ${langName(code)}</small>`;
+/** A line from the film's own English subtitles, with what was said in that language over it and the language under it */
+export const sayLine = (code, text, original) => `${original ? `<small class="orig" lang="${code}">${escapeHtml(original)}</small>` : ''}${escapeHtml(text)}<small>in ${langName(code)}</small>`;

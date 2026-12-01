@@ -71,6 +71,7 @@ main { padding: 0 var(--gutter) 32px; min-height: 100svh; }
 .hc .shot img { width: 100%; height: 100%; object-fit: cover; }
 .sub { position: absolute; left: 0; right: 0; bottom: 8%; text-align: center; padding: 0 6%; color: #ffffff; font: 700 18px/1.25 Arial, Helvetica, sans-serif; text-shadow: -1.5px -1.5px 0 #000, 1.5px -1.5px 0 #000, -1.5px 1.5px 0 #000, 1.5px 1.5px 0 #000, 0 0 4px #000; } /* design-ok: burned-in subtitles really are white with a black edge */
 .sub small { display: block; font-size: 0.82em; font-weight: 400; }
+.sub small.orig { font-style: italic; margin-bottom: 4px; }
 .tc { position: absolute; top: 6px; left: 8px; background: var(--ink); color: var(--paper); font-size: 14px; font-weight: 600; padding: 0 6px; font-variant-numeric: tabular-nums; }
 .hc .in { padding: 12px 14px 14px; }
 .hc h3 { margin: 0; font-size: 24px; line-height: 1.05; font-weight: 800; }

@@ -12,3 +12,9 @@ test('soundOnly: a description of speech is not a translation', () => {
 	assert.equal(soundOnly('- [announcer speaking Japanese] - [crowd cheers]'), true);
 	assert.equal(soundOnly('(in Spanish) Where is that?'), false);
 });
+
+test('sayLine escapes both lines and puts the original over the English', async () => {
+	const { sayLine } = await import('../src/lib/languages.mjs');
+	assert.equal(sayLine('es', 'Where <is> that?', '¿Dónde es eso?'), '<small class="orig" lang="es">¿Dónde es eso?</small>Where &lt;is&gt; that?<small>in Spanish</small>');
+	assert.equal(sayLine('es', 'Yes.'), 'Yes.<small>in Spanish</small>');
+});

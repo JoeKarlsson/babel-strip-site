@@ -44,7 +44,7 @@ function at(sec) {
 	cur = Math.max(0, Math.min(total - 1, sec));
 	const w = windowAt(cur);
 	const line = w && w[2] !== 'en' && w[2] !== 'uncertain' && lineAt(cur);
-	sub.innerHTML = line ? sayLine(line[2], line[3]) : w ? caption(w[2]) : sayLanguage(null);
+	sub.innerHTML = line ? sayLine(line[2], line[3], line[4]) : w ? caption(w[2]) : sayLanguage(null);
 	if (moved) still.src = `/frames/${page.id}/${Math.min(page.frames - 1, Math.floor(cur / 60))}.webp`;
 	tc.textContent = `${hms(cur)} of ${hms(total)}`;
 	playhead.style.display = 'block';
