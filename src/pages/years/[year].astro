@@ -15,7 +15,7 @@ const more = [
 	{ heading: 'Its directors', links: directors.filter((d) => names.has(d.name)).map((d) => ({ href: directorPath(d.slug), label: d.name })) },
 	{ heading: 'Its genres', links: genres.filter((g) => g.films.some((f) => f.year === +y.name)).map((g) => ({ href: genrePath(g.slug), label: g.name, note: String(g.films.filter((f) => f.year === +y.name).length) })) },
 ];
-const nav = [prev && { href: yearPath(prev.name), label: prev.name }, next && { href: yearPath(next.name), label: next.name }];
+const nav = [prev && { href: yearPath(prev.name), label: `← ${prev.name}` }, next && { href: yearPath(next.name), label: `${next.name} →` }];
 const title = `The ${y.name} nominees`;
 const description = `The ${y.films.length} films from ${y.name} nominated for Best Picture: ${pct(y.share)} of their dialogue isn't in English.`;
 ---

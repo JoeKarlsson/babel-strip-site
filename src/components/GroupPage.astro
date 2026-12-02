@@ -3,6 +3,7 @@
 // and links to the groups around it
 import BrowseNav from './BrowseNav.astro';
 import FilmCards from './FilmCards.astro';
+import StripKey from './StripKey.astro';
 import { films } from '../lib/film-index.mjs';
 import { groupShare } from '../lib/groups.mjs';
 import { pct } from '../lib/format.mjs';
@@ -19,14 +20,16 @@ const density = group.films.length <= 24 ? 'rows-l' : group.films.length <= 80 ?
 ---
 <div class="ghead">
 	<BrowseNav current={kind} />
-	{nav && <p class="ynav">{nav[0] ? <a href={nav[0].href} rel="prev">{nav[0].label}</a> : <span></span>}{nav[1] && <a href={nav[1].href} rel="next">{nav[1].label}</a>}</p>}
 	<h1>{heading}</h1>
 	<p class="gline">{group.films.length} films. <strong>{pct(group.share)}</strong> of their talk isn't in English; {pct(groupShare(films))} across all 351. {line}</p>
+	{nav && <p class="ynav">{nav[0] ? <a href={nav[0].href} rel="prev">{nav[0].label}</a> : <span></span>}{nav[1] && <a href={nav[1].href} rel="next">{nav[1].label}</a>}</p>}
 </div>
 <div class={`gwall ${density}`} aria-hidden="true"><canvas></canvas>{group.films.map((f) => <i data-id={f.id}></i>)}</div>
 <p class="small gwall-note">One row per film, on one time scale.<span class="say-mouse"> Point at a row.</span></p>
+<StripKey />
 <div class="sortby" role="group" aria-label="Sort the films"><span>Sort</span><button type="button" data-sort="year" aria-pressed="true">Oldest first</button><button type="button" data-sort="share" aria-pressed="false">Most not in English</button></div>
 <FilmCards films={group.films} />
+{group.films.length > 24 && <button type="button" class="more-cards" hidden>Show all {group.films.length} films</button>}
 {more.filter((m) => m.links.length).map((m) => (
 	<section class="gmore">
 		<h2>{m.heading}</h2>

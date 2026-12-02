@@ -12,13 +12,13 @@ const { kind, heading, lede, groups } = Astro.props;
 	<h1>{heading}</h1>
 	<p class="gline">{lede}</p>
 </div>
+<p class="film-key"><span>Each dot is a film, the bar the whole group. Further right, more of the talk isn't in English.</span><span><i class="bg-e1"></i>Released 1970–1989</span><span><i class="bg-e2"></i>1990–2009</span><span><i class="bg-e3"></i>2010–2025</span></p>
 <div class="raxis" aria-hidden="true"><span></span><span class="ticks"></span><span></span></div>
 <ol class="rrows">
 	{groups.map((g) => (
 		<li><a href={g.href}><span class="rn"><b>{g.name}</b><span class="small">{g.films.length} films</span></span><canvas data-ids={g.films.map((f) => f.id).join(' ')} aria-hidden="true"></canvas><span class="pc" data-share={g.share}>{pct(g.share)}<span class="sr-only"> not in English</span></span></a></li>
 	))}
 </ol>
-<p class="small gwall-note">Each dot is a film, the bar the whole group. Further right, more of the talk isn't in English.</p>
 <div class="tip" aria-hidden="true"></div>
 <script>
 	import '../scripts/groups.js';

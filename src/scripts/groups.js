@@ -34,6 +34,7 @@ if (wall) {
 	watchSize(wall, draw);
 	pointAtFilms(canvas, (x, y) => order[Math.floor(y / rowHeight())] ?? null, { onHot: (f) => { hot = f; if (!queued) { queued = true; requestAnimationFrame(draw); } } });
 
+	const CAPPED_CARDS = 24; // matches .fcards.capped in global.css
 	// the sort: the cards and the wall's rows in the same order
 	const sortby = document.querySelector('.sortby'), cards = document.querySelector('.fcards');
 	sortby.classList.add('ready');
@@ -47,6 +48,15 @@ if (wall) {
 		order = items.map((li) => index.byId[li.querySelector('a').dataset.id]);
 		draw();
 	});
+	// on a phone a big group shows its first cards, the rest a press away, so its related links aren't a 40,000 px scroll
+	const more = document.querySelector('.more-cards');
+	if (more && matchMedia('(max-width: 760px)').matches) {
+		cards.classList.add('capped'); more.hidden = false;
+		more.addEventListener('click', () => {
+			cards.classList.remove('capped'); more.remove();
+			cards.children[CAPPED_CARDS]?.querySelector('a').focus();
+		});
+	}
 }
 
 // ---------- the index pages' rulers ----------
@@ -82,7 +92,8 @@ rulers.forEach((canvas) => {
 const ticks = document.querySelector('.raxis .ticks');
 if (ticks) watchSize(ticks, () => {
 	const w = ticks.clientWidth;
-	ticks.replaceChildren(...SHARE_TICKS.map((t) => {
+	// a phone's ruler is about 150 px: 0%, 1% and 5% sit too close to print side by side
+	ticks.replaceChildren(...SHARE_TICKS.filter((t) => w >= 300 || [0, 0.25, 1].includes(t)).map((t) => {
 		const span = document.createElement('span');
 		span.textContent = tickLabel(t);
 		span.style.left = xOf(t, w) + 'px';
