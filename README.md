@@ -63,7 +63,7 @@ On the live site, after the first deploy:
 - [x] `/films/babel-2006` (no slash) redirects with a 301 to `/films/babel-2006/`.
 - [x] Purge Cloudflare's cache for `/robots.txt`, then `curl -sI -A 'OAI-SearchBot/1.3'`, `Claude-SearchBot`, `PerplexityBot` and `ChatGPT-User` each get a 200, the same as a browser.
 - [x] Search Console: the `joekarlsson.com` Domain property covers the subdomain; `https://babel.joekarlsson.com/sitemap.xml` is submitted (469 pages found). `babel.joekarlsson.com` is in Plausible and records visits.
-- [ ] Bing Webmaster Tools: add the site (it can import it from Search Console).
+- [x] Bing Webmaster Tools: babel.joekarlsson.com is verified by a DNS-only CNAME (`0dee57a3….babel` to verify.bing.com, keep it) and https://babel.joekarlsson.com/sitemap.xml is submitted.
 
 ## Credits
 
