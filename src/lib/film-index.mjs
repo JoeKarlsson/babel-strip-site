@@ -1,14 +1,21 @@
 // The compact list of all 351 films the client scripts draw from: the wall, search, the hover card, the footer reel
 // and the film page's ranking. Each film's minutes become one character per minute ('e' English, '.' no one
 // talking, any other character a language in `chars`), which keeps the whole list near 60 KB.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import data from '../data/generated/films.json';
 import { awardsOf } from './awards.mjs';
+import { assertDatasetFresh } from './dataset-freshness.mjs';
+
+const fromRoot = (path) => readFileSync(join(process.cwd(), path), 'utf8');
+assertDatasetFresh(data, fromRoot('scripts/build-data.mjs'), JSON.parse(fromRoot('data-source.json')).commit);
 
 const ENGLISH = 'e', SILENT = '.';
 const CHAR_POOL = 'abcdfghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 const HOVER_CARD_MIN_SECONDS = 6; // a language under this isn't worth a bar on the hover card
 
 export const films = data.films;
+export const trust = data.trust;
 export const datasetDate = data.committed;
 /** A file in babel-strip-data at the commit the site was built from, so a link always matches the site's numbers */
 export const datasetFile = (path) => `https://github.com/JoeKarlsson/babel-strip-data/blob/${data.commit}/${path}`;

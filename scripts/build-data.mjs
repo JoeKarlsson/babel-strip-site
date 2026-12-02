@@ -7,6 +7,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { builderStamp } from '../src/lib/dataset-freshness.mjs';
 import { correct, fold, minuteLanguages, shares, wordsPerMinute } from '../src/lib/data.mjs';
 import { parseCsv, slugify } from '../src/lib/text.mjs';
 
@@ -90,5 +91,5 @@ const trust = {
 	agreement: Object.entries(confirm.hand_label_agreement_by_decade).map(([decade, v]) => ({ decade, films: v.films, clear: v.clear, agree: v.agree })),
 	uncertain: confirm.accuracy_by_decade.map((x) => ({ decade: x.decade, share: x.median_uncertain_share })),
 };
-writeFileSync(join(out, 'films.json'), JSON.stringify({ commit: head, committed: git('show', '-s', '--format=%cs', head), films, trust }));
+writeFileSync(join(out, 'films.json'), JSON.stringify({ commit: head, builder: builderStamp(readFileSync(new URL(import.meta.url))), committed: git('show', '-s', '--format=%cs', head), films, trust }));
 console.log(`${films.length} films from babel-strip-data@${head.slice(0, 7)}; every share matches analysis/shares.csv -> src/data/generated/`);
