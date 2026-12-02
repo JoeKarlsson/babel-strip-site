@@ -52,15 +52,16 @@ In the repo, one commit:
 In Cloudflare (the joekarlsson.com zone), before DNS points at Pages:
 - [x] Security > Bots: Bot Fight Mode, "Block AI bots" and AI Crawl Control don't block search or AI crawlers, and Managed robots.txt is off, so it doesn't add Disallow lines to ours.
 - [x] The zone's HSTS setting sends `Strict-Transport-Security` (with `includeSubDomains`) and `X-Content-Type-Options: nosniff` on every proxied host; the Response Header Transform Rule "babel.joekarlsson.com security headers" adds `Referrer-Policy: strict-origin-when-cross-origin` and `Content-Security-Policy: frame-ancestors 'none'` (a meta CSP can't carry `frame-ancestors`).
-- [ ] `babel.joekarlsson.com` is a proxied CNAME to Pages, with Always Use HTTPS on.
+- [x] `babel.joekarlsson.com` is a proxied CNAME to Pages, with Always Use HTTPS on.
+- [x] GitHub Pages sends `max-age=600` on every file and can't be configured, so two more Response Header Transform Rules set caching: "babel.joekarlsson.com security headers" also sets `Cache-Control: no-cache` (HTML and unhashed files revalidate; Cloudflare strips the HTML ETag, so they revalidate on Last-Modified), and "babel.joekarlsson.com /_astro/ immutable cache", ordered after it, sets `public, max-age=31536000, immutable` on `/_astro/`.
 
 On the live site, after the first deploy:
-- [ ] `curl -sSIL https://babel.joekarlsson.com/` shows those headers, and `http://` redirects to `https://`.
-- [ ] `/.git/HEAD`, `/.env` and a random path like `/zz-nope/` all return the 404 page.
-- [ ] `curl -sI --compressed` on the home page, a file in `/_astro/`, a font, a still, a frame and `/data/films.json`: text is Brotli or gzip, `/_astro/` is cached as immutable for a year, HTML is `no-cache` with an ETag (never `no-store`), the unhashed files revalidate, and the protocol is HTTP/2 or newer. Note five TTFB readings.
+- [x] `curl -sSIL https://babel.joekarlsson.com/` shows those headers, and `http://` redirects to `https://`.
+- [x] `/.git/HEAD`, `/.env` and a random path like `/zz-nope/` never serve content: the random path gets the 404 page, and Cloudflare's managed rules answer the first two with a 403 before they reach Pages.
+- [x] `curl -sI --compressed` on the home page, a file in `/_astro/`, a font, a still, a frame and `/data/films.json`: text is Brotli or gzip, `/_astro/` is cached as immutable for a year, HTML is `no-cache` with an ETag (never `no-store`), the unhashed files revalidate, and the protocol is HTTP/2 or newer. Note five TTFB readings (2026-12-02 from Minneapolis: 214, 176, 157, 155, 110 ms).
 - [ ] Load and scroll `/genres/drama/` once on a real iPhone (322 stills; Playwright's WebKit can't show a tab's memory limit).
-- [ ] `/films/babel-2006` (no slash) redirects with a 301 to `/films/babel-2006/`.
-- [ ] Purge Cloudflare's cache for `/robots.txt`, then `curl -sI -A 'OAI-SearchBot/1.3'`, `Claude-SearchBot`, `PerplexityBot` and `ChatGPT-User` each get a 200, the same as a browser.
+- [x] `/films/babel-2006` (no slash) redirects with a 301 to `/films/babel-2006/`.
+- [x] Purge Cloudflare's cache for `/robots.txt`, then `curl -sI -A 'OAI-SearchBot/1.3'`, `Claude-SearchBot`, `PerplexityBot` and `ChatGPT-User` each get a 200, the same as a browser.
 - [ ] Add the site to Search Console and Bing Webmaster Tools, submit the sitemap, and add `babel.joekarlsson.com` to Plausible.
 
 ## Credits
