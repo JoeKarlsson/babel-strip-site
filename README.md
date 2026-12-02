@@ -36,17 +36,18 @@ npm run icons        # the PNG icons from public/favicon.svg
 
 `data-source.json` pins the dataset commit. To move to a newer dataset, update the pin and run `npm run data`: it fails if any film's share differs from that commit's `analysis/shares.csv`, so the site always says what the published data says.
 
-Every push runs the checks in `.github/workflows/site.yml`. The site will live at https://babel.joekarlsson.com and isn't deployed yet; `robots.txt` keeps crawlers out until launch.
+Every push runs the checks in `.github/workflows/site.yml`, and a push to main that passes them deploys the site to GitHub Pages at https://babel.joekarlsson.com.
 
 ## Launch
 
 Only on Joe's go. From the pre-launch reviews (security, agent readiness, web standards, performance), in order:
 
 In the repo, one commit:
-- [ ] `public/robots.txt` becomes `User-agent: *`, `Allow: /` and the `Sitemap:` line, with both pre-launch comments gone.
-- [ ] `lighthouserc.json` stops skipping `is-crawlable`, and the matching comment in `.github/workflows/site.yml` goes.
-- [ ] `.github/workflows/site.yml` gets its GitHub Pages deploy job, and the "no deploy job" comment at its top goes.
+- [x] `public/robots.txt` becomes `User-agent: *`, `Allow: /` and the `Sitemap:` line, with both pre-launch comments gone.
+- [x] `lighthouserc.json` stops skipping `is-crawlable`, and the matching comment in `.github/workflows/site.yml` goes.
+- [x] `.github/workflows/site.yml` gets its GitHub Pages deploy job, and the "no deploy job" comment at its top goes.
 - [ ] The repo goes public. That publishes the committed frames and subtitle excerpts too, which DECISIONS.md allows.
+- [ ] GitHub Pages builds from Actions with the custom domain: `gh api -X POST repos/JoeKarlsson/babel-strip-site/pages -f build_type=workflow`, then `gh api -X PUT repos/JoeKarlsson/babel-strip-site/pages -f cname=babel.joekarlsson.com`, and Enforce HTTPS once the certificate is issued. Then merge the `launch` branch: its first deploy is the launch.
 
 In Cloudflare (the joekarlsson.com zone), before DNS points at Pages:
 - [ ] Security > Bots: Bot Fight Mode, "Block AI bots" and AI Crawl Control don't block search or AI crawlers, and Managed robots.txt is off, so it doesn't add Disallow lines to ours.
