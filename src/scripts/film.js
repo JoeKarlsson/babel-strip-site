@@ -213,7 +213,7 @@ if (slope) {
 		ctx.fillText('Script', left - 22, 14); ctx.fillText('Screen', right - 24, 14);
 		ctx.fillRect(left - 1, top, 2, base - top); ctx.fillRect(right - 1, top, 2, base - top);
 		const line = (g, color, width) => { ctx.beginPath(); ctx.moveTo(left, y(g.script[0])); ctx.lineTo(right, y(g.script[1])); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke(); };
-		for (const g of scripted) if (g !== self && g !== slopeHot) line(g, '#c9c9c9', 1);
+		for (const g of scripted) if (g !== self && g !== slopeHot) line(g, '#8a8a8a', 1); // 3.45:1 on paper: the other films' lines are content (WCAG 1.4.11)
 		if (slopeHot && slopeHot !== self) line(slopeHot, css('--muted'), 2.5);
 		line(self, css('--ink'), 4);
 		ctx.font = '800 15px "Bricolage Grotesque"'; ctx.fillStyle = css('--ink');

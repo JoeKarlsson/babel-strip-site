@@ -47,3 +47,10 @@ table.dec .mb { display: inline-block; vertical-align: middle; margin-right: 8px
 .legend i.soft { opacity: 0.35; }
 .legend i.bg-grey2 { background: #8a8a8a; }
 .chart .axis-title { font-weight: 800; font-size: 13px; }
+
+/* each chart's numbers as a table, closed until asked for */
+details.data { margin-top: 14px; }
+details.data summary { cursor: pointer; font-weight: 700; width: fit-content; }
+details.data summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+details.data .tablewrap { max-height: 60vh; overflow: auto; margin-top: 10px; }
+details.data table.dec td:not(.n) { white-space: normal; }

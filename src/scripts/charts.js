@@ -9,6 +9,8 @@ export function showTip(html, x, y) {
 	tip.style.translate = `${Math.min(x + 14, innerWidth - tip.offsetWidth - 8)}px ${y + 16 + tip.offsetHeight > innerHeight ? y - tip.offsetHeight - 10 : y + 16}px`;
 }
 export const hideTip = () => { tip.style.display = 'none'; };
+// Esc dismisses the tip without moving the pointer (WCAG 1.4.13)
+addEventListener('keydown', (e) => { if (e.key === 'Escape') hideTip(); });
 /** A film's tip: its still, title, year and share; `more` adds a line */
 export const filmTip = (f, more = `${pct(f.share)} not in English`) =>
 	`${f.backdrop ? `<img src="${stillUrl(f, 400)}" width="1280" height="720" alt="">` : ''}<b>${escapeHtml(f.title)} (${f.year})</b>${more}`;

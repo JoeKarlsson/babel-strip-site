@@ -41,7 +41,7 @@ const charts = {
 	},
 	'c-cer'(W) {
 		// each mostly-foreign nominee's still over its ceremony, with a line down to it (placeStills); the stills shrink
-		// until the crowded 2020s stack at most MAX_ROWS high
+		// until the crowded 2020s stack at most MAX_ROWS high; at 84 px wide or less, the 200 px still covers a 2x screen
 		const cs = D.ceremonies, first = cs[0].c, col = W / cs.length, x = (c) => (c - first) * col + col / 2;
 		const { rules, recruiting } = D.academy, rx = x(recruiting) - col / 2;
 		const MAX_ROWS = 4, MIN_WIDTH = W < 500 ? 30 : 44;
@@ -64,7 +64,7 @@ const charts = {
 			const y = base - (row + 1) * (th + 6) + 2;
 			b += `<line x1="${left + tw / 2}" x2="${x(c)}" y1="${y + th}" y2="${base}" stroke="${INK}" stroke-width="1"/>`;
 			const lines = [`${c} ceremony: ${pct(f.s)} not in English${f.won ? ', won' : ''}`];
-			b += f.backdrop ? `<image href="${stillUrl(f, 400)}" x="${left}" y="${y}" width="${tw}" height="${th}" preserveAspectRatio="xMidYMid slice"${mark(f.t, lines, f.slug)}/>` : `<rect x="${left}" y="${y}" width="${tw}" height="${th}" fill="${INK}"${mark(f.t, lines, f.slug)}/>`;
+			b += f.backdrop ? `<image href="${stillUrl(f, 200)}" x="${left}" y="${y}" width="${tw}" height="${th}" preserveAspectRatio="xMidYMid slice"${mark(f.t, lines, f.slug)}/>` : `<rect x="${left}" y="${y}" width="${tw}" height="${th}" fill="${INK}"${mark(f.t, lines, f.slug)}/>`;
 			b += `<rect x="${left}" y="${y}" width="${tw}" height="${th}" fill="none" stroke="${INK}" stroke-width="2" pointer-events="none"/>`;
 		}
 		return svg(W, H, b);
@@ -180,6 +180,29 @@ const charts = {
 	},
 };
 
+// Each chart's numbers as a table, built when its "As a table" opens, so keyboard and screen-reader readers get what
+// the marks and hover cards show (WCAG 1.1.1) without 1,300 extra Tab stops or a heavier page
+const film = (t, y, slug) => `<a href="${filmPath(slug)}">${esc(t)} (${y})</a>`;
+const num = (v) => `<td class="n">${v}</td>`;
+const tables = {
+	'c-year': () => [['Film', 'Not in English'], [...D.dots].sort((a, b) => a.y - b.y || a.t.localeCompare(b.t)).map((d) => [film(d.t, d.y, d.slug), num(pct(d.s))])],
+	'c-cer': () => [['Ceremony', 'Nominees', 'Mostly not in English'], D.ceremonies.filter((c) => c.foreign.length).map((c) => [c.c, num(c.n), c.foreign.map((f) => `${film(f.t, c.c - 1, f.slug)}, ${pct(f.s)}${f.won ? ', won' : ''}`).join('; ')])],
+	'c-imdb': () => [['Film', 'Language IMDb lists', 'Heard'], [...D.listed].sort((a, b) => b.sec - a.sec).map((l) => [film(l.t, l.y, l.slug), esc(l.lang), num(l.sec ? mins(l.sec / 60) : 'never')])],
+	'c-page': () => [['Film', 'In the script', 'On screen'], D.scripts.map((f) => [film(f.t, f.y, f.slug), num(pct(f.p)), num(pct(f.m))])],
+	'c-pos': () => [['Part of the film', 'Share of its non-English talk'], D.position.map((v, i) => [`${i * 5}–${i * 5 + 5}%`, num(pct(v))])],
+	'c-lang': () => [['Language', '1970–1989', '1990–2009', '2010–2025', 'Total'], D.languages.map((l) => [esc(l.name), ...l.eras.map((m) => num(mins(m))), num(mins(l.total))])],
+	'c-conc': () => [['Film', 'Minutes not in English'], D.minutes.map((f) => [film(f.t, f.y, f.slug), num(mins(f.min))])],
+	'c-genre': () => [['Genre', 'Films', 'Not in English'], D.genres.map((g) => [`<a href="${g.path}">${esc(g.name)}</a>`, num(g.n), num(pct(g.share))])],
+	'c-dir': () => [['Director', 'Not in English', 'Films'], D.directors.map((d) => [`<a href="${d.path}">${esc(d.name)}</a>`, num(pct(d.share)), d.films.map((f) => `${film(f.t, f.y, f.slug)}, ${pct(f.s)}`).join('; ')])],
+};
+for (const details of document.querySelectorAll('details.data')) {
+	details.addEventListener('toggle', () => {
+		if (!details.open || details.querySelector('table')) return;
+		const [head, rows] = tables[details.dataset.for]();
+		details.insertAdjacentHTML('beforeend', `<div class="tablewrap"><table class="dec"><thead><tr>${head.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(([first, ...rest]) => `<tr><th scope="row">${first}</th>${rest.map((c) => c.startsWith('<td') ? c : `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
+	});
+}
+
 for (const [id, draw] of Object.entries(charts)) {
 	const el = document.getElementById(id);
 	watchSize(el, () => { el.innerHTML = draw(Math.round(el.clientWidth)); });
@@ -220,13 +243,28 @@ function show(el, x, y) {
 	place(f ? card : tip, x, y);
 }
 function hide() { shown = null; tip.style.display = 'none'; card.style.display = 'none'; }
+// Esc dismisses the card without moving the pointer (WCAG 1.4.13)
+addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
 document.addEventListener('pointermove', (e) => {
-	if (e.pointerType !== 'mouse') return;
+	if (e.pointerType === 'touch') return;
 	const el = e.target.closest?.('[data-tip]');
 	el ? show(el, e.clientX, e.clientY) : hide();
 });
+/** On a coarse pointer, the chart mark nearest the tap within 12 px: most marks are under the 24 px a finger needs */
+function nearestMark(e) {
+	const chart = matchMedia('(pointer: coarse)').matches && e.target.closest?.('.chart');
+	if (!chart) return null;
+	let best = null, distance = 12;
+	for (const el of chart.querySelectorAll('[data-tip]')) {
+		const r = el.getBoundingClientRect();
+		if (r.width < 2) continue; // a sliver in "Where the minutes are" is too thin to aim at
+		const d = Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom));
+		if (d < distance) { distance = d; best = el; }
+	}
+	return best;
+}
 document.addEventListener('click', (e) => {
-	const el = e.target.closest?.('[data-tip]');
+	const el = e.target.closest?.('[data-tip]') ?? nearestMark(e);
 	if (!el) return hide();
 	if (el.dataset.slug && (shown === el || matchMedia('(hover: hover)').matches)) location.href = filmPath(el.dataset.slug);
 	else show(el, e.clientX, e.clientY);

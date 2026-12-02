@@ -122,6 +122,7 @@ h2.sec { font-weight: 800; font-size: clamp(28px, 3vw, 40px); margin: 44px 0 6px
 .film-key .small { font-weight: 400; }
 .lrow .nmb { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font: inherit; }
 .lrow button.nmb:hover, .lrow button.nmb:focus-visible { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.lrow button.nmb:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .lrow .stepnote:empty { display: none; }
 
 .saxis { position: relative; height: 44px; border: 2px solid var(--ink); background: var(--paper); margin: 0 0 12px; }
