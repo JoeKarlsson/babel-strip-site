@@ -22,7 +22,7 @@ export const ERAS = [[1970, 1989, 'e1'], [1990, 2009, 'e2'], [2010, 2025, 'e3']]
 export const eraOf = (year) => ERAS.find(([first, last]) => year >= first && year <= last);
 
 /** The widths scripts/build-stills.mjs writes each film's still at */
-export const STILL_WIDTHS = [400, 800, 1280];
+export const STILL_WIDTHS = [200, 400, 800, 1280];
 
 /** A film's still, served from this site, at one of STILL_WIDTHS; '' for a film TMDB has no still for */
 export const stillUrl = (film, width = 800) => film.backdrop ? `/stills/${film.id}-${width}.webp` : '';
