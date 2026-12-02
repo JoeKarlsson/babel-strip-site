@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { imdbCodes, numbersOf, placeStills, positionOf, runsOf } from '../src/lib/numbers.mjs';
+import { imdbCodes, numbersOf, placeStills, positionOf, runsOf, shortName } from '../src/lib/numbers.mjs';
 
 test('positionOf spreads non-English talk over the runtime and keeps a window that runs past the end', () => {
 	// 100 s film, 4 bins: 10 s of French in the first quarter, 10 s of Korean from 95 s to 105 s (past the end)
@@ -42,4 +42,13 @@ test('placeStills keeps stills in a row apart, on their side of the 2016 line, a
 		}
 		if (width >= 280) for (const p of placed) assert.ok(p.c >= 2016 ? p.left > lineX : p.left + tw < lineX, `width ${width}: ${p.c} crosses the line`);
 	}
+});
+
+test('shortName cuts given names to initials past the limit, keeps particles and short names, and handles other scripts', () => {
+	assert.equal(shortName('Francis Ford Coppola', 15), 'F. F. Coppola');
+	assert.equal(shortName('Alejandro G. Iñárritu', 15), 'A. G. Iñárritu');
+	assert.equal(shortName('Guillermo del Toro', 15), 'G. del Toro');
+	assert.equal(shortName('Ang Lee', 15), 'Ang Lee');
+	assert.equal(shortName('Андрей Арсеньевич Тарковский', 15), 'А. А. Тарковский');
+	assert.equal(shortName('Élodie Ñúñez-Martín', 15), 'É. Ñúñez-Martín');
 });

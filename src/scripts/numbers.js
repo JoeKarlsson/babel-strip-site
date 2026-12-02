@@ -3,7 +3,7 @@
 import { css, drawStrip, watchSize } from './strip.js';
 import { loadFilmIndex } from './film-index.js';
 import { setWidths } from './widths.js';
-import { placeStills } from '../lib/numbers.mjs';
+import { placeStills, shortName } from '../lib/numbers.mjs';
 import { escapeHtml as esc, filmPath, pct, stillUrl } from '../lib/format.mjs';
 import { langName } from '../lib/languages.mjs';
 import { awardsHtml } from '../lib/awards.mjs';
@@ -49,7 +49,7 @@ const charts = {
 		let fit = layout(Math.round(Math.max(48, Math.min(84, col * 2.6))));
 		while (fit.rows > MAX_ROWS && fit.tw > MIN_WIDTH) fit = layout(Math.max(MIN_WIDTH, fit.tw - 4));
 		const { tw, placed } = fit, th = Math.round(tw * 9 / 16);
-		const top = 26, base = top + fit.rows * (th + 6), H = base + 66;
+		const top = 26, base = top + fit.rows * (th + 6), H = base + 72; // room under the band for the label of a box too narrow to hold it
 		let b = `<line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="${INK}" stroke-width="2"/>`;
 		// the first and last ceremonies and the decades between, each kept only if it doesn't crowd the one before
 		const years = [];
@@ -57,7 +57,7 @@ const charts = {
 		b += years.map((c) => tick(x(c), base + 18, c, c === first ? 'start' : c === cs.at(-1).c ? 'end' : 'middle')).join('');
 		b += rules.map(([a, z, l]) => {
 			const left = x(a) - col / 2 + 1, w = (z - a + 1) * col - 2;
-			return `<rect x="${left}" y="${base + 28}" width="${w}" height="22" fill="${PAPER}" stroke="${INK}" stroke-width="2"${mark(`Ceremonies ${a}–${z}`, [`Best Picture nominated ${l === '5 to 10' ? '5 to 10 films' : l.startsWith('5') ? '5 films' : '10 films'} a year`])}/>${w > 40 ? `<text class="lab" x="${left + 6}" y="${base + 44}" pointer-events="none">${l}</text>` : ''}`;
+			return `<rect x="${left}" y="${base + 28}" width="${w}" height="22" fill="${PAPER}" stroke="${INK}" stroke-width="2"${mark(`Ceremonies ${a}–${z}`, [`Best Picture nominated ${l === '5 to 10' ? '5 to 10 films' : l.startsWith('5') ? '5 films' : '10 films'} a year`])}/>${w > 40 ? `<text class="lab" x="${left + 6}" y="${base + 44}" pointer-events="none">${l}</text>` : `<text class="lab" x="${left + w / 2}" y="${base + 66}" text-anchor="middle" pointer-events="none">${l}</text>`}`;
 		}).join('');
 		b += `<line x1="${rx}" x2="${rx}" y1="${top - 14}" y2="${base}" stroke="${INK}" stroke-width="2" stroke-dasharray="5 4"/><text class="lab" x="${rx - 6}" y="${top - 4}" text-anchor="end">${W < 500 ? '2016: recruiting abroad' : '2016: the Academy starts recruiting abroad'}</text>`;
 		for (const { f, c, left, row } of placed) {
@@ -73,10 +73,10 @@ const charts = {
 		const cs = D.ceremonies, col = W / cs.length, x = (c) => (c - cs[0].c) * col + col / 2, h = 120, y = (v) => h - 20 - v / 0.25 * (h - 50), pts = D.academy.international;
 		const first = pts[0][0], narrow = x(first) < 260;
 		let s = `<text class="lab" x="${narrow ? 0 : x(first) - 12}" y="${narrow ? 14 : y(0.1)}" text-anchor="${narrow ? 'start' : 'end'}">${narrow ? 'Academy members from abroad' : 'International members of the Academy'}</text>`;
-		if (!narrow) s += tick(x(first) - 12, y(0.1) + 18, 'not published before 2016', 'end');
+		s += narrow ? tick(0, 30, 'not published before 2016') : tick(x(first) - 12, y(0.1) + 18, 'not published before 2016', 'end');
 		s += grid(x(first), W, y(0), y(0)) + `<polyline fill="none" stroke="${INK}" stroke-width="2" points="${pts.map(([c, v]) => `${x(c)},${y(v)}`).join(' ')}"/>`;
 		s += pts.map(([c, v], i) => `<circle cx="${x(c)}" cy="${y(v)}" r="5" fill="${INK}" stroke="${PAPER}" stroke-width="2"${mark(String(c), [`${Math.round(v * 100)}% of members`])}/>`
-			+ ((narrow ? i === pts.length - 1 : i === 0 || i === 2 || i === pts.length - 1) ? tick(x(c), y(v) - 10, `${Math.round(v * 100)}%`, 'middle') : '')).join('');
+			+ ((narrow ? i === 0 || i === pts.length - 1 : i === 0 || i === 2 || i === pts.length - 1) ? tick(x(c), y(v) - 10, `${Math.round(v * 100)}%`, 'middle') : '')).join('');
 		return svg(W, h, s);
 	},
 	'c-imdb'(W) {
@@ -94,12 +94,12 @@ const charts = {
 		return svg(W, yy, b);
 	},
 	'c-page'(W) {
-		const H = Math.round(Math.min(W, 380)), L = 44, B = 30, T = 8, R = 10;
+		const H = Math.round(Math.min(W, 380)), L = 44, B = 30, T = 24, R = 10;
 		const x = (v) => L + sq(Math.min(v, 0.1)) / sq(0.1) * (W - L - R), y = (v) => H - B - sq(v) * (H - B - T);
 		let b = [0, 0.01, 0.05, 0.1].map((t) => grid(x(t), x(t), T, H - B) + tick(x(t), H - B + 16, label(t), 'middle')).join('');
 		b += SHARE_TICKS.map((t) => grid(L, W - R, y(t), y(t)) + tick(L - 6, y(t) + 4, label(t), 'end')).join('');
-		b += `<polyline fill="none" stroke="${INK}" stroke-width="2" stroke-dasharray="6 5" points="${Array.from({ length: 21 }, (_, i) => `${x(i / 200)},${y(i / 200)}`).join(' ')}"/>${tick(x(0.1), y(0.1) + 18, 'same on page and screen', 'end')}`;
-		b += `<text class="lab" x="${W - R}" y="${H - 2}" text-anchor="end">In the script →</text><text class="lab" x="${L + 6}" y="${T + 12}">On screen ↑</text>`;
+		b += `<polyline fill="none" stroke="${INK}" stroke-width="2" stroke-dasharray="6 5" points="${Array.from({ length: 21 }, (_, i) => `${x(i / 200)},${y(i / 200)}`).join(' ')}"/>`;
+		b += `<text class="lab" x="${W - R}" y="${H - 2}" text-anchor="end">In the script →</text><text class="axis-title" x="0" y="12">On screen ↑</text>`;
 		b += [...D.scripts].sort((a, z) => a.committed - z.committed).map((f) => `<circle cx="${x(f.p)}" cy="${y(f.m)}" r="5" fill="${f.committed ? INK : PAPER}" stroke="${f.committed ? PAPER : INK}" stroke-width="1.5"${mark(`${f.t} (${f.y})`, [`Script ${pct(f.p)}, screen ${pct(f.m)}`], f.slug)}/>`).join('');
 		return svg(W, H, b);
 	},
@@ -114,7 +114,7 @@ const charts = {
 		return svg(W, H, b);
 	},
 	'c-lang'(W) {
-		const top = D.languages.slice(0, 14), rest = D.languages.slice(14), L = W < 600 ? 104 : 150, rh = 24;
+		const top = D.languages.slice(0, 14), rest = D.languages.slice(14), L = 150, rh = 24;
 		const rows = [...top, { name: `${rest.length} more`, eras: [0, 1, 2].map((i) => rest.reduce((s, l) => s + l.eras[i], 0)), total: rest.reduce((s, l) => s + l.total, 0) }];
 		const max = Math.max(...rows.map((l) => l.total)), x = (m) => m / max * (W - L - 70);
 		let b = '';
@@ -157,11 +157,11 @@ const charts = {
 		}).join(''));
 	},
 	'c-dir'(W) {
-		const L = W < 500 ? 130 : 180, rh = 22, x = (s) => L + sq(s) * (W - L - 10), H = D.directors.length * rh + 44, keep = L < 180 ? 16 : 24;
-		let b = SHARE_TICKS.filter((s) => W >= 500 || s !== 0.05).map((s) => grid(x(s), x(s), 0, H - 42) + tick(x(s), H - 26, label(s), 'middle')).join('');
+		const L = W < 500 ? 130 : 180, rh = 22, x = (s) => L + sq(s) * (W - L - 10), H = D.directors.length * rh + 44, keep = L < 180 ? 15 : 24;
+		let b = SHARE_TICKS.filter((s) => W >= 500 || ![0.01, 0.05].includes(s)).map((s) => grid(x(s), x(s), 0, H - 42) + tick(x(s), H - 26, label(s), s === 1 ? 'end' : 'middle')).join('');
 		b += `<text class="axis-title" x="${W - 10}" y="${H - 4}" text-anchor="end">Share of the film's talk not in English →</text>`;
 		D.directors.forEach((d, i) => {
-			const yy = i * rh + 11, name = d.name.length > keep ? `${d.name.slice(0, keep - 1)}…` : d.name;
+			const yy = i * rh + 11, name = shortName(d.name, keep);
 			b += `<text x="0" y="${yy + 5}" class="lab">${esc(name)}</text>${grid(L, W - 10, yy, yy)}`;
 			b += d.films.map((f) => `<circle cx="${x(f.s)}" cy="${yy}" r="6" fill="${ERA[eraOf(f.y)]}" stroke="${INK}" stroke-width="2"${mark(`${f.t} (${f.y})`, [d.name, `${pct(f.s)} not in English`], f.slug)}/>`).join('');
 		});
@@ -228,10 +228,11 @@ function fillCard(f, line) {
 	drawStrip(strip, f, strip.clientWidth, 22, index.maxMinutes);
 }
 let shown = null;
-/** Next to the pointer, flipped above or left when it would leave the screen */
+/** Next to the pointer, flipped above or left when it would leave the screen; never over the point itself, so a second tap can land on it */
 function place(el, x, y) {
-	const w = el.offsetWidth, h = el.offsetHeight;
-	el.style.translate = `${Math.max(8, x + 16 + w > innerWidth ? x - w - 16 : x + 16)}px ${Math.max(8, y + 16 + h > innerHeight ? y - h - 16 : y + 16)}px`;
+	const w = el.offsetWidth, h = el.offsetHeight, below = innerHeight - y - 16, above = y - 16;
+	const top = h <= below ? y + 16 : h <= above ? y - h - 16 : below >= above ? y + 16 : Math.max(8, y - h - 16);
+	el.style.translate = `${Math.max(8, x + 16 + w > innerWidth ? x - w - 16 : x + 16)}px ${top}px`;
 }
 function show(el, x, y) {
 	const f = el.dataset.slug && index?.films[el.dataset.slug];

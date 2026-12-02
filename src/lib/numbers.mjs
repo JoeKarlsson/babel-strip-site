@@ -18,8 +18,8 @@ export const NOMINEE_RULES = [[1971, 2009, '5 nominees a year'], [2010, 2011, '1
 /** The ceremony the Academy started recruiting members abroad (its A2020 push, announced January 2016) */
 export const RECRUITING_FROM = 2016;
 
-export const DECADES = ['1970s', '1980s', '1990s', '2000s', '2010s', '2020-25'];
-export const decadeOf = (year) => year >= 2020 ? '2020-25' : `${Math.floor(year / 10) * 10}s`;
+export const DECADES = ['1970s', '1980s', '1990s', '2000s', '2010s', '2020–25'];
+export const decadeOf = (year) => year >= 2020 ? '2020–25' : `${Math.floor(year / 10) * 10}s`;
 const POSITION_BINS = 20;
 const ONE_MINUTE = 60;
 
@@ -143,4 +143,14 @@ export function numbersOf(films, windowsOf, trust) {
 			card(allForeign, `${Math.round(allForeign.share * 100)}%`, '', 'not in English'),
 		],
 	};
+}
+
+/**
+ * A name of more than `keep` characters with its given names cut to initials, so a chart's label column fits it:
+ * 'Francis Ford Coppola' -> 'F. F. Coppola'. Lower-case particles stay whole: 'Guillermo del Toro' -> 'G. del Toro'.
+ */
+export function shortName(name, keep) {
+	if (name.length <= keep) return name;
+	const words = name.split(' ');
+	return [...words.slice(0, -1).map((word) => /^\p{Lu}/u.test(word) ? `${[...word][0]}.` : word), words.at(-1)].join(' ');
 }
