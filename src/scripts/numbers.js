@@ -199,7 +199,7 @@ for (const details of document.querySelectorAll('details.data')) {
 	details.addEventListener('toggle', () => {
 		if (!details.open || details.querySelector('table')) return;
 		const [head, rows] = tables[details.dataset.for]();
-		details.insertAdjacentHTML('beforeend', `<div class="tablewrap"><table class="dec"><thead><tr>${head.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(([first, ...rest]) => `<tr><th scope="row">${first}</th>${rest.map((c) => c.startsWith('<td') ? c : `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
+		details.insertAdjacentHTML('beforeend', `<div class="tablewrap" tabindex="0" role="region" aria-label="${esc(details.closest('.box').querySelector('h2').textContent)}, as a table"><table class="dec"><thead><tr>${head.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(([first, ...rest]) => `<tr><th scope="row">${first}</th>${rest.map((c) => c.startsWith('<td') ? c : `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
 	});
 }
 

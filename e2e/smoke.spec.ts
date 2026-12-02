@@ -339,3 +339,21 @@ test("hovering along a film's strip doesn't shift the page as captions change", 
 	for (let pass = 0; pass < 2; pass++) for (let x = 0.02; x < 0.98; x += 0.02) await page.mouse.move(box.x + box.width * (pass ? 1 - x : x), box.y + box.height / 2);
 	expect(await page.evaluate(() => window.__shifts.reduce((a, b) => a + b, 0))).toBeLessThanOrEqual(0.02);
 });
+
+test("every numbers chart opens as a table of its figures, and Esc closes the hover card", async ({ page, isMobile }) => {
+	await page.goto('/numbers/');
+	const folds = page.locator('details.data');
+	const count = await folds.count();
+	expect(count).toBeGreaterThan(5);
+	for (let i = 0; i < count; i++) {
+		const fold = folds.nth(i);
+		await fold.locator('summary').click();
+		await expect(fold.locator('table tbody tr').first()).toBeVisible();
+		await expect(fold.locator('.tablewrap')).toHaveAttribute('tabindex', '0');
+	}
+	if (isMobile) return;
+	await page.locator('#c-year [data-slug]').first().hover();
+	await expect(page.locator('.hc')).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(page.locator('.hc')).toBeHidden();
+});
