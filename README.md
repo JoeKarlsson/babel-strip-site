@@ -62,7 +62,8 @@ On the live site, after the first deploy:
 - [ ] Load and scroll `/genres/drama/` once on a real iPhone (322 stills; Playwright's WebKit can't show a tab's memory limit).
 - [x] `/films/babel-2006` (no slash) redirects with a 301 to `/films/babel-2006/`.
 - [x] Purge Cloudflare's cache for `/robots.txt`, then `curl -sI -A 'OAI-SearchBot/1.3'`, `Claude-SearchBot`, `PerplexityBot` and `ChatGPT-User` each get a 200, the same as a browser.
-- [ ] Add the site to Search Console and Bing Webmaster Tools, submit the sitemap, and add `babel.joekarlsson.com` to Plausible.
+- [x] Search Console: the `joekarlsson.com` Domain property covers the subdomain; `https://babel.joekarlsson.com/sitemap.xml` is submitted (469 pages found). `babel.joekarlsson.com` is in Plausible and records visits.
+- [ ] Bing Webmaster Tools: add the site (it can import it from Search Console).
 
 ## Credits
 
