@@ -141,3 +141,9 @@ test('every page but the privacy page and the 404 carries JSON-LD whose url is i
 		for (const item of data.mainEntity.itemListElement) assert.ok(links.has(item.url), `${path}: lists ${item.url} but doesn't link it`);
 	}
 });
+
+test('every genre, director and year page carries the strip key for its wall and cards', () => {
+	const groups = pages.filter(({ path }) => /^\/(genres|directors|years)\/[^/]+\/$/.test(path));
+	assert.ok(groups.length > 50, `${groups.length} group pages`);
+	for (const { path, html } of groups) assert.match(html, /class="film-key"[^]*No one talking/, `${path}: no strip key`);
+});

@@ -357,3 +357,18 @@ test("every numbers chart opens as a table of its figures, and Esc closes the ho
 	await page.keyboard.press('Escape');
 	await expect(page.locator('.hc')).toBeHidden();
 });
+
+test("a film page's year scatter labels its decades under the dots", async ({ page }) => {
+	await page.goto('/films/parasite-2019/');
+	const among = page.locator('canvas[data-v=among]');
+	await among.scrollIntoViewIfNeeded();
+	await expect.poll(() => among.evaluate((c) => {
+		// the decade labels' rows: 12 to 4 px above the bottom, below the 0% row of dots
+		const ctx = c.getContext('2d'), px = c.height / c.clientHeight;
+		const { data } = ctx.getImageData(0, Math.round(c.height - 12 * px), c.width, Math.round(8 * px));
+		let dark = 0;
+		// opaque and dark: a canvas not drawn yet is transparent black, which would pass
+		for (let i = 0; i < data.length; i += 4) if (data[i + 3] === 255 && data[i] + data[i + 1] + data[i + 2] < 300) dark++;
+		return dark;
+	})).toBeGreaterThan(50);
+});

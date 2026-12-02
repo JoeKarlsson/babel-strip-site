@@ -376,7 +376,7 @@ footer .reel canvas { height: 40px; }
 .gnav { display: flex; gap: 22px; font-weight: 700; font-size: 17px; }
 .gnav a { padding-block: 10px; }
 .gnav a[aria-current] { text-decoration-thickness: 3px; text-underline-offset: 6px; font-weight: 800; }
-.ynav { display: flex; justify-content: space-between; margin: 4px 0 0; font-weight: 800; }
+.ynav { display: flex; justify-content: space-between; margin: 0 0 8px; font-weight: 800; }
 .ynav a { text-decoration: none; border: var(--rule); padding: 4px 14px; }
 .ynav a:hover, .ynav a:focus-visible { background: var(--e3); }
 .ghead h1 { font-weight: 800; font-size: clamp(40px, 6.2vw, 92px); line-height: 0.98; margin: 12px 0 14px; overflow-wrap: break-word; }
@@ -432,6 +432,10 @@ footer .reel canvas { height: 40px; }
   .raxis, .rrows a { grid-template-columns: minmax(0, 120px) minmax(0, 1fr) 52px; gap: 8px; }
   .rrows b { font-size: 16px; }
   .rrows .pc { font-size: 16px; }
+  .fcards.capped > li:nth-child(n + 25) { display: none; } /* CAPPED_CARDS in scripts/groups.js */
+  .more-cards { margin: 16px 0 0; width: 100%; min-height: 44px; }
+  /* a finger's 44 px on the group pages' controls */
+  .links a, .sortby button, .ynav a { min-height: 44px; display: inline-flex; align-items: center; }
 }
 
 /* prize marks: Best Picture and Cannes's top prize */
