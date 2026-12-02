@@ -2,6 +2,10 @@
 
 Joe's verdicts on the site's design, newest first. Each one stands until he changes it.
 
+## 2026-12-02: Genres, Directors and Years are reached from Every film
+
+- Of three ways to make the group pages easier to find (a "Browse" link in the top bar, all three in the top bar, or the group pages' own Genres, Directors, Years row on Every film), Joe picked C: Every film gets that row, with "All films" first, and the top bar stays Films, Numbers, How it works. All three in the top bar ran off a phone's screen.
+
 ## 2026-12-01: numbers page round 2: richer hover cards, a key for every colour, a clearer ceremony chart
 
 - Hover should show more than the name: "having a picture or a screenshot or the movie poster" and "more detailed information". Clicking through to the film page is good.

@@ -1,6 +1,7 @@
 ---
 // A genre's, director's or year's page (DECISIONS.md, 1A): the group's own wall of strips, its films as cards that sort,
 // and links to the groups around it
+import BrowseNav from './BrowseNav.astro';
 import FilmCards from './FilmCards.astro';
 import { films } from '../lib/film-index.mjs';
 import { groupShare } from '../lib/groups.mjs';
@@ -13,12 +14,11 @@ import { pct } from '../lib/format.mjs';
  * more: [{ heading, links: [{ href, label, note, current }] }]
  */
 const { kind, group, heading, line, nav, more } = Astro.props;
-const sections = [['genres', 'Genres'], ['directors', 'Directors'], ['years', 'Years']];
 // a row's height by how many films: a big genre's wall stays near a screen tall
 const density = group.films.length <= 24 ? 'rows-l' : group.films.length <= 80 ? 'rows-m' : 'rows-s';
 ---
 <div class="ghead">
-	<nav class="gnav" aria-label="Browse by">{sections.map(([slug, label]) => <a href={`/${slug}/`} aria-current={slug === kind ? 'true' : undefined}>{label}</a>)}</nav>
+	<BrowseNav current={kind} />
 	{nav && <p class="ynav">{nav[0] ? <a href={nav[0].href} rel="prev">{nav[0].label}</a> : <span></span>}{nav[1] && <a href={nav[1].href} rel="next">{nav[1].label}</a>}</p>}
 	<h1>{heading}</h1>
 	<p class="gline">{group.films.length} films. <strong>{pct(group.share)}</strong> of their talk isn't in English; {pct(groupShare(films))} across all 351. {line}</p>

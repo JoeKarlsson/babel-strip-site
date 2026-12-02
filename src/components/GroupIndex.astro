@@ -1,14 +1,14 @@
 ---
 // The Genres, Directors and Years pages (DECISIONS.md, 2B): one row per group, its films as dots on one share line,
 // the group's own share as a bar; scripts/groups.js draws them
+import BrowseNav from './BrowseNav.astro';
 import { pct } from '../lib/format.mjs';
 
 /** kind: 'genres' | 'directors' | 'years'; groups: [{ name, films, share, href }] */
 const { kind, heading, lede, groups } = Astro.props;
-const sections = [['genres', 'Genres'], ['directors', 'Directors'], ['years', 'Years']];
 ---
 <div class="ghead">
-	<nav class="gnav" aria-label="Browse by">{sections.map(([slug, label]) => <a href={`/${slug}/`} aria-current={slug === kind ? 'page' : undefined}>{label}</a>)}</nav>
+	<BrowseNav current={kind} page />
 	<h1>{heading}</h1>
 	<p class="gline">{lede}</p>
 </div>
