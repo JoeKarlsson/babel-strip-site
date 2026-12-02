@@ -1,6 +1,6 @@
 // The numbers page's charts: SVG drawn at the chart's own width, redrawn when it changes. Every mark has a hover card
 // and opens its film.
-import { css, drawStrip, nearScreen, watchSize } from './strip.js';
+import { css, drawStrip, watchSize } from './strip.js';
 import { loadFilmIndex } from './film-index.js';
 import { setWidths } from './widths.js';
 import { placeStills, shortName } from '../lib/numbers.mjs';
@@ -49,15 +49,24 @@ const charts = {
 		let fit = layout(Math.round(Math.max(48, Math.min(84, col * 2.6))));
 		while (fit.rows > MAX_ROWS && fit.tw > MIN_WIDTH) fit = layout(Math.max(MIN_WIDTH, fit.tw - 4));
 		const { tw, placed } = fit, th = Math.round(tw * 9 / 16);
-		const top = 26, base = top + fit.rows * (th + 6), H = base + 72; // room under the band for the label of a box too narrow to hold it
+		const top = 26, base = top + fit.rows * (th + 6);
 		let b = `<line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="${INK}" stroke-width="2"/>`;
 		// the first and last ceremonies and the decades between, each kept only if it doesn't crowd the one before
 		const years = [];
 		for (const c of [first, ...cs.map((x) => x.c).filter((c) => c % (W < 500 ? 20 : 10) === 0), cs.at(-1).c]) if (!years.length || x(c) - x(years.at(-1)) > 60) years.push(c);
 		b += years.map((c) => tick(x(c), base + 18, c, c === first ? 'start' : c === cs.at(-1).c ? 'end' : 'middle')).join('');
+		// a label too wide for its box goes under the band, a line lower when it would touch the one before
+		let underEnd = -Infinity, underRow = 0, underRows = 0;
 		b += rules.map(([a, z, l]) => {
-			const left = x(a) - col / 2 + 1, w = (z - a + 1) * col - 2;
-			return `<rect x="${left}" y="${base + 28}" width="${w}" height="22" fill="${PAPER}" stroke="${INK}" stroke-width="2"${mark(`Ceremonies ${a}–${z}`, [`Best Picture nominated ${l === '5 to 10' ? '5 to 10 films' : l.startsWith('5') ? '5 films' : '10 films'} a year`])}/>${w > 40 ? `<text class="lab" x="${left + 6}" y="${base + 44}" pointer-events="none">${l}</text>` : `<text class="lab" x="${left + w / 2}" y="${base + 66}" text-anchor="middle" pointer-events="none">${l}</text>`}`;
+			const left = x(a) - col / 2 + 1, w = (z - a + 1) * col - 2, labelWidth = l.length * 8;
+			let text = `<text class="lab" x="${left + 6}" y="${base + 44}" pointer-events="none">${l}</text>`;
+			if (w <= labelWidth + 12) {
+				const centre = left + w / 2;
+				underRow = centre - labelWidth / 2 < underEnd + 6 ? underRow + 1 : 0;
+				underEnd = centre + labelWidth / 2; underRows = Math.max(underRows, underRow + 1);
+				text = `<text class="lab" x="${centre}" y="${base + 66 + underRow * 16}" text-anchor="middle" pointer-events="none">${l}</text>`;
+			}
+			return `<rect x="${left}" y="${base + 28}" width="${w}" height="22" fill="${PAPER}" stroke="${INK}" stroke-width="2"${mark(`Ceremonies ${a}–${z}`, [`Best Picture nominated ${l === '5 to 10' ? '5 to 10 films' : l.startsWith('5') ? '5 films' : '10 films'} a year`])}/>${text}`;
 		}).join('');
 		b += `<line x1="${rx}" x2="${rx}" y1="${top - 14}" y2="${base}" stroke="${INK}" stroke-width="2" stroke-dasharray="5 4"/><text class="lab" x="${rx - 6}" y="${top - 4}" text-anchor="end">${W < 500 ? '2016: recruiting abroad' : '2016: the Academy starts recruiting abroad'}</text>`;
 		for (const { f, c, left, row } of placed) {
@@ -67,7 +76,7 @@ const charts = {
 			b += f.backdrop ? `<image href="${stillUrl(f, 200)}" x="${left}" y="${y}" width="${tw}" height="${th}" preserveAspectRatio="xMidYMid slice"${mark(f.t, lines, f.slug)}/>` : `<rect x="${left}" y="${y}" width="${tw}" height="${th}" fill="${INK}"${mark(f.t, lines, f.slug)}/>`;
 			b += `<rect x="${left}" y="${y}" width="${tw}" height="${th}" fill="none" stroke="${INK}" stroke-width="2" pointer-events="none"/>`;
 		}
-		return svg(W, H, b);
+		return svg(W, base + 56 + underRows * 16, b);
 	},
 	'c-intl'(W) {
 		const cs = D.ceremonies, col = W / cs.length, x = (c) => (c - cs[0].c) * col + col / 2, h = 120, y = (v) => h - 20 - v / 0.25 * (h - 50), pts = D.academy.international;
@@ -114,13 +123,14 @@ const charts = {
 		return svg(W, H, b);
 	},
 	'c-lang'(W) {
-		const top = D.languages.slice(0, 14), rest = D.languages.slice(14), L = 150, rh = 24;
+		// a narrow chart keeps a short label column, so the bars still have room to differ
+		const top = D.languages.slice(0, 14), rest = D.languages.slice(14), L = W < 400 ? 104 : 150, rh = 24;
 		const rows = [...top, { name: `${rest.length} more`, eras: [0, 1, 2].map((i) => rest.reduce((s, l) => s + l.eras[i], 0)), total: rest.reduce((s, l) => s + l.total, 0) }];
 		const max = Math.max(...rows.map((l) => l.total)), x = (m) => m / max * (W - L - 70);
 		let b = '';
 		rows.forEach((l, r) => {
 			const yy = r * (rh + 6);
-			b += `<text class="lab" x="0" y="${yy + 17}">${esc(l.name)}</text>`;
+			b += `<text class="lab" x="0" y="${yy + 17}">${esc(W < 400 && l.name.startsWith('Not English') ? 'By ear' : l.name)}</text>`;
 			let at = L;
 			l.eras.forEach((m, i) => {
 				if (m <= 0) return;
@@ -158,8 +168,8 @@ const charts = {
 	},
 	'c-dir'(W) {
 		const L = W < 500 ? 130 : 180, rh = 22, x = (s) => L + sq(s) * (W - L - 10), H = D.directors.length * rh + 44, keep = L < 180 ? 15 : 24;
-		let b = SHARE_TICKS.filter((s) => W >= 500 || ![0.01, 0.05].includes(s)).map((s) => grid(x(s), x(s), 0, H - 42) + tick(x(s), H - 26, label(s), s === 1 ? 'end' : 'middle')).join('');
-		b += `<text class="axis-title" x="${W - 10}" y="${H - 4}" text-anchor="end">Share of the film's talk not in English →</text>`;
+		let b = SHARE_TICKS.filter((s) => W >= 500 || ![0.01, 0.05, ...(W < 300 ? [0.25, 0.5] : [])].includes(s)).map((s) => grid(x(s), x(s), 0, H - 42) + tick(x(s), H - 26, label(s), s === 1 ? 'end' : 'middle')).join('');
+		b += `<text class="axis-title" x="${W - 10}" y="${H - 4}" text-anchor="end">${W < 300 ? 'Not in English →' : "Share of the film's talk not in English →"}</text>`;
 		D.directors.forEach((d, i) => {
 			const yy = i * rh + 11, name = shortName(d.name, keep);
 			b += `<text x="0" y="${yy + 5}" class="lab">${esc(name)}</text>${grid(L, W - 10, yy, yy)}`;
@@ -203,11 +213,28 @@ for (const details of document.querySelectorAll('details.data')) {
 	});
 }
 
-// each chart draws as it nears the screen: drawing all twelve at load blocked a phone's main thread for over 100 ms
-for (const [id, draw] of Object.entries(charts)) {
-	const el = document.getElementById(id);
-	nearScreen(el).then(() => watchSize(el, () => { el.innerHTML = draw(Math.round(el.clientWidth)); }));
-}
+// each chart draws in a task of its own, one after another right after load: all twelve in one task blocked a phone's
+// main thread for over 100 ms, and drawing each only as it neared the screen left the page short, so Safari's Back
+// returned to the wrong chart
+// The charts get their height only once drawn, so a browser restoring the scroll on Back (Safari does it before they
+// are) lands thousands of px off. The page remembers which section was on screen and returns to it once they're drawn.
+const SCROLL_KEY = 'numbers-scroll';
+history.scrollRestoration = 'manual';
+addEventListener('pagehide', () => {
+	const boxes = [...document.querySelectorAll('main .box')], i = boxes.findIndex((b) => b.getBoundingClientRect().bottom > 0);
+	if (i >= 0) sessionStorage.setItem(SCROLL_KEY, JSON.stringify({ i, top: boxes[i].getBoundingClientRect().top }));
+});
+const cameBack = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+(async () => {
+	for (const [id, draw] of Object.entries(charts)) {
+		await new Promise((resolve) => setTimeout(resolve));
+		const el = document.getElementById(id);
+		watchSize(el, () => { el.innerHTML = draw(Math.round(el.clientWidth)); });
+	}
+	const saved = cameBack && JSON.parse(sessionStorage.getItem(SCROLL_KEY) ?? 'null');
+	const box = saved && document.querySelectorAll('main .box')[saved.i];
+	if (box) scrollTo({ top: box.getBoundingClientRect().top + scrollY - saved.top, behavior: 'instant' });
+})();
 
 // A film's mark shows the film's card (its still, awards, strip and languages, with what this chart says about it);
 // other marks show the small .tip. A click opens the film. On touch, the first tap shows the card, the second opens it.
