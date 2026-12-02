@@ -1,8 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
 import GroupPage from '../../components/GroupPage.astro';
-import { directors, genrePath, genres, yearPath } from '../../lib/groups.mjs';
+import { directorPath, directors, genrePath, genres, yearPath } from '../../lib/groups.mjs';
 import { pct } from '../../lib/format.mjs';
+import { collectionPage, filmItems } from '../../lib/structured-data.mjs';
 
 export function getStaticPaths() {
 	return directors.map((director) => ({ params: { director: director.slug }, props: { director } }));
@@ -14,8 +15,10 @@ const more = [
 	{ heading: 'Their genres', links: genres.filter((g) => g.films.some((f) => d.films.includes(f))).map((g) => ({ href: genrePath(g.slug), label: g.name, note: String(g.films.filter((f) => d.films.includes(f)).length) })) },
 	{ heading: 'Their years', links: filmYears.map((y) => ({ href: yearPath(y), label: String(y) })) },
 ];
+const title = d.name;
+const description = `${d.name}'s ${d.films.length} Best Picture nominees, minute by minute: ${pct(d.share)} of their dialogue isn't in English.`;
 ---
 
-<Base title={d.name} description={`${d.name}'s ${d.films.length} Best Picture nominees, minute by minute: ${pct(d.share)} of their dialogue isn't in English.`} nav="films">
+<Base title={title} description={description} nav="films" structuredData={collectionPage(Astro.site, directorPath(d.slug), title, description, filmItems(d.films))}>
 	<GroupPage kind="directors" group={d} heading={d.name} line={`Nominated from ${d.films[0].year} to ${d.films.at(-1).year}${wins ? `; ${wins === 1 ? 'one' : wins} won` : ''}.`} more={more} />
 </Base>

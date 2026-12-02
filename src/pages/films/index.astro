@@ -1,4 +1,6 @@
 ---
+import BrowseNav from '../../components/BrowseNav.astro';
+import { collectionPage, filmItems } from '../../lib/structured-data.mjs';
 import Base from '../../layouts/Base.astro';
 import Awards from '../../components/Awards.astro';
 import { films } from '../../lib/film-index.mjs';
@@ -6,11 +8,13 @@ import { ERAS, eraOf, filmPath, pct } from '../../lib/format.mjs';
 import { directorPath, directors, genrePath, genres, yearPath, years } from '../../lib/groups.mjs';
 
 const eras = ERAS.map(([first, last]) => ({ first, last, films: films.filter((f) => f.year >= first && f.year <= last) }));
+const description = "All 351 Best Picture nominees from 1970 to 2025, oldest first, with how much of each one's dialogue isn't in English.";
 ---
 
-<Base title="Every film" description="All 351 Best Picture nominees from 1970 to 2025, oldest first, with how much of each one's dialogue isn't in English." nav="films">
-	<div class="lede"><h1>Every film</h1>
-		<p>All 351 Best Picture nominees from 1970 to 2025, oldest first.</p></div>
+<Base title="Every film" description={description} nav="films" structuredData={collectionPage(Astro.site, '/films/', 'Every film', description, filmItems(films))}>
+	<div class="ghead"><BrowseNav current="films" page />
+		<h1>Every film</h1>
+		<p class="gline">All 351 Best Picture nominees from 1970 to 2025, oldest first.</p></div>
 	<div class="filmlist">
 		{eras.map(({ first, last, films: group }) => (
 			<section>

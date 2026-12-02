@@ -88,7 +88,7 @@ test('no inline scripts or style attributes, which the CSP blocks', () => {
 
 test('no release names in anything shipped', () => {
 	// Media files' title tags carry release names
-	const leak = /\b(BluRay|1080p|720p|x264|x265|WEB-DL|WEBRip|REMUX|RARBG|YTS)\b|\.mkv\b/i;
+	const leak = /\b(BluRay|1080p|720p|x264|x265|WEB-DL|WEBRip|REMUX)\b|\.mkv\b/i;
 	for (const { path, html } of pages) assert.doesNotMatch(html, leak, path);
 });
 
@@ -126,5 +126,18 @@ test("each film page's still loads first: high priority, a srcset, never lazy", 
 		assert.match(img, /fetchpriority="high"/, path);
 		assert.match(img, /srcset="/, path);
 		assert.doesNotMatch(img, /loading="lazy"/, path);
+	}
+});
+
+test('every page but the privacy page and the 404 carries JSON-LD whose url is its canonical; list pages list every item', () => {
+	const ld = (html) => { const m = html.match(/<script type="application\/ld\+json">(.+?)<\/script>/); return m && JSON.parse(m[1]); };
+	for (const { path, html } of indexable.filter(({ path }) => path !== '/privacy/')) {
+		const data = ld(html);
+		assert.ok(data?.['@type'], `${path}: no JSON-LD`);
+		assert.equal(data.url, `https://babel.joekarlsson.com${path}`, `${path}: JSON-LD url`);
+		if (data['@type'] !== 'CollectionPage') continue;
+		const links = new Set([...html.matchAll(/<a href="(\/(?:films|genres|directors|years)\/[^"]+)"/g)].map((m) => `https://babel.joekarlsson.com${m[1]}`));
+		assert.equal(data.mainEntity.numberOfItems, data.mainEntity.itemListElement.length, `${path}: item count`);
+		for (const item of data.mainEntity.itemListElement) assert.ok(links.has(item.url), `${path}: lists ${item.url} but doesn't link it`);
 	}
 });

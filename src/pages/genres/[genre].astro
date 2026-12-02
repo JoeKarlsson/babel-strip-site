@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import GroupPage from '../../components/GroupPage.astro';
 import { directorNames, directorPath, directors, genrePath, genres } from '../../lib/groups.mjs';
 import { pct } from '../../lib/format.mjs';
+import { collectionPage, filmItems } from '../../lib/structured-data.mjs';
 
 export function getStaticPaths() {
 	return genres.map((genre) => ({ params: { genre: genre.slug }, props: { genre } }));
@@ -14,8 +15,10 @@ const more = [
 	{ heading: 'Other genres', links: genres.map((o) => ({ href: genrePath(o.slug), label: o.name, note: pct(o.share), current: o === g })) },
 	{ heading: `Directors with ${g.name} nominees`, links: directors.filter((d) => names.has(d.name)).map((d) => ({ href: directorPath(d.slug), label: d.name })) },
 ];
+const title = `${g.name} nominees`;
+const description = `The ${g.films.length} ${g.name} films nominated for Best Picture from 1970 to 2025: ${pct(g.share)} of their dialogue isn't in English.`;
 ---
 
-<Base title={`${g.name} nominees`} description={`The ${g.films.length} ${g.name} films nominated for Best Picture from 1970 to 2025: ${pct(g.share)} of their dialogue isn't in English.`} nav="films">
+<Base title={title} description={description} nav="films" structuredData={collectionPage(Astro.site, genrePath(g.slug), title, description, filmItems(g.films))}>
 	<GroupPage kind="genres" group={g} heading={g.name} line={`Most: ${most.title}, ${pct(most.share)}.`} more={more} />
 </Base>

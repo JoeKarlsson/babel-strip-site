@@ -11,6 +11,7 @@ import media from '../../data/media.json';
 import { directorPath, directors, genrePath, genres, yearPath } from '../../lib/groups.mjs';
 import FilmCards from '../../components/FilmCards.astro';
 import { awardsOf } from '../../lib/awards.mjs';
+import { website } from '../../lib/structured-data.mjs';
 
 export function getStaticPaths() {
 	return films.map((film) => ({ params: { slug: film.slug }, props: { film } }));
@@ -91,7 +92,7 @@ const description = `${f.title} (${f.year}): ${say} Its language minute by minut
 	name: `${f.title} (${f.year}): the language of every minute`,
 	description,
 	url: new URL(filmPath(f.slug), Astro.site).href,
-	isPartOf: { '@type': 'WebSite', name: 'Babel Strip', url: Astro.site.href },
+	isPartOf: website(Astro.site),
 	about: { '@type': 'Movie', name: f.title, dateCreated: String(f.year), director: f.director.split(', ').map((name) => ({ '@type': 'Person', name })), sameAs: `https://www.imdb.com/title/${f.id}/` },
 }}>
 	<script type="application/json" id="film-data" is:inline set:html={jsonForScriptElement(pageData)} slot="head" />

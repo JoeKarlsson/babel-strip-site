@@ -5,14 +5,23 @@ import Base from '../layouts/Base.astro';
 import '../styles/how.css';
 import { films, jsonForScriptElement } from '../lib/film-index.mjs';
 import { filmPath, pct } from '../lib/format.mjs';
+import { website } from '../lib/structured-data.mjs';
 
 // The walkthrough follows one film, The Godfather Part II, from its audio track to its strip
 const f = films.find((film) => film.id === 'tt0071562');
 const { windows } = JSON.parse(readFileSync(join(process.cwd(), 'src/data/generated/films', `${f.id}.json`), 'utf8'));
 const walkData = { windows, minutes: f.minutes, duration: f.duration };
+const description = "How a minute of film gets its language: find the speech in the audio, have two models name each window, add it up by the minute. Shown on The Godfather Part II.";
 ---
 
-<Base title="How it works" description="How a minute of film gets its language: find the speech in the audio, have two models name each window, add it up by the minute. Shown on The Godfather Part II." nav="how">
+<Base title="How it works" description={description} nav="how" structuredData={{
+	'@type': 'TechArticle',
+	headline: 'How a minute gets its language',
+	description,
+	url: new URL('/how-it-works/', Astro.site).href,
+	isPartOf: website(Astro.site),
+	author: { '@type': 'Person', name: 'Joe Karlsson', url: 'https://www.joekarlsson.com/' },
+}}>
 	<script type="application/json" id="walk-data" is:inline set:html={jsonForScriptElement(walkData)} slot="head" />
 	<div class="how-page">
 		<div class="lede"><h1>How a minute gets its language</h1>
