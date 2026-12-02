@@ -2,6 +2,10 @@
 
 Joe's verdicts on the site's design, newest first. Each one stands until he changes it.
 
+## 2026-12-02: launch now, before Nightingale's piece
+
+- Asked whether to hold the public launch until Nightingale runs the Babel Strip piece on January 22, 2027: "We can launch it now. That's fine." The site goes public on 2026-12-02; the long write-up still waits until mid-February.
+
 ## 2026-12-02: Genres, Directors and Years are reached from Every film
 
 - Of three ways to make the group pages easier to find (a "Browse" link in the top bar, all three in the top bar, or the group pages' own Genres, Directors, Years row on Every film), Joe picked C: Every film gets that row, with "All films" first, and the top bar stays Films, Numbers, How it works. All three in the top bar ran off a phone's screen.
