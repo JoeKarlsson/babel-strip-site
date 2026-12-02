@@ -373,7 +373,8 @@ footer .reel canvas { height: 40px; }
 
 /* genre, director and year pages (DECISIONS.md, 1A) and their index pages (2B) */
 .ghead { margin: 24px 0 18px; }
-.gnav { display: flex; gap: 22px; font-weight: 700; font-size: 17px; }
+.gnav { display: flex; flex-wrap: wrap; gap: 4px 22px; font-weight: 700; font-size: 17px; }
+.gnav a { white-space: nowrap; }
 .gnav a { padding-block: 10px; }
 .gnav a[aria-current] { text-decoration-thickness: 3px; text-underline-offset: 6px; font-weight: 800; }
 .ynav { display: flex; justify-content: space-between; margin: 0 0 8px; font-weight: 800; }
@@ -435,7 +436,7 @@ footer .reel canvas { height: 40px; }
   .fcards.capped > li:nth-child(n + 25) { display: none; } /* CAPPED_CARDS in scripts/groups.js */
   .more-cards { margin: 16px 0 0; width: 100%; min-height: 44px; }
   /* a finger's 44 px on the group pages' controls */
-  .links a, .sortby button, .ynav a { min-height: 44px; display: inline-flex; align-items: center; }
+  .links a, .sortby button, .ynav a, .browse h3 a { min-height: 44px; display: inline-flex; align-items: center; }
 }
 
 /* prize marks: Best Picture and Cannes's top prize */

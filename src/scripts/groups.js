@@ -96,7 +96,7 @@ const ticks = document.querySelector('.raxis .ticks');
 if (ticks) watchSize(ticks, () => {
 	const w = ticks.clientWidth;
 	// a phone's ruler is about 150 px: 0%, 1% and 5% sit too close to print side by side
-	ticks.replaceChildren(...SHARE_TICKS.filter((t) => w >= 300 || [0, 0.25, 1].includes(t)).map((t) => {
+	ticks.replaceChildren(...SHARE_TICKS.filter((t) => w >= 300 || (w >= 160 ? [0, 0.25, 1] : [0, 1]).includes(t)).map((t) => {
 		const span = document.createElement('span');
 		span.textContent = tickLabel(t);
 		span.style.left = xOf(t, w) + 'px';

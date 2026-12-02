@@ -372,3 +372,13 @@ test("a film page's year scatter labels its decades under the dots", async ({ pa
 		return dark;
 	})).toBeGreaterThan(50);
 });
+
+test('Back from a film returns the numbers page to the section that was on screen', async ({ page }) => {
+	await page.goto('/numbers/');
+	const section = page.locator('#by-decade');
+	await section.scrollIntoViewIfNeeded();
+	const before = await section.evaluate((el) => Math.round(el.getBoundingClientRect().top));
+	await page.goto('/films/parasite-2019/');
+	await page.goBack();
+	await expect.poll(() => section.evaluate((el) => Math.round(el.getBoundingClientRect().top))).toBe(before);
+});
