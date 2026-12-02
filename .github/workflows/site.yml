@@ -80,6 +80,13 @@ jobs:
       - name: Outside links
         run: npm run check-links
 
+      # Writes indexnow-hashes.json into dist, so it runs before the artifact is made
+      - name: Pages changed since the live deploy, for IndexNow
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: JoeKarlsson/.github/indexnow/changed@7efbc74c5aad78d4eb293b6f3d3f9f8bacd05e30
+        with:
+          site-dir: dist
+
       # Only main's build is published, and only after every check above has passed
       - name: The built site, for the deploy job
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -105,3 +112,9 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - name: Send changed pages to IndexNow
+        uses: JoeKarlsson/.github/indexnow/submit@7efbc74c5aad78d4eb293b6f3d3f9f8bacd05e30
+        with:
+          host: babel.joekarlsson.com
+          key: 31827ba259d826ed89ea08df54f69233
+          changed-only: 'true'
