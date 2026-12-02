@@ -46,12 +46,12 @@ In the repo, one commit:
 - [x] `public/robots.txt` becomes `User-agent: *`, `Allow: /` and the `Sitemap:` line, with both pre-launch comments gone.
 - [x] `lighthouserc.json` stops skipping `is-crawlable`, and the matching comment in `.github/workflows/site.yml` goes.
 - [x] `.github/workflows/site.yml` gets its GitHub Pages deploy job, and the "no deploy job" comment at its top goes.
-- [ ] The repo goes public. That publishes the committed frames and subtitle excerpts too, which DECISIONS.md allows.
-- [ ] GitHub Pages builds from Actions with the custom domain: `gh api -X POST repos/JoeKarlsson/babel-strip-site/pages -f build_type=workflow`, then `gh api -X PUT repos/JoeKarlsson/babel-strip-site/pages -f cname=babel.joekarlsson.com`, and Enforce HTTPS once the certificate is issued. Then merge the `launch` branch: its first deploy is the launch.
+- [x] The repo goes public. That publishes the committed frames and subtitle excerpts too, which DECISIONS.md allows.
+- [x] GitHub Pages builds from Actions with the custom domain: `gh api -X POST repos/JoeKarlsson/babel-strip-site/pages -f build_type=workflow`, then `gh api -X PUT repos/JoeKarlsson/babel-strip-site/pages -f cname=babel.joekarlsson.com`, and Enforce HTTPS once the certificate is issued. Then merge the `launch` branch: its first deploy is the launch.
 
 In Cloudflare (the joekarlsson.com zone), before DNS points at Pages:
-- [ ] Security > Bots: Bot Fight Mode, "Block AI bots" and AI Crawl Control don't block search or AI crawlers, and Managed robots.txt is off, so it doesn't add Disallow lines to ours.
-- [ ] A Transform Rule sets `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` and `Content-Security-Policy: frame-ancestors 'none'` (a meta CSP can't carry `frame-ancestors`).
+- [x] Security > Bots: Bot Fight Mode, "Block AI bots" and AI Crawl Control don't block search or AI crawlers, and Managed robots.txt is off, so it doesn't add Disallow lines to ours.
+- [x] The zone's HSTS setting sends `Strict-Transport-Security` (with `includeSubDomains`) and `X-Content-Type-Options: nosniff` on every proxied host; the Response Header Transform Rule "babel.joekarlsson.com security headers" adds `Referrer-Policy: strict-origin-when-cross-origin` and `Content-Security-Policy: frame-ancestors 'none'` (a meta CSP can't carry `frame-ancestors`).
 - [ ] `babel.joekarlsson.com` is a proxied CNAME to Pages, with Always Use HTTPS on.
 
 On the live site, after the first deploy:
