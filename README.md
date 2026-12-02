@@ -58,7 +58,7 @@ In Cloudflare (the joekarlsson.com zone), before DNS points at Pages:
 On the live site, after the first deploy:
 - [x] `curl -sSIL https://babel.joekarlsson.com/` shows those headers, and `http://` redirects to `https://`.
 - [x] `/.git/HEAD`, `/.env` and a random path like `/zz-nope/` never serve content: the random path gets the 404 page, and Cloudflare's managed rules answer the first two with a 403 before they reach Pages.
-- [x] `curl -sI --compressed` on the home page, a file in `/_astro/`, a font, a still, a frame and `/data/films.json`: text is Brotli or gzip, `/_astro/` is cached as immutable for a year, HTML is `no-cache` with an ETag (never `no-store`), the unhashed files revalidate, and the protocol is HTTP/2 or newer. Note five TTFB readings (2026-12-02 from Minneapolis: 214, 176, 157, 155, 110 ms).
+- [x] `curl -sI --compressed` on the home page, a file in `/_astro/`, a font, a still, a frame and `/data/films.json`: text is Brotli or gzip, `/_astro/` is cached as immutable for a year, HTML is `no-cache` with an ETag (never `no-store`), the unhashed files revalidate, and the protocol is HTTP/2 or newer. Note five TTFB readings (2026-12-02: 214, 176, 157, 155, 110 ms).
 - [ ] Load and scroll `/genres/drama/` once on a real iPhone (322 stills; Playwright's WebKit can't show a tab's memory limit).
 - [x] `/films/babel-2006` (no slash) redirects with a 301 to `/films/babel-2006/`.
 - [x] Purge Cloudflare's cache for `/robots.txt`, then `curl -sI -A 'OAI-SearchBot/1.3'`, `Claude-SearchBot`, `PerplexityBot` and `ChatGPT-User` each get a 200, the same as a browser.
