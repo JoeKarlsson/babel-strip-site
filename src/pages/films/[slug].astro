@@ -113,7 +113,7 @@ const description = `${f.title} (${f.year}): ${say} Its language minute by minut
 		</div>
 	</section>
 	<h2 class="sec">How much of it is in each language</h2>
-	<p class="small">Of its {f.runtime} minutes, {speechMinutes} have someone talking; the rest is music, action or silence. <span class="say-mouse">Click</span><span class="say-touch">Tap</span> a language to light it up on the strip, and again to step through its scenes.</p>
+	<p class="small">Of its {f.runtime} minutes, {speechMinutes} have someone talking; the rest is music, action or silence. <span class="say-mouse">Click</span><span class="say-touch">Tap</span> a language twice to step through its scenes.</p>
 	<div class="lsort" aria-hidden="true">
 		{segments.map((r) => (
 			<span class={`seg ${fill(r.code)}`} data-code={r.code} data-flex={r.seconds}>{r.label && <span class={`slab ${r.label}`}><b>{r.name}</b>{dur(r.seconds)}, {pct(r.share)}</span>}</span>

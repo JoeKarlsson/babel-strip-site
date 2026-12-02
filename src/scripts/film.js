@@ -165,6 +165,13 @@ const self = index.byId[page.id];
 drawCards(index);
 await document.fonts.load('800 15px "Bricolage Grotesque"');
 
+/** Text with a paper-coloured halo, so a label drawn over dots or lines stays readable */
+function haloText(ctx, text, x, y) {
+	const fill = ctx.fillStyle;
+	ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = css('--paper'); ctx.strokeText(text, x, y);
+	ctx.fillStyle = fill; ctx.fillText(text, x, y);
+}
+
 // Among the nominees (DECISIONS.md, 5C): every nominee by year and share; this film in ink, its year's rivals ringed
 const among = view.querySelector('canvas[data-v=among]');
 const FIRST_YEAR = Math.min(...index.films.map((g) => g.year)), LAST_YEAR = Math.max(...index.films.map((g) => g.year));
@@ -174,7 +181,8 @@ const slotInYear = new Map(), seenInYear = {};
 for (const g of index.films) slotInYear.set(g, (seenInYear[g.year] = (seenInYear[g.year] ?? -1) + 1));
 function drawAmong() {
 	const small = innerWidth < 760, w = among.clientWidth, H = small ? 240 : 300, left = 40, top = 12, base = H - 26, ctx = fit(among, w, H);
-	const x = (g) => left + ((g.year - FIRST_YEAR) / (LAST_YEAR - FIRST_YEAR)) * (w - left - 12) + ((slotInYear.get(g) % 5) - 2) * (small ? 0.8 : 1.6);
+	const xYear = (year) => left + ((year - FIRST_YEAR) / (LAST_YEAR - FIRST_YEAR)) * (w - left - 12);
+	const x = (g) => xYear(g.year) + ((slotInYear.get(g) % 5) - 2) * (small ? 0.8 : 1.6);
 	const y = (share) => base - shareScale(share) * (base - top);
 	ctx.fillStyle = css('--paper'); ctx.fillRect(0, 0, w, H);
 	ctx.font = '600 13px "Bricolage Grotesque"';
@@ -182,7 +190,7 @@ function drawAmong() {
 		ctx.fillStyle = '#e4e4e4'; ctx.fillRect(left, Math.round(y(t)), w - left, 1);
 		ctx.fillStyle = css('--muted'); ctx.fillText(tickLabel(t), 0, y(t) + 4);
 	}
-	for (let decade = Math.ceil(FIRST_YEAR / 10) * 10; decade <= LAST_YEAR; decade += 10) ctx.fillText(String(decade), x({ year: decade }) - 14, H - 6);
+	for (let decade = Math.ceil(FIRST_YEAR / 10) * 10; decade <= LAST_YEAR; decade += 10) ctx.fillText(String(decade), xYear(decade) - 14, H - 6);
 	amongPoints = index.films.map((g) => ({ f: g, x: x(g), y: y(g.share) }));
 	const dot = (p, r, fill, line) => { ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = line; ctx.strokeStyle = css('--ink'); ctx.stroke(); };
 	const rivals = amongPoints.filter((p) => p.f.year === self.year && p.f !== self), me = amongPoints.find((p) => p.f === self);
@@ -191,7 +199,7 @@ function drawAmong() {
 	dot(me, 7, css('--ink'), 1);
 	ctx.font = '800 15px "Bricolage Grotesque"'; ctx.fillStyle = css('--ink');
 	const label = `${self.title}, ${pct(self.share)}`, lw = ctx.measureText(label).width;
-	ctx.fillText(label, me.x + 12 + lw > w ? me.x - 12 - lw : me.x + 12, Math.max(14, me.y + 5));
+	haloText(ctx, label, me.x + 12 + lw > w ? me.x - 12 - lw : me.x + 12, Math.max(14, me.y + 5));
 }
 watchSize(among, drawAmong);
 pointAtFilms(among, (px, py) => nearest(amongPoints, px, py, 12)?.f ?? null, { onHot: (g) => { amongHot = g; drawAmong(); } });
@@ -217,7 +225,7 @@ if (slope) {
 		if (slopeHot && slopeHot !== self) line(slopeHot, css('--muted'), 2.5);
 		line(self, css('--ink'), 4);
 		ctx.font = '800 15px "Bricolage Grotesque"'; ctx.fillStyle = css('--ink');
-		ctx.fillText(self.title, left + 8, Math.max(top + 14, y(self.script[0]) - 8));
+		haloText(ctx, self.title, left + 8, Math.max(top + 14, y(self.script[0]) - 8));
 	};
 	watchSize(slope, drawSlope);
 	// the line nearest the pointer at its distance across, within 6 px
