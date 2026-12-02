@@ -19,7 +19,7 @@ const description = "All 351 Best Picture nominees from 1970 to 2025, oldest fir
 		{eras.map(({ first, last, films: group }) => (
 			<section>
 				<h2>{first} to {last}</h2>
-				<ol>{group.map((f) => <li><a href={filmPath(f.slug)}>{f.title}</a> <Awards film={f} iconOnly /> ({f.year}): {pct(f.share)} not in English</li>)}</ol>
+				<ol>{group.map((f) => <li><a href={filmPath(f.slug)}>{f.title}</a> <Awards film={f} short /> ({f.year}): {pct(f.share)} not in English</li>)}</ol>
 			</section>
 		))}
 	</div>

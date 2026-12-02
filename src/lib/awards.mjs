@@ -17,7 +17,10 @@ const ICONS = {
 	palme: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 19V9" stroke="#111" stroke-width="1.8"/><path d="M10 9C9 5 6 3 2.5 3.5 5 4.5 7 6.5 10 9zM10 9c1-4 4-6 7.5-5.5C15 4.5 13 6.5 10 9zM10 9C8 7 4.5 7 2 9c3 0 5.5 0 8 0zM10 9c2-2 5.5-2 8 0-3 0-5.5 0-8 0zM10 9c0-3 0-5.5 0-8 1.4 2.4 1.4 5.2 0 8z" fill="#c99700" stroke="#111" stroke-width="0.8"/></svg>',
 };
 
-/** A film's prize marks as HTML, for pages and scripts alike: chips with their labels, or icons named for screen readers */
-export const awardsHtml = (awards, iconOnly = false) => awards.map(([kind, label]) => iconOnly
-	? `<span class="award icon" role="img" aria-label="${label}" title="${label}">${ICONS[kind]}</span>`
+// the names short enough to sit beside a title in a list or on a card's still; the full label stays in the tooltip
+const SHORT = { bp: 'Best Picture', palme: 'Cannes' };
+
+/** A film's prize marks as HTML, for pages and scripts alike: chips with their full labels, or `short` ones */
+export const awardsHtml = (awards, short = false) => awards.map(([kind, label]) => short
+	? `<span class="award short" title="${label}">${ICONS[kind]}${SHORT[kind]}</span>`
 	: `<span class="award">${ICONS[kind]}${label}</span>`).join('');

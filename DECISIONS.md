@@ -2,6 +2,10 @@
 
 Joe's verdicts on the site's design, newest first. Each one stands until he changes it.
 
+## 2026-12-02: the star and palm say what they are
+
+A friend couldn't tell what the star and palm icons meant. Of a key under the intro (option A) or a short label in each icon's chip (option B), Joe picked B. The list, the film cards and the home page's year view now show "Best Picture" and "Cannes" chips; the full prize stays in the tooltip, and the film page keeps its long labels.
+
 ## 2026-12-02: launch now, before Nightingale's piece
 
 - Asked whether to hold the public launch until Nightingale runs the Babel Strip piece on January 22, 2027: "We can launch it now. That's fine." The site goes public on 2026-12-02; the long write-up still waits until mid-February.

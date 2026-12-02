@@ -1,7 +1,7 @@
 ---
-// A film's prize marks: chips with their labels, or with `iconOnly` just the icons, named for screen readers
+// A film's prize marks: chips with their full labels, or with `short` the short ones (src/lib/awards.mjs)
 import { awardsHtml, awardsOf } from '../lib/awards.mjs';
 
-const { film, iconOnly = false } = Astro.props;
+const { film, short = false } = Astro.props;
 ---
-<Fragment set:html={awardsHtml(awardsOf(film), iconOnly)} />
+<Fragment set:html={awardsHtml(awardsOf(film), short)} />

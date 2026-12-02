@@ -9,7 +9,7 @@ const { films, showYear = true } = Astro.props;
 <ol class="fcards">
 	{films.map((f, i) => (
 		<li data-year={f.year} data-share={f.share} data-order={i}><a href={filmPath(f.slug)} data-id={f.id}>
-			<span class="fc-awards"><Awards film={f} iconOnly /></span>
+			<span class="fc-awards"><Awards film={f} short /></span>
 			{f.backdrop ? <img src={stillUrl(f, 400)} srcset={stillSrcset(f)} sizes="(max-width: 760px) 50vw, 320px" width="1280" height="720" alt="" loading="lazy" /> : <span class="noimg"></span>}
 			<span class="t"><b>{f.title}</b><span class="small">{showYear && `${f.year}, `}{pct(f.share)} not in English</span><canvas aria-hidden="true"></canvas></span>
 		</a></li>
