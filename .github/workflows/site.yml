@@ -1,7 +1,6 @@
 name: Site
 
-# Builds and tests the site on every change. There is no deploy job: the site stays private until launch
-# (DECISIONS in the babel-strip repo, 2026-11-30); a GitHub Pages deploy is added on Joe's go.
+# Builds and tests the site on every change; a push to main that passes every check deploys it to GitHub Pages.
 on:
   push:
     branches: [main]
@@ -63,7 +62,6 @@ jobs:
         run: npm run e2e
 
       # Lighthouse runs the image's Chromium; the container runs as root, where Chrome needs --no-sandbox
-      # lighthouserc skips is-crawlable: robots.txt disallows everything until launch, on purpose; drop the skip with it
       - name: Lighthouse (mobile, every category 90 or above)
         run: |
           CHROME_PATH="$(node -e "console.log(require('playwright').chromium.executablePath())")"
@@ -81,3 +79,29 @@ jobs:
 
       - name: Outside links
         run: npm run check-links
+
+      # Only main's build is published, and only after every check above has passed
+      - name: The built site, for the deploy job
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: dist
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    # one deploy at a time; a newer push waits rather than cancelling one halfway
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

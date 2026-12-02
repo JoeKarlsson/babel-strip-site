@@ -12,12 +12,7 @@
 				"/how-it-works/",
 				"/privacy/"
 			],
-			"numberOfRuns": 5,
-			"settings": {
-				"skipAudits": [
-					"is-crawlable"
-				]
-			}
+			"numberOfRuns": 5
 		},
 		"assert": {
 			"assertMatrix": [
