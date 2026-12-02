@@ -1,6 +1,6 @@
 // The numbers page's charts: SVG drawn at the chart's own width, redrawn when it changes. Every mark has a hover card
 // and opens its film.
-import { css, drawStrip, watchSize } from './strip.js';
+import { css, drawStrip, nearScreen, watchSize } from './strip.js';
 import { loadFilmIndex } from './film-index.js';
 import { setWidths } from './widths.js';
 import { placeStills, shortName } from '../lib/numbers.mjs';
@@ -203,9 +203,10 @@ for (const details of document.querySelectorAll('details.data')) {
 	});
 }
 
+// each chart draws as it nears the screen: drawing all twelve at load blocked a phone's main thread for over 100 ms
 for (const [id, draw] of Object.entries(charts)) {
 	const el = document.getElementById(id);
-	watchSize(el, () => { el.innerHTML = draw(Math.round(el.clientWidth)); });
+	nearScreen(el).then(() => watchSize(el, () => { el.innerHTML = draw(Math.round(el.clientWidth)); }));
 }
 
 // A film's mark shows the film's card (its still, awards, strip and languages, with what this chart says about it);

@@ -23,11 +23,14 @@ if (wall) {
 		order.forEach((f, r) => {
 			const dim = hot && f !== hot, top = Math.round(r * rh), height = Math.max(1, Math.round((r + 1) * rh) - top - (rh >= 6 ? 1 : 0));
 			ctx.fillStyle = dim ? '#ececec' : css('--' + eraOf(f.year)[2]); ctx.fillRect(0, top, f.minutes.length * mw, height);
-			for (let m = 0; m < f.minutes.length; m++) {
+			// one rect per stretch of the same language, not per minute: Drama's 322 rows were 40,000 calls and a
+			// 100 ms block on a phone
+			for (let m = 0, end; m < f.minutes.length; m = end) {
 				const ch = f.minutes[m];
+				for (end = m + 1; f.minutes[end] === ch;) end++;
 				if (ch === '.') continue;
 				ctx.fillStyle = dim ? dimColor(ch) : minuteColor(ch);
-				ctx.fillRect(m * mw, top, mw + 0.35, height);
+				ctx.fillRect(m * mw, top, (end - m) * mw + 0.35, height);
 			}
 		});
 	};
