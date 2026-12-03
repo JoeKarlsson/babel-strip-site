@@ -195,7 +195,7 @@ const charts = {
 			let at = L, bar = '';
 			g.byDecade.forEach((s, d) => {
 				const piece = s / max * (W - L - 60);
-				if (piece > 0) bar += `<rect x="${at}" y="${yy}" width="${piece}" height="${rh}" fill="${DECADE_COLOURS[d]}" stroke="${INK}" stroke-width="1.5"${mark(`${g.name}, ${DECADES[d]}`, [`${s / g.share < 0.005 ? 'Under 1%' : `${Math.round(s / g.share * 100)}%`} of its minutes not in English`, `${pct(g.share)} of the genre's talk in all`], null, g.path)}/>`;
+				if (piece > 0) bar += `<rect x="${at}" y="${yy}" width="${piece}" height="${rh}" fill="${DECADE_COLOURS[d]}" stroke="${INK}" stroke-width="1.5"${mark(`${g.name}, ${DECADES[d]}`, [`${s / g.share < 0.005 ? 'Under 1%' : `${Math.round(s / g.share * 100)}%`} of its minutes not in English`, `Biggest: ${g.topByDecade[d][0]} (${g.topByDecade[d][1]}), ${mins(g.topByDecade[d][2])}`, `${pct(g.share)} of the genre's talk in all`], null, g.path)}/>`;
 				at += piece;
 			});
 			return `<text class="lab" x="0" y="${yy + 15}"${tip}>${esc(g.name)}</text>${bar || `<rect x="${L}" y="${yy}" width="2" height="${rh}" fill="${INK}"${tip}/>`}${tick(L + w + 6, yy + 15, pct(g.share))}`;

@@ -21,7 +21,12 @@ const decadeSplit = (g) => {
 	const placed = g.films.reduce((sum, f) => sum + f.speech - f.unclear, 0);
 	return DECADES.map((d) => Math.round(g.films.filter((f) => decadeOf(f.year) === d).reduce((sum, f) => sum + otherOf(f), 0) / placed * 1e5) / 1e5);
 };
-const n = { ...numbersOf(films, windowsOf, trust), genres: genres.map((g) => ({ ...chartGroup(g), films: undefined, byDecade: decadeSplit(g), path: genrePath(g.slug) })), directors: [...directors].sort((a, b) => b.share - a.share).map((d) => ({ ...chartGroup(d), path: directorPath(d.slug) })) };
+// the film behind most of each decade's piece, as [title, year, minutes], since one or two films usually are most of it
+const topByDecade = (g) => DECADES.map((d) => {
+	const top = g.films.filter((f) => decadeOf(f.year) === d).reduce((best, f) => (otherOf(f) > (best ? otherOf(best) : 0) ? f : best), null);
+	return top && [top.title, top.year, Math.round(otherOf(top) / 60)];
+});
+const n = { ...numbersOf(films, windowsOf, trust), genres: genres.map((g) => ({ ...chartGroup(g), films: undefined, byDecade: decadeSplit(g), topByDecade: topByDecade(g), path: genrePath(g.slug) })), directors: [...directors].sort((a, b) => b.share - a.share).map((d) => ({ ...chartGroup(d), path: directorPath(d.slug) })) };
 // a language with its own page opens it from the charts, as a genre's bar opens the genre's
 for (const l of n.languages) { const page = languageOf(l.code); if (page) l.path = languagePath(page.slug); }
 const t = n.totals;
