@@ -62,7 +62,6 @@ const settledTotal = f.settled.models + f.settled.judges + f.settled.unclear;
 
 // Its longest scenes in another language
 const { all: scenes, top: topScenes } = scenesOf(windows, others, captions), shortScenes = scenes.filter((s) => s.b - s.a < 60).length;
-const sceneStills = media.scenes.includes(f.id);
 const sceneWhen = (a) => `${Math.floor(a / 3600) ? `${Math.floor(a / 3600)} h ` : ''}${Math.floor((a % 3600) / 60)} min in`;
 
 // Among the nominees: the rank by share, most not in English first
@@ -140,8 +139,7 @@ const description = `${f.title} (${f.year}): ${say} Its language minute by minut
 					{topScenes.map((s, i) => (
 						<li><button type="button" data-a={s.line ? s.line[0] : s.a}>
 							<span class={`len ${fill(s.code)}`}><span class="n">{i + 1}</span>{dur(s.b - s.a)} of {langName(s.code)}</span>
-							{sceneStills && <span class="fr"><img src={`/scenes/${f.id}/${s.still}.webp`} width="320" height="174" alt="" loading="lazy" />{s.line && <span class="sub">{s.line[3]}</span>}</span>}
-							{!sceneStills && s.line && <span class="quote">“{s.line[3]}”</span>}
+							<span class="fr"><img src={`/scenes/${f.id}/${s.still}.webp`} width="320" height="174" alt="" loading="lazy" />{s.line && <span class="sub">{s.line[3]}</span>}</span>
 							<span class="when">{sceneWhen(s.a)}</span>
 						</button></li>
 					))}

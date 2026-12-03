@@ -145,7 +145,6 @@ h2.sec { font-weight: 800; font-size: clamp(28px, 3vw, 40px); margin: 44px 0 6px
 .scards .fr { position: relative; display: block; aspect-ratio: 320 / 174; background: var(--ink); border-bottom: var(--rule); overflow: hidden; }
 .scards .fr img { width: 100%; height: 100%; object-fit: cover; }
 .scards .fr .sub { font-size: 15px; top: 94%; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.scards .quote { padding: 10px 12px 0; font-size: 17px; }
 .scards .when { margin-top: auto; padding: 8px 12px 10px; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; max-width: 1000px; }
 .chips { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }

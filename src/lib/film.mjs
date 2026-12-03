@@ -25,7 +25,7 @@ export function stretchesOf(windows, code) {
 }
 
 /** How many of a film's longest other-language stretches get a scene card */
-export const SCENE_CARDS = 5;
+const SCENE_CARDS = 5;
 
 /**
  * Every stretch in another language, longest first, and the longest few in film order with the film's own subtitle
