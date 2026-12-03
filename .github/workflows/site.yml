@@ -1,6 +1,8 @@
 name: Site
 
 # Builds and tests the site on every change; a push to main that passes every check deploys it to GitHub Pages.
+# One job builds dist/; the browser tests, each Lighthouse page and the link check then run side by side on that
+# same build, so a run takes as long as its slowest check rather than the sum of them.
 on:
   push:
     branches: [main]
@@ -11,11 +13,13 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  build:
     runs-on: ubuntu-latest
-    # Playwright's image ships its browsers and their system libraries. Keep the tag in step with @playwright/test.
+    # Playwright's image ships its browsers and their system libraries. Keep the tag (here, e2e and lighthouse) in step with @playwright/test.
     container: mcr.microsoft.com/playwright:v1.65.1-resolute
-    timeout-minutes: 30
+    timeout-minutes: 15
+    outputs:
+      lighthouse-urls: ${{ steps.lighthouse-urls.outputs.urls }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -58,45 +62,124 @@ jobs:
       - name: Unit and build-output tests
         run: npm test
 
-      - name: End-to-end and accessibility tests (desktop, Pixel, iPhone)
-        run: npm run e2e
+      # lighthouserc.json stays the one list of pages Lighthouse checks; each becomes its own job below
+      - name: Pages for Lighthouse
+        id: lighthouse-urls
+        run: echo "urls=$(node -p 'JSON.stringify(require("./lighthouserc.json").ci.collect.url)')" >> "$GITHUB_OUTPUT"
 
-      # Lighthouse runs the image's Chromium; the container runs as root, where Chrome needs --no-sandbox
-      - name: Lighthouse (mobile, every category 90 or above)
-        run: |
-          CHROME_PATH="$(node -e "console.log(require('playwright').chromium.executablePath())")"
-          export CHROME_PATH
-          npm run lighthouse -- --collect.settings.chromeFlags=--no-sandbox
-
-      - name: Lighthouse reports
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: lighthouse
-          path: .lighthouseci
-          include-hidden-files: true
-          if-no-files-found: ignore
-
-      - name: Outside links
-        run: npm run check-links
-
-      # Writes indexnow-hashes.json into dist, so it runs before the artifact is made
+      # Writes indexnow-hashes.json into dist, so it runs before dist is handed on
       - name: Pages changed since the live deploy, for IndexNow
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: JoeKarlsson/.github/indexnow/changed@7efbc74c5aad78d4eb293b6f3d3f9f8bacd05e30
         with:
           site-dir: dist
 
-      # Only main's build is published, and only after every check above has passed
+      # The checks below test this exact build; mostly images, so compressing it again only costs time
+      - name: The built site, for the checks
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: dist
+          path: dist
+          include-hidden-files: true
+          compression-level: 0
+          retention-days: 1
+
+      # Published only by the deploy job, and only after every check has passed
       - name: The built site, for the deploy job
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: dist
 
+  e2e:
+    name: End-to-end and accessibility tests (desktop, Pixel, iPhone)
+    needs: build
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.65.1-resolute
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Use npm 12
+        run: npm install -g npm@12.2.1
+      - run: npm ci
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - run: npm run e2e
+
+  lighthouse:
+    name: Lighthouse ${{ matrix.url }} (mobile, every category 90 or above)
+    needs: build
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.65.1-resolute
+    timeout-minutes: 15
+    strategy:
+      # Every page's result is wanted even when one fails
+      fail-fast: false
+      matrix:
+        url: ${{ fromJSON(needs.build.outputs.lighthouse-urls) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Use npm 12
+        run: npm install -g npm@12.2.1
+      - run: npm ci
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      # Lighthouse runs the image's Chromium; the container runs as root, where Chrome needs --no-sandbox.
+      # --collect.url replaces lighthouserc.json's list with this job's one page; its runs and budgets still apply.
+      - name: Lighthouse
+        env:
+          PAGE: ${{ matrix.url }}
+        run: |
+          CHROME_PATH="$(node -e "console.log(require('playwright').chromium.executablePath())")"
+          export CHROME_PATH
+          npm run lighthouse -- --collect.url="$PAGE" --collect.settings.chromeFlags=--no-sandbox
+      - name: Lighthouse reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: lighthouse-${{ strategy.job-index }}
+          path: .lighthouseci
+          include-hidden-files: true
+          if-no-files-found: ignore
+
+  links:
+    name: Outside links
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      # Node's own fetch and fs only, so it needs no npm ci
+      - run: npm run check-links
+
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: test
+    needs: [build, e2e, lighthouse, links]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
