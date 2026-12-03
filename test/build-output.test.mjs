@@ -38,6 +38,16 @@ test('every page has one h1, a title, a short description, a canonical, a share 
 	for (const { path, html } of indexable) assert.equal(meta(html, /<link rel="canonical" href="([^"]+)"/), `https://babel.joekarlsson.com${path}`, `${path}: canonical`);
 });
 
+test('the home page and every film, director and year page shares its own card, and no card page ships', () => {
+	const own = pages.filter(({ path }) => path === '/' || /^\/(films|directors|years)\/[^/]+\/$/.test(path));
+	for (const { path, html } of own) {
+		const card = path === '/' ? 'home' : path.slice(1, -1);
+		assert.equal(meta(html, /<meta property="og:image" content="([^"]+)"/), `https://babel.joekarlsson.com/share/${card}.jpg`, path);
+	}
+	assert.equal(own.length, 1 + films.length + readdirSync(join(DIST, 'share/directors')).length + readdirSync(join(DIST, 'share/years')).length);
+	assert.ok(!existsSync(join(DIST, 'share-cards')), 'dist/share-cards/ should be deleted after the screenshots');
+});
+
 test('no two indexable pages share a title or a description', () => {
 	for (const pattern of [/<title>([^<]+)<\/title>/, /<meta name="description" content="([^"]+)"/]) {
 		const seen = new Map();
@@ -94,7 +104,7 @@ test('no release names in anything shipped', () => {
 
 test('every film has its stills, and no page loads an image from another site', () => {
 	for (const f of films.filter((film) => film.backdrop)) {
-		for (const name of [...STILL_WIDTHS.map((w) => `${f.id}-${w}.webp`), `${f.id}-share.jpg`]) assert.ok(existsSync(join(DIST, 'stills', name)), `${f.title}: no ${name}`);
+		for (const name of STILL_WIDTHS.map((w) => `${f.id}-${w}.webp`)) assert.ok(existsSync(join(DIST, 'stills', name)), `${f.title}: no ${name}`);
 	}
 	for (const { path, html } of pages) assert.doesNotMatch(html, /<img[^>]+src="https?:/, `${path}: an image from another site`);
 });

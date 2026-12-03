@@ -1,0 +1,108 @@
+---
+// One link-preview card per page, drawn at 1200x630 for scripts/render-share-cards.mjs to screenshot. The build
+// deletes these pages from dist/ once the images are made; only dist/share/*.jpg ships.
+import '../../styles/global.css';
+import { shareCards } from '../../lib/share-cards.mjs';
+import { films } from '../../lib/film-index.mjs';
+import { LANG_COLORS } from '../../lib/film.mjs';
+import { stillUrl } from '../../lib/format.mjs';
+import { wordmarkSvg } from '../../lib/wordmark.mjs';
+
+export function getStaticPaths() {
+	return shareCards.map((card) => ({ params: { card: card.card }, props: { card } }));
+}
+const { card } = Astro.props;
+const babel = films.find((f) => f.slug === 'babel-2006');
+const BAND = 'var(--band)', WHITE = '#ffffff', OTHER = LANG_COLORS[6];
+
+// Runs of one colour as [start, end, colour], so a strip is a few dozen rects, not one per minute
+function runs(colours) {
+	const out = [];
+	for (let i = 0; i < colours.length;) {
+		let j = i;
+		while (j < colours.length && colours[j] === colours[i]) j++;
+		out.push([i, j, colours[i]]);
+		i = j;
+	}
+	return out;
+}
+const stripRects = (colours) => runs(colours).map(([i, j, c]) => `<rect x="${i}" width="${j - i + 0.05}" height="1" ${c === BAND ? 'class="band"' : `fill="${c}"`}/>`).join('');
+
+let rows, key;
+if (card.film) {
+	const colourOf = Object.fromEntries(card.languages.map((l) => [l.code, LANG_COLORS[l.color]]));
+	const colours = card.film.minutes.map((code) => code == null ? BAND : code === 'en' ? WHITE : colourOf[code] ?? OTHER);
+	rows = [{ name: '', colours }];
+	key = [[WHITE, 'English'], ...card.languages.map((l) => [LANG_COLORS[l.color], l.name]), ...(colours.includes(OTHER) ? [[OTHER, 'Other']] : []), [BAND, 'No talking']];
+} else {
+	rows = card.rows.map(({ film, name }) => ({ name, colours: film.minutes.map((code) => code == null ? BAND : code === 'en' ? WHITE : LANG_COLORS[0]) }));
+	key = [[WHITE, 'English'], [LANG_COLORS[0], 'Another language'], [BAND, 'No talking']];
+}
+const many = rows.length > 4;
+---
+
+<!doctype html>
+<html lang="en" class={card.era === 'e1' ? undefined : `era-${card.era}`}>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="robots" content="noindex" />
+		<title>Share card</title>
+	</head>
+	<body>
+		<div class="card" data-many={many ? '' : undefined}>
+			<div class="tint">{card.still && <img src={stillUrl(card.still, 1280)} alt="" />}</div>
+			<div class="wordmark" set:html={wordmarkSvg({ minutes: babel.minutes, size: 74, color: '#ffffff', edge: '#111111' })} />
+			<p class="cap question">{card.question}</p>
+			<div class="rows">
+				{rows.map((row) => (
+					<div class:list={['row', { named: row.name }]}>
+						<svg viewBox={`0 0 ${row.colours.length} 1`} preserveAspectRatio="none" set:html={stripRects(row.colours)} />
+						{row.name && <span class="tag">{row.name}</span>}
+					</div>
+				))}
+			</div>
+			<div class="key">
+				{key.map(([colour, label]) => <span><i class={colour === BAND ? 'band' : undefined} style={colour === BAND ? undefined : `background:${colour}`} /><b class="cap">{label}</b></span>)}
+				<b class="cap end">Start → end</b>
+			</div>
+		</div>
+		<script>
+			// The question shrinks until it fits three lines, and the key until it fits one, so a long title or language name never overflows
+			const shrink = (el: HTMLElement, fits: () => boolean, min: number) => {
+				let size = parseFloat(getComputedStyle(el).fontSize);
+				while (!fits() && size > min) el.style.fontSize = `${--size}px`;
+			};
+			document.fonts.ready.then(() => {
+				const q = document.querySelector<HTMLElement>('.question')!, key = document.querySelector<HTMLElement>('.key')!;
+				shrink(q, () => q.offsetHeight <= parseFloat(getComputedStyle(q).lineHeight) * 3 + 1, 40);
+				shrink(key, () => key.scrollWidth <= key.clientWidth, 20);
+				document.body.dataset.ready = '';
+			});
+		</script>
+	</body>
+</html>
+
+<style>
+	body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+	.card { position: relative; width: 1200px; height: 630px; box-sizing: border-box; padding: 30px 44px 34px; display: flex; flex-direction: column; overflow: hidden; }
+	.tint { position: absolute; inset: 0; background: var(--band); }
+	.tint img { display: block; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.2) brightness(0.82); mix-blend-mode: multiply; }
+	.wordmark, .question, .rows, .key { position: relative; }
+	.wordmark { line-height: 0; }
+	/* design-ok: the site's burned-in caption look, white with a black edge, so text reads on any still */
+	.cap { color: #ffffff; font-weight: 800; text-shadow: -3px -3px 0 #111, 3px -3px 0 #111, -3px 3px 0 #111, 3px 3px 0 #111, 0 3px 0 #111, 0 -3px 0 #111, 3px 0 0 #111, -3px 0 0 #111; }
+	.question { margin: 18px 0 0; font-size: 58px; line-height: 1.06; }
+	.rows { flex: 1; min-height: 0; margin: 30px 0 24px; display: flex; flex-direction: column; gap: 14px; }
+	[data-many] .rows { gap: 5px; }
+	.row { position: relative; flex: 1; min-height: 0; border: 5px solid #111; background: #111; }
+	[data-many] .row { border-width: 3px; }
+	[data-many] .row.named { flex: 0 0 46px; }
+	.row svg { display: block; width: 100%; height: 100%; }
+	.row :global(.band), .key .band { fill: var(--band); background: var(--band); }
+	.tag { position: absolute; left: -1px; top: -1px; bottom: -1px; display: flex; align-items: center; padding: 0 16px; background: #111; color: #ffffff; font-weight: 800; font-size: 36px; line-height: 1; white-space: nowrap; max-width: 50%; overflow: hidden; }
+	[data-many] .tag { font-size: 28px; }
+	.key { display: flex; align-items: center; gap: 22px; font-size: 30px; white-space: nowrap; overflow: hidden; }
+	.key span { display: inline-flex; align-items: center; gap: 10px; }
+	.key i { width: 1em; height: 1em; border: 4px solid #111; box-sizing: border-box; }
+	.key .end { margin-left: auto; }
+</style>

@@ -1,4 +1,5 @@
 ---
+import { shareImagePath } from '../../lib/share-cards.mjs';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import Base from '../../layouts/Base.astro';
@@ -87,7 +88,7 @@ const pageData = { id: f.id, year: f.year, total, start, windows, talk, frames: 
 const description = `${f.title} (${f.year}): ${say} Its language minute by minute, from the audio.`;
 ---
 
-<Base title={`${f.title} (${f.year})`} description={description} band={band} {...(f.backdrop && { image: new URL(`/stills/${f.id}-share.jpg`, Astro.site).href, imageAlt: `A still from ${f.title}` })} nav="films" preloadFont={false} structuredData={{
+<Base title={`${f.title} (${f.year})`} description={description} band={band} image={new URL(shareImagePath(`films/${f.slug}`), Astro.site).href} imageAlt={`How much of ${f.title} is in English? Its strip: every minute, coloured by the language spoken`} nav="films" preloadFont={false} structuredData={{
 	'@type': 'WebPage',
 	name: `${f.title} (${f.year}): the language of every minute`,
 	description,

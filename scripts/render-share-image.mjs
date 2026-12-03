@@ -1,5 +1,5 @@
-// Renders the 1200x630 link previews from the built site's first screens: public/og.jpg (the home page's, for every
-// page without a card of its own) and public/og-numbers.jpg (the numbers page's). Run after changing either screen:
+// Renders the 1200x630 link previews from the built site's first screens: public/og.jpg (for every page without a
+// card of its own in dist/share/) and public/og-numbers.jpg (the numbers page's). Run after changing either screen:
 // `npm run build && npm run og`
 import { chromium } from '@playwright/test';
 import { spawn } from 'node:child_process';

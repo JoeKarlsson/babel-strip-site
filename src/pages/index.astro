@@ -1,4 +1,5 @@
 ---
+import { shareImagePath } from '../lib/share-cards.mjs';
 import Base from '../layouts/Base.astro';
 import { buildFilmIndex, datasetRaw, films, jsonForScriptElement } from '../lib/film-index.mjs';
 import { filmPath, hm, pct, stillSrcset, stillUrl } from '../lib/format.mjs';
@@ -23,7 +24,7 @@ const noneCount = films.filter((f) => f.share === 0).length;
 const DESCRIPTION = 'Which language is spoken, minute by minute, in every Best Picture nominee from 1970 to 2025, heard from the audio: each film a strip, one block per minute.';
 ---
 
-<Base title="Babel Strip" description={DESCRIPTION} structuredData={{
+<Base title="Babel Strip" description={DESCRIPTION} image={new URL(shareImagePath('home'), Astro.site).href} imageAlt="How much of an Oscar movie is in English? The strips of Rocky, all English; Babel, four languages; and Parasite, in Korean" structuredData={{
 	'@type': 'Dataset',
 	name: 'Babel Strip: the language of every minute of every Best Picture nominee, 1970 to 2025',
 	description: DESCRIPTION,
