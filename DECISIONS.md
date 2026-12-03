@@ -130,3 +130,9 @@ Of six header directions (letterbox film frame, a wordmark built from the 351 st
 
 - Joe: "for the homepage, when I hover over, I wanted to open that films page, not do the like on-screen effect. I'd rather just have them take it to the full film page." Picking a film on the home page goes to its film page instead of pinning it in the on-screen panel.
 - Asked whether the pinned-minute panel and the wall's year and film zoom steps (reached only by pinning) go too: yes, remove both. The wall stays all 351 films, with its hover cards and the language spotlight.
+
+## 2026-12-02: cut the guess hint; more links to film pages; the numbers page moves and says less
+
+- The "Drag the bar, or use the arrow keys, then check." line under Guess first goes: Joe: "That thing fucking sucks."
+- Joe wants more links to film pages wherever the site names a film.
+- The numbers page is too wordy ("nominees not in English 21 best pictures were mostly in another language each sits in a ceremony that nominated... you're adding too much on here, overexplaining everything"), and so is its languages section. He'd like the data to transform and animate between views at the press of a button (on the nominees and on the numbers page), and the languages shown by era or decade, so a rise like Korean's, or Portuguese overtaking Italian, shows. Thinking out loud; mockups first.

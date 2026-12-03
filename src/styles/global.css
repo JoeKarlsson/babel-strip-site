@@ -211,8 +211,7 @@ h2.sec { font-weight: 800; font-size: clamp(28px, 3vw, 40px); margin: 44px 0 6px
 .gbar i, .rbar i { position: absolute; inset: 0; transform-origin: left; background: var(--ink); }
 .gbar span, .rbar span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-weight: 800; font-size: 20px; color: var(--paper); mix-blend-mode: difference; } /* design-ok: label stays readable over both the ink fill and the tint */
 .rbar { background: var(--e3); cursor: default; margin-top: 18px; }
-.ghint { margin: 8px 0 14px; color: var(--muted); font-size: 16px; }
-.gbtns { display: flex; flex-wrap: wrap; gap: 12px; }
+.gbtns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
 button { font: inherit; font-weight: 800; font-size: 17px; border: var(--rule); background: var(--paper); color: var(--ink); padding: 8px 16px; cursor: pointer; text-decoration: none; }
 button:hover:not(:disabled) { background: var(--ink); color: var(--paper); }
 button:disabled { opacity: 0.35; cursor: default; } /* design-ok: the standard disabled state */
