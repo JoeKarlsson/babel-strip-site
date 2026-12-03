@@ -5,7 +5,7 @@ import { loadFilmIndex } from './film-index.js';
 import { setWidths } from './widths.js';
 import { placeStills, shortName } from '../lib/numbers.mjs';
 import { everyFilm, viewButtons } from './every-film.js';
-import { DECADES, escapeHtml as esc, filmPath, pct, stillUrl } from '../lib/format.mjs';
+import { DECADES, decadeOf, escapeHtml as esc, filmPath, pct, stillUrl } from '../lib/format.mjs';
 import { langName } from '../lib/languages.mjs';
 import { awardsHtml } from '../lib/awards.mjs';
 
@@ -176,13 +176,14 @@ const charts = {
 		let at = 0, b = '';
 		films.forEach((f, i) => {
 			const w = f.min / total * W;
-			b += `<rect x="${at}" y="${T}" width="${Math.max(w - (w > 3 ? 2 : 0), 0.6)}" height="56" fill="${i < tenth ? INK : '#8a8a8a'}"${mark(`${f.t} (${f.y})`, [`${mins(f.min)} not in English`], f.slug)}/>`;
+			b += `<rect x="${at}" y="${T}" width="${Math.max(w - (w > 3 ? 2 : 0), 0.6)}" height="56" fill="${DECADE_COLOURS[DECADES.indexOf(decadeOf(f.y))]}"${mark(`${f.t} (${f.y})`, [`${mins(f.min)} not in English`], f.slug)}/>`;
 			if (i < 3) b += `<line x1="${at + 1}" x2="${at + 1}" y1="${T + 56}" y2="${T + 66 + i * 16}" stroke="${INK}" stroke-width="2"/><text class="lab" x="${at + 5}" y="${T + 70 + i * 16}" paint-order="stroke" stroke="${PAPER}" stroke-width="4">${esc(f.t)}</text>`;
 			at += w;
 		});
 		const edge = topShare * W - 2;
 		b += `<line x1="0" x2="${edge}" y1="18" y2="18" stroke="${INK}" stroke-width="3"/><line x1="${edge}" x2="${edge}" y1="12" y2="${T - 4}" stroke="${INK}" stroke-width="3"/><text class="lab" x="0" y="12">Top ${tenth} films</text>`;
-		b += `<text class="lab" x="${W}" y="12" text-anchor="end">${films.length - tenth} more</text>`;
+		// the rest's count only where it clears the bracket's end; on a phone the top films take nearly the whole width
+		if (W - edge > 100) b += `<text class="lab" x="${W}" y="12" text-anchor="end">${films.length - tenth} more</text>`;
 		return svg(W, H, b);
 	},
 	'c-genre'(W) {

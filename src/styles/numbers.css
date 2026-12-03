@@ -40,7 +40,6 @@
 .hc .shot:empty { display: none; }
 .legend-top { margin: 0 0 12px; }
 .legend i.soft { opacity: 0.35; }
-.legend i.bg-grey2 { background: #8a8a8a; }
 .chart .axis-title { font-weight: 800; font-size: 13px; }
 .chart text.on-ink { fill: var(--paper); }
 
