@@ -2,6 +2,11 @@
 
 Joe's verdicts on the site's design, newest first. Each one stands until he changes it.
 
+## 2026-12-03: no e2e run before every push; film pages stop shifting when the font loads
+
+- Offered a pre-push hook running the e2e tests locally (the push before had failed CI on two stale e2e assertions): "doesn't that take forever that sucks It just makes everything take forever and it eats it has a super CPU intensive process". No hook; CI's e2e run stays the gate.
+- Offered a fallback font sized to Bricolage's metrics, so film headers stop moving when the web font loads (Black Panther's page: CLS 0.10 live): "Yeah, fix everything".
+
 ## 2026-12-03: every dataviz-reviewer finding gets fixed
 
 - The dataviz-reviewer's first site review (14 findings: what the script count can't see, n on the trust and genre bars, "not detected in the speech" instead of "never heard", strip labels by size, one 3 s threshold for "none", film counts on decades, blue meaning one thing, share-card rows on one time scale, and the smaller ones): "Yeah, fix everything." Earlier verdicts stand: the fixes are captions, labels and counts, not redesigns.
