@@ -19,7 +19,7 @@ const byId = new Map(films.map((f) => [f.id, f]));
 const description = `All ${t.films} Best Picture nominees from 1970 to 2025, charted: ${Math.round(t.otherHours)} of ${Math.round(t.hours)} hours of talk aren't in English, by year, ceremony, language, genre and director.`;
 ---
 
-<Base title="The numbers" description={description} image={new URL('/og-numbers.jpg', Astro.site).href} imageAlt={`The numbers: ${t.films} nominees, ${Math.round(t.hours)} hours of talk, ${Math.round(t.otherHours)} not in English, and every film's share not in English by year`} nav="numbers" structuredData={{
+<Base title="The numbers" description={description} card={'numbers'} nav="numbers" structuredData={{
 	'@type': 'WebPage',
 	name: 'The numbers: every Best Picture nominee from 1970 to 2025, charted by language',
 	description,

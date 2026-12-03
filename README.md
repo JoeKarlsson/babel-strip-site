@@ -26,11 +26,10 @@ Astro 7 runs its dev and preview servers in the background, each on the first fr
 
 ```sh
 npm test             # the data rules, the 404's guess, and every built page (metadata, sitemap, links, stills)
-npm run build        # dist/, then each home, film, director and year page's link-preview card in dist/share/
+npm run build        # dist/, then every page's link-preview card in dist/share/
 npm run e2e          # Playwright on the built site: desktop, Pixel, iPhone, with axe; 320 px and 2560 px
 npm run lighthouse   # mobile, every category 90 or above, LCP, CLS and TBT budgets
 npm run check-links  # every outside link in dist/
-npm run og           # public/og.jpg and og-numbers.jpg, the link preview of the pages without a card of their own
 npm run icons        # the PNG icons from public/favicon.svg
 ```
 

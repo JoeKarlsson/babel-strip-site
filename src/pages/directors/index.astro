@@ -7,6 +7,6 @@ import { collectionPage } from '../../lib/structured-data.mjs';
 const description = `Every director with ${MIN_GROUP_FILMS} or more Best Picture nominees from 1970 to 2025, and how much of their films' dialogue isn't in English.`;
 ---
 
-<Base title="Directors" description={description} nav="films" structuredData={collectionPage(Astro.site, '/directors/', 'Directors', description, directors.map((x) => ({ name: x.name, path: directorPath(x.slug) })))}>
+<Base card="directors" title="Directors" description={description} nav="films" structuredData={collectionPage(Astro.site, '/directors/', 'Directors', description, directors.map((x) => ({ name: x.name, path: directorPath(x.slug) })))}>
 	<GroupIndex kind="directors" heading="Directors" lede={`Everyone with ${MIN_GROUP_FILMS} or more nominees, most first.`} groups={directors.map((d) => ({ ...d, href: directorPath(d.slug) }))} />
 </Base>

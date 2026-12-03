@@ -19,6 +19,6 @@ const title = `${g.name} nominees`;
 const description = `The ${g.films.length} ${g.name} films nominated for Best Picture from 1970 to 2025: ${pct(g.share)} of their dialogue isn't in English.`;
 ---
 
-<Base title={title} description={description} nav="films" structuredData={collectionPage(Astro.site, genrePath(g.slug), title, description, filmItems(g.films))}>
+<Base card={`genres/${g.slug}`} title={title} description={description} nav="films" structuredData={collectionPage(Astro.site, genrePath(g.slug), title, description, filmItems(g.films))}>
 	<GroupPage kind="genres" group={g} heading={g.name} line={`Most: ${most.title}, ${pct(most.share)}.`} more={more} />
 </Base>

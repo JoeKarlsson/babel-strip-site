@@ -20,6 +20,9 @@ export const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (ch) => ({ 
 /** The wall's three eras: first year, last year, and the CSS colour token of their band */
 export const ERAS = [[1970, 1989, 'e1'], [1990, 2009, 'e2'], [2010, 2025, 'e3']];
 export const eraOf = (year) => ERAS.find(([first, last]) => year >= first && year <= last);
+/** The decades the charts group by, the last one cut at the data's end */
+export const DECADES = ['1970s', '1980s', '1990s', '2000s', '2010s', '2020–25'];
+export const decadeOf = (year) => year >= 2020 ? '2020–25' : `${Math.floor(year / 10) * 10}s`;
 
 /** The widths scripts/build-stills.mjs writes each film's still at */
 export const STILL_WIDTHS = [200, 400, 800, 1280];

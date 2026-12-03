@@ -1,5 +1,6 @@
 // The paths a visitor takes, on the built site, on desktop, Pixel and iPhone: no errors, the search works,
 // a film page draws its strip and table, and axe finds no serious or critical accessibility problems.
+import sharp from 'sharp';
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
@@ -331,6 +332,27 @@ test("every numbers chart opens as a table of its figures, and Esc closes the ho
 	await expect(page.locator('.hc')).toBeHidden();
 });
 
+test("the site bar's wordmark strip starts and ends at the brackets' ink, from the rendered pixels", async ({ page }) => {
+	await page.goto('/privacy/');
+	await page.evaluate(() => document.fonts.ready);
+	// a margin round the mark, so ink drawn past its box counts
+	const box = (await page.locator('header.site .mark svg').boundingBox())!;
+	const png = await page.screenshot({ clip: { x: box.x - 8, y: box.y - 4, width: box.width + 16, height: box.height + 8 } });
+	const { data, info } = await sharp(png).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+	const dark = (x, y) => data[(y * info.width + x) * 3] < 128;
+	const inkRows = [...Array(info.height).keys()].filter((y) => [...Array(info.width).keys()].some((x) => dark(x, y)));
+	// the strip is the last block of dark rows; the letters, brackets included, are the rows above the gap before it
+	const gapAt = inkRows.findLastIndex((y, i) => i > 0 && y - inkRows[i - 1] > 1);
+	const edges = (rows) => {
+		const xs = rows.flatMap((y) => [...Array(info.width).keys()].filter((x) => dark(x, y)));
+		return [Math.min(...xs), Math.max(...xs)];
+	};
+	const [letterLeft, letterRight] = edges(inkRows.slice(0, gapAt)), [stripLeft, stripRight] = edges(inkRows.slice(gapAt));
+	const px = info.width / (box.width + 16);
+	expect(Math.abs(stripLeft - letterLeft) / px).toBeLessThanOrEqual(1);
+	expect(Math.abs(stripRight - letterRight) / px).toBeLessThanOrEqual(1);
+});
+
 test('the buttons above "Every film" move the same dots into each view and say its question', async ({ page }) => {
 	await page.goto('/numbers/');
 	const dots = page.locator('#c-year g.dot'), first = dots.first();
@@ -346,19 +368,18 @@ test('the buttons above "Every film" move the same dots into each view and say i
 	expect(await dots.count()).toBe(count);
 });
 
-test("a film page's year scatter labels its decades under the dots", async ({ page }) => {
+test("a film page's nominees chart names the film and moves its dots between views", async ({ page }) => {
 	await page.goto('/films/parasite-2019/');
-	const among = page.locator('canvas[data-v=among]');
-	await among.scrollIntoViewIfNeeded();
-	await expect.poll(() => among.evaluate((c) => {
-		// the decade labels' rows: 12 to 4 px above the bottom, below the 0% row of dots
-		const ctx = c.getContext('2d'), px = c.height / c.clientHeight;
-		const { data } = ctx.getImageData(0, Math.round(c.height - 12 * px), c.width, Math.round(8 * px));
-		let dark = 0;
-		// opaque and dark: a canvas not drawn yet is transparent black, which would pass
-		for (let i = 0; i < data.length; i += 4) if (data[i + 3] === 255 && data[i] + data[i + 1] + data[i + 2] < 300) dark++;
-		return dark;
-	})).toBeGreaterThan(50);
+	const chart = page.locator('.among');
+	await chart.scrollIntoViewIfNeeded();
+	await expect(chart.locator('text.me')).toHaveText(/^Parasite, /);
+	for (const decade of ['1970', '1990', '2010']) await expect(chart.locator('text.tick', { hasText: decade })).toBeVisible();
+	const me = chart.locator('text.me');
+	const at = () => me.evaluate((t) => Math.round(t.getBoundingClientRect().x));
+	const before = await at();
+	await page.locator('.mod').filter({ has: chart }).getByRole('button', { name: 'By genre' }).click();
+	await expect(page.locator('[data-among-say]')).toHaveText('Which genres speak other languages? Parasite is the green dot.');
+	await expect.poll(at).not.toBe(before);
 });
 
 test('Back from a film returns the numbers page to the section that was on screen', async ({ page }) => {

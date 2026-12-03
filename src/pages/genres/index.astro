@@ -7,6 +7,6 @@ import { collectionPage } from '../../lib/structured-data.mjs';
 const description = "The Best Picture nominees from 1970 to 2025 by genre, and how much of each genre's dialogue isn't in English.";
 ---
 
-<Base title="Genres" description={description} nav="films" structuredData={collectionPage(Astro.site, '/genres/', 'Genres', description, genres.map((x) => ({ name: x.name, path: genrePath(x.slug) })))}>
+<Base card="genres" title="Genres" description={description} nav="films" structuredData={collectionPage(Astro.site, '/genres/', 'Genres', description, genres.map((x) => ({ name: x.name, path: genrePath(x.slug) })))}>
 	<GroupIndex kind="genres" heading="Genres" lede="Most talk not in English first. A film counts in every genre IMDb gives it." groups={genres.map((g) => ({ ...g, href: genrePath(g.slug) }))} />
 </Base>

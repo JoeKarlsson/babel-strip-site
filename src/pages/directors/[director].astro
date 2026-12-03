@@ -1,5 +1,4 @@
 ---
-import { shareImagePath } from '../../lib/share-cards.mjs';
 import Base from '../../layouts/Base.astro';
 import GroupPage from '../../components/GroupPage.astro';
 import { directorPath, directors, genrePath, genres, yearPath } from '../../lib/groups.mjs';
@@ -20,6 +19,6 @@ const title = d.name;
 const description = `${d.name}'s ${d.films.length} Best Picture nominees, minute by minute: ${pct(d.share)} of their dialogue isn't in English.`;
 ---
 
-<Base title={title} description={description} image={new URL(shareImagePath(`directors/${d.slug}`), Astro.site).href} imageAlt={`How much of ${d.name}’s Oscar films are in English? One strip per nominee`} nav="films" structuredData={collectionPage(Astro.site, directorPath(d.slug), title, description, filmItems(d.films))}>
+<Base title={title} description={description} card={`directors/${d.slug}`} nav="films" structuredData={collectionPage(Astro.site, directorPath(d.slug), title, description, filmItems(d.films))}>
 	<GroupPage kind="directors" group={d} heading={d.name} line={`Nominated from ${d.films[0].year} to ${d.films.at(-1).year}${wins ? `; ${wins === 1 ? 'one' : wins} won` : ''}.`} more={more} />
 </Base>

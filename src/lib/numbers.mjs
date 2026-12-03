@@ -3,12 +3,18 @@
 import WHISPER from '../data/whisper-languages.json' with { type: 'json' };
 import { NOT_LANGUAGES } from './data.mjs';
 import { langName } from './languages.mjs';
+import { DECADES, decadeOf } from './format.mjs';
 
 // IMDb's language names to codes the way the paper's H4 does (babel-strip-data scripts/sanity.py language_codes):
 // Whisper's names (whisper-languages.json, from transformers 5.24.1), plus IMDb's spellings where Whisper's differ.
 // Names Whisper has no code for (Sioux, Sicilian) are left out of the IMDb chart.
-const CODE_OF = { ...Object.fromEntries(Object.entries(WHISPER).map(([code, name]) => [name, code])), mandarin: 'zh', 'central khmer': 'km', filipino: 'tl', pashtu: 'ps' };
-export const imdbCodes = (names) => [...new Set(names.map((n) => CODE_OF[n.toLowerCase()]).filter(Boolean))];
+// built on first use, not at import: the charts' scripts import this module, and a table built at load would ship Whisper's
+// language list to every page that does
+let codeOf = null;
+export function imdbCodes(names) {
+	codeOf ??= { ...Object.fromEntries(Object.entries(WHISPER).map(([code, name]) => [name, code])), mandarin: 'zh', 'central khmer': 'km', filipino: 'tl', pashtu: 'ps' };
+	return [...new Set(names.map((n) => codeOf[n.toLowerCase()]).filter(Boolean))];
+}
 
 /** The Academy's international share of members, published from 2016 (Kay 2019, Kay 2020, AP 2025, AP 2026: sources in the post) */
 export const ACADEMY_INTERNATIONAL = [[2016, 0.13], [2019, 0.2], [2020, 0.22], [2025, 0.21], [2026, 0.22]];
@@ -18,8 +24,6 @@ export const NOMINEE_RULES = [[1971, 2009, '5 nominees a year'], [2010, 2011, '1
 /** The ceremony the Academy started recruiting members abroad (its A2020 push, announced January 2016) */
 export const RECRUITING_FROM = 2016;
 
-export const DECADES = ['1970s', '1980s', '1990s', '2000s', '2010s', '2020–25'];
-export const decadeOf = (year) => year >= 2020 ? '2020–25' : `${Math.floor(year / 10) * 10}s`;
 const POSITION_BINS = 20;
 const ONE_MINUTE = 60;
 

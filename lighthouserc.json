@@ -136,7 +136,7 @@
 						"resource-summary:script:size": [
 							"error",
 							{
-								"maxNumericValue": 20000
+								"maxNumericValue": 23000
 							}
 						],
 						"resource-summary:font:size": [

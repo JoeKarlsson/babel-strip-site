@@ -17,7 +17,6 @@
 		"e2e": "playwright test",
 		"lighthouse": "lhci autorun",
 		"lint:comments": "sh scripts/check-comments.sh",
-		"og": "node scripts/render-share-image.mjs",
 		"icons": "node scripts/make-icons.mjs",
 		"dev:url": "bash scripts/dev-url.sh",
 		"check-links": "node scripts/check-external-links.mjs"

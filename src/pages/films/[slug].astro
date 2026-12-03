@@ -1,5 +1,4 @@
 ---
-import { shareImagePath } from '../../lib/share-cards.mjs';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import Base from '../../layouts/Base.astro';
@@ -88,7 +87,7 @@ const pageData = { id: f.id, year: f.year, total, start, windows, talk, frames: 
 const description = `${f.title} (${f.year}): ${say} Its language minute by minute, from the audio.`;
 ---
 
-<Base title={`${f.title} (${f.year})`} description={description} band={band} image={new URL(shareImagePath(`films/${f.slug}`), Astro.site).href} imageAlt={`How much of ${f.title} is in English? Its strip: every minute, coloured by the language spoken`} nav="films" preloadFont={false} structuredData={{
+<Base title={`${f.title} (${f.year})`} description={description} band={band} card={`films/${f.slug}`} nav="films" preloadFont={false} structuredData={{
 	'@type': 'WebPage',
 	name: `${f.title} (${f.year}): the language of every minute`,
 	description,
@@ -153,8 +152,11 @@ const description = `${f.title} (${f.year}): ${say} Its language minute by minut
 		<section class="mod">
 			<h2>Among the nominees</h2>
 			<p class="lead">{f.share > 0 ? `${f.title} is number ${place} of the 351 nominees for how much of its dialogue isn't in English.` : `${f.title} is one of the ${noneCount} nominees with no other language at all.`}</p>
-			<canvas data-v="among" aria-hidden="true"></canvas>
-			<p class="note">Every nominee by year; higher up, more of its talk isn't in English. Its {f.year} rivals are ringed. <span class="say-mouse">Point at a dot for its film.</span><span class="say-touch">Tap a dot for its film.</span></p>
+			<div class="views" role="group" aria-label="Arrange the nominees">
+				<button type="button" data-view="year" aria-pressed="true">By year</button><button type="button" data-view="decade" aria-pressed="false">By decade</button><button type="button" data-view="genre" aria-pressed="false">By genre</button><button type="button" data-view="won" aria-pressed="false">Winners</button>
+			</div>
+			<div class="among" aria-hidden="true"></div>
+			<p class="note"><span data-among-say aria-live="polite">Every nominee by year; higher up, more of its talk isn't in English. Its {f.year} rivals are ringed.</span> <span class="say-mouse">Point at a dot for its film.</span><span class="say-touch">Tap a dot for its film.</span></p>
 		</section>
 		<section class="mod">
 			<h2>IMDb's list against what we heard</h2>

@@ -9,6 +9,7 @@ import { loadFilmIndex } from './film-index.js';
 import { setWidths } from './widths.js';
 import { css, fit, nearScreen, prefersReducedMotion, standLabels, watchSize } from './strip.js';
 import { drawCards, filmTip, nearest, pointAtFilms, SHARE_TICKS, shareScale, tickLabel } from './charts.js';
+import { everyFilm, viewButtons } from './every-film.js';
 
 const page = JSON.parse(document.getElementById('film-data').textContent);
 const { total, windows, year } = page;
@@ -172,37 +173,20 @@ function haloText(ctx, text, x, y) {
 	ctx.fillStyle = fill; ctx.fillText(text, x, y);
 }
 
-// Among the nominees (DECISIONS.md, 5C): every nominee by year and share; this film in ink, its year's rivals ringed
-const among = view.querySelector('canvas[data-v=among]');
-const FIRST_YEAR = Math.min(...index.films.map((g) => g.year)), LAST_YEAR = Math.max(...index.films.map((g) => g.year));
-let amongPoints = [], amongHot = null;
-// the films of one year spread a little side to side, in a fixed order, so a year's dots don't sit on one line
-const slotInYear = new Map(), seenInYear = {};
-for (const g of index.films) slotInYear.set(g, (seenInYear[g.year] = (seenInYear[g.year] ?? -1) + 1));
-function drawAmong() {
-	const small = innerWidth < 760, w = among.clientWidth, H = small ? 240 : 300, left = 40, top = 12, base = H - 26, ctx = fit(among, w, H);
-	const xYear = (year) => left + ((year - FIRST_YEAR) / (LAST_YEAR - FIRST_YEAR)) * (w - left - 12);
-	const x = (g) => xYear(g.year) + ((slotInYear.get(g) % 5) - 2) * (small ? 0.8 : 1.6);
-	const y = (share) => base - shareScale(share) * (base - top);
-	ctx.fillStyle = css('--paper'); ctx.fillRect(0, 0, w, H);
-	ctx.font = '600 13px "Bricolage Grotesque"';
-	for (const t of SHARE_TICKS) {
-		ctx.fillStyle = '#e4e4e4'; ctx.fillRect(left, Math.round(y(t)), w - left, 1);
-		ctx.fillStyle = css('--muted'); ctx.fillText(tickLabel(t), 0, y(t) + 4);
-	}
-	for (let decade = Math.ceil(FIRST_YEAR / 10) * 10; decade <= LAST_YEAR; decade += 10) ctx.fillText(String(decade), xYear(decade) - 14, H - 6);
-	amongPoints = index.films.map((g) => ({ f: g, x: x(g), y: y(g.share) }));
-	const dot = (p, r, fill, line) => { ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = line; ctx.strokeStyle = css('--ink'); ctx.stroke(); };
-	const rivals = amongPoints.filter((p) => p.f.year === self.year && p.f !== self), me = amongPoints.find((p) => p.f === self);
-	for (const p of amongPoints) if (p.f.year !== self.year) dot(p, small ? 2.5 : 3, p.f === amongHot ? css('--ink') : css('--' + eraOf(p.f.year)[2]), 1);
-	for (const p of rivals) dot(p, 5, p.f === amongHot ? css('--ink') : css('--paper'), 2.5);
-	dot(me, 7, css('--ink'), 1);
-	ctx.font = '800 15px "Bricolage Grotesque"'; ctx.fillStyle = css('--ink');
-	const label = `${self.title}, ${pct(self.share)}`, lw = ctx.measureText(label).width;
-	haloText(ctx, label, me.x + 12 + lw > w ? me.x - 12 - lw : me.x + 12, Math.max(14, me.y + 5));
-}
-watchSize(among, drawAmong);
-pointAtFilms(among, (px, py) => nearest(amongPoints, px, py, 12)?.f ?? null, { onHot: (g) => { amongHot = g; drawAmong(); } });
+// Among the nominees (DECISIONS.md, 5C, and 2026-12-02): every nominee as a dot the buttons move between views; this
+// film named, its year's rivals ringed
+const among = view.querySelector('.among');
+const amongFilms = index.films.map((g) => ({ id: g.id, t: g.title, y: g.year, s: g.share, g: g.genre, w: g.won, film: g }));
+const amongChart = everyFilm(amongFilms, { size: { wide: 340, phone: 380 }, me: self.id });
+watchSize(among, () => { among.innerHTML = amongChart.draw(Math.round(among.clientWidth)); amongChart.place(among); });
+const amongSay = view.querySelector('[data-among-say]'), yearSay = amongSay.textContent;
+viewButtons(among.closest('.mod'), amongChart, (k, v) => { amongSay.textContent = k === 'year' ? yearSay : `${v.q} ${self.title} is the green dot.`; });
+pointAtFilms(among, (px, py) => nearest(amongChart.points(), px, py, 12)?.f.film ?? null, {
+	onHot: (g) => {
+		among.querySelector('.hot')?.classList.remove('hot');
+		if (g) among.querySelector(`g.dot[data-i="${index.films.indexOf(g)}"] circle`)?.classList.add('hot');
+	},
+});
 
 // The script against the screen (DECISIONS.md, 5E): a line per film with a screenplay, from its script's share to the
 // share heard; this film in ink

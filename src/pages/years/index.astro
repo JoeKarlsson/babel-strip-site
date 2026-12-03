@@ -7,6 +7,6 @@ import { collectionPage } from '../../lib/structured-data.mjs';
 const description = "Every year's Best Picture nominees from 1970 to 2025, and how much of each year's dialogue isn't in English.";
 ---
 
-<Base title="Years" description={description} nav="films" structuredData={collectionPage(Astro.site, '/years/', 'Years', description, years.map((x) => ({ name: x.name, path: yearPath(x.name) })))}>
+<Base card="years" title="Years" description={description} nav="films" structuredData={collectionPage(Astro.site, '/years/', 'Years', description, years.map((x) => ({ name: x.name, path: yearPath(x.name) })))}>
 	<GroupIndex kind="years" heading="Years" lede="Every year's nominees, oldest first." groups={years.map((y) => ({ ...y, href: yearPath(y.name) }))} />
 </Base>

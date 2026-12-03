@@ -35,6 +35,8 @@ export function buildFilmIndex() {
 			title: f.title,
 			year: f.year,
 			won: f.won,
+			// the first of IMDb's genres, for the dots' By genre view
+			genre: f.genres[0],
 			awards: awardsOf(f),
 			runtime: f.runtime,
 			director: f.director,
