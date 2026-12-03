@@ -2,6 +2,10 @@
 
 Joe's verdicts on the site's design, newest first. Each one stands until he changes it.
 
+## 2026-12-02: every list newest first
+
+- "On all the pages, can we go from most recent to least recent? So I want like 1970 at the bottom." Every list of films, years, eras and decades runs 2025 first: Every film, Years, each group page and its default sort ("Newest first"), the home wall, share-card rows and the numbers page's decade rows. Charts with time running left to right keep 1970 on the left, and a year page's arrows stay older left, newer right.
+
 ## 2026-12-02: numbers page round 4: the genre and director charts link out; page vs screen, by decade and IMDb get redone
 
 - On the numbers page, clicking a genre or a director should open that genre's or director's page ("if you click on a genre, can it take you to that genre page? Same with the director list"). Done: the genre bars and director names link.
