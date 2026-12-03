@@ -351,6 +351,8 @@ footer .reel canvas { height: 40px; }
 .gnav a { white-space: nowrap; }
 .gnav a { padding-block: 10px; }
 .gnav a[aria-current] { text-decoration-thickness: 3px; text-underline-offset: 6px; font-weight: 800; }
+/* five links fit one row on a 390 px phone; the 320 px one still wraps */
+@media (max-width: 480px) { .gnav { gap: 4px 12px; font-size: 15px; } }
 .ynav { display: flex; justify-content: space-between; margin: 0 0 8px; font-weight: 800; }
 .ynav a { text-decoration: none; border: var(--rule); padding: 4px 14px; }
 .ynav a:hover, .ynav a:focus-visible { background: var(--e3); }
