@@ -15,6 +15,7 @@ Joe's verdicts on the site's design, newest first. Each one stands until he chan
 - Picks: page vs screen as mocked up ("looks so much better"), but "In the film, in its era's colour" is confusing: the key has to restate what each mark and colour is. Clicking a film's name (Traffic, Lion, The French Connection) opens its page. By decade: A (bars in each decade's colour) and C (languages by decade), both kept; C needs hover, and its square sizes are hard to compare "but it's okay". IMDb: A (each film's listed languages as chips, then one square per listed language).
 - The folded "As a table" links come off the numbers page. Each chart's figures stay as a hidden table for screen readers, its links out of the Tab order. The languages-by-decade squares become one size, shaded by minutes, instead of sized.
 - "Where the minutes are": "Can you make the films the color of the decade they belong to?" Each film's block takes its decade's colour, the same six shades as "The languages" chart.
+- Of three more places for decade colours (mockups in `.mockups/numbers/colour.html`: the trust rows, genre bars split by decade, the record cards), "fix everything": all three. Each trust row's bar is in its decade's colour, each genre's bar splits by the decade its minutes come from, and each record card has a decade stripe under its still and its year in that colour.
 
 ## 2026-12-02: the site bar sits on one line; group cards keep their timeline strips
 
