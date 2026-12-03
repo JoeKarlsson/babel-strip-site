@@ -12,6 +12,12 @@ on:
 permissions:
   contents: read
 
+# A run takes 13 jobs and the account runs 20 at once, so pushes close together queued behind runs whose commits the
+# newest run deploys anyway. A newer push cancels them; a cancelled Pages deploy leaves the live site as it was.
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -200,10 +206,6 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    # one deploy at a time; a newer push waits rather than cancelling one halfway
-    concurrency:
-      group: pages
-      cancel-in-progress: false
     steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
