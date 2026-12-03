@@ -135,9 +135,9 @@ h2.sec { font-weight: 800; font-size: clamp(28px, 3vw, 40px); margin: 44px 0 6px
 /* numbers alternate top and bottom, so two scenes close together never cover each other's number */
 .saxis span { position: absolute; z-index: 1; left: 50%; top: 2px; translate: -50% 0; background: var(--paper); border: 2px solid var(--ink); font-size: 13px; font-weight: 800; line-height: 1; padding: 2px 4px; }
 .saxis b:nth-child(even) span { top: auto; bottom: 2px; }
-.scards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.scards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(max(160px, calc((100% - 48px) / 5)), 1fr)); gap: 12px; }
 .scards button { all: unset; box-sizing: border-box; width: 100%; height: 100%; cursor: pointer; display: flex; flex-direction: column; border: var(--rule); background: var(--paper); }
-.scards button:hover .when, .scards button:focus-visible .when { background: var(--e3); }
+.scards button:hover .when, .scards button:focus-visible .when { background: var(--e3); color: var(--ink); }
 .scards button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .scards .len { color: #ffffff; font-weight: 800; font-size: 16px; padding: 4px 10px; display: flex; gap: 8px; align-items: center; border-bottom: var(--rule); }
 .scards .len.bg-white, .scards .len.hatch { color: var(--ink); }
