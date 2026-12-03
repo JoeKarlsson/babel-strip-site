@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import GroupIndex from '../../components/GroupIndex.astro';
+import { languagePath, languages } from '../../lib/groups.mjs';
+import { collectionPage } from '../../lib/structured-data.mjs';
+
+const description = 'Every language heard in the Best Picture nominees from 1970 to 2025, and the films it is spoken in.';
+---
+
+<Base card="languages" title="Languages" description={description} nav="films" structuredData={collectionPage(Astro.site, '/languages/', 'Languages', description, languages.map((x) => ({ name: x.name, path: languagePath(x.slug) })))}>
+	<GroupIndex kind="languages" heading="Languages" lede="Every language besides English heard in a nominee, in the most films first. A film counts under every language it has." groups={languages.map((l) => ({ ...l, href: languagePath(l.slug) }))} />
+</Base>

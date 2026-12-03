@@ -4,7 +4,7 @@
 import BrowseNav from './BrowseNav.astro';
 import { pct } from '../lib/format.mjs';
 
-/** kind: 'genres' | 'directors' | 'years'; groups: [{ name, films, share, href }] */
+/** kind: 'genres' | 'directors' | 'years' | 'languages'; groups: [{ name, films, share, href }] */
 const { kind, heading, lede, groups } = Astro.props;
 ---
 <div class="ghead">

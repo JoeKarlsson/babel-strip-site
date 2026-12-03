@@ -4,7 +4,7 @@ import sharp from 'sharp';
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const PAGES = ['/', '/films/', '/films/the-godfather-part-ii-1974/', '/films/parasite-2019/', '/numbers/', '/how-it-works/', '/privacy/', '/genres/', '/genres/war/', '/directors/francis-ford-coppola/', '/years/', '/years/1994/'];
+const PAGES = ['/', '/films/', '/films/the-godfather-part-ii-1974/', '/films/parasite-2019/', '/numbers/', '/how-it-works/', '/privacy/', '/genres/', '/genres/war/', '/directors/francis-ford-coppola/', '/years/', '/years/1994/', '/languages/', '/languages/italian/'];
 
 const watchErrors = (page: Page) => {
 	const errors: string[] = [];
@@ -213,6 +213,17 @@ test('a genre, a director and a year page list their films, each strip drawn', a
 	await page.goto('/years/1994/');
 	await expect(page.locator('.fcards a')).toHaveCount(5);
 	await expect(page.locator('.ynav a[rel=prev]')).toHaveAttribute('href', '/years/1993/');
+});
+
+test("a film page's language opens that language's page, listing every film with it", async ({ page }) => {
+	await page.goto('/films/life-is-beautiful-1998/');
+	await page.locator('.lrow[data-code=it] .lpage').click();
+	await expect(page).toHaveURL(/\/languages\/italian\/$/);
+	await expect(page.locator('h1')).toContainText('Italian');
+	await expect(page.locator('.fcards a')).toHaveCount(29);
+	await page.locator('[data-sort=share]').click();
+	await expect(page.locator('.fcards b').first()).toHaveText('Life Is Beautiful');
+	await expect(page.locator('.fcards .small').first()).toContainText('min of Italian');
 });
 
 test("a film page's See all opens its year's page", async ({ page }) => {

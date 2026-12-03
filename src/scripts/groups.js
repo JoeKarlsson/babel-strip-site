@@ -1,11 +1,14 @@
 // The genre, director and year pages: the group's wall (one row per film), the cards and their sort; and the index
 // pages' rulers (each group's films as dots on one share line)
 import { loadFilmIndex } from './film-index.js';
-import { css, fit, minuteColor, watchSize } from './strip.js';
+import { css, fit, minuteColor, spotlight, watchSize } from './strip.js';
 import { drawCards, nearest, pointAtFilms, SHARE_TICKS, shareScale, tickLabel } from './charts.js';
 import { eraOf } from '../lib/format.mjs';
 
 const index = await loadFilmIndex();
+// a language's page lights only that language, on the wall and the cards
+const pageLanguage = document.querySelector('.gwall')?.dataset.lang;
+if (pageLanguage) spotlight.char = Object.keys(index.chars).find((ch) => index.chars[ch] === pageLanguage) ?? null;
 drawCards(index);
 
 // ---------- a group's wall ----------

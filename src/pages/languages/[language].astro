@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+import GroupPage from '../../components/GroupPage.astro';
+import { directorNames, directorPath, directors, languagePath, languages, secondsOf } from '../../lib/groups.mjs';
+import { dur, pct } from '../../lib/format.mjs';
+import { collectionPage, filmItems } from '../../lib/structured-data.mjs';
+
+export function getStaticPaths() {
+	return languages.map((language) => ({ params: { language: language.slug }, props: { language } }));
+}
+const { language: l } = Astro.props;
+const most = [...l.films].sort((a, b) => secondsOf(b, l.code) - secondsOf(a, l.code))[0];
+const names = new Set(l.films.flatMap(directorNames));
+const more = [
+	{ heading: 'Other languages', links: languages.map((o) => ({ href: languagePath(o.slug), label: o.name, note: String(o.films.length), current: o === l })) },
+	{ heading: `Directors with ${l.name} in their nominees`, links: directors.filter((d) => names.has(d.name)).map((d) => ({ href: directorPath(d.slug), label: d.name })) },
+];
+const count = l.films.length === 1 ? 'One film' : `${l.films.length} films`;
+const summary = `${count} with ${l.name} in ${l.films.length === 1 ? 'it' : 'them'}: ${dur(l.seconds)} in all.`;
+const line = l.films.length === 1 ? '' : `Most: ${most.title}, ${dur(secondsOf(most, l.code))}.`;
+const title = `${l.name} in Best Picture nominees`;
+const description = `The ${l.films.length === 1 ? 'one Best Picture nominee' : `${l.films.length} Best Picture nominees`} from 1970 to 2025 with ${l.name} spoken in ${l.films.length === 1 ? 'it' : 'them'}, minute by minute.`;
+---
+
+<Base card={`languages/${l.slug}`} title={title} description={description} nav="films" structuredData={collectionPage(Astro.site, languagePath(l.slug), title, description, filmItems(l.films))}>
+	<GroupPage kind="languages" group={l} heading={l.name} own={l.own !== l.name ? { code: l.code, name: l.own } : null} summary={summary} line={line} lang={l} more={more} />
+</Base>

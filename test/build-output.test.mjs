@@ -148,14 +148,14 @@ test('every page but the privacy page and the 404 carries JSON-LD whose url is i
 		assert.ok(data?.['@type'], `${path}: no JSON-LD`);
 		assert.equal(data.url, `https://babel.joekarlsson.com${path}`, `${path}: JSON-LD url`);
 		if (data['@type'] !== 'CollectionPage') continue;
-		const links = new Set([...html.matchAll(/<a href="(\/(?:films|genres|directors|years)\/[^"]+)"/g)].map((m) => `https://babel.joekarlsson.com${m[1]}`));
+		const links = new Set([...html.matchAll(/<a href="(\/(?:films|genres|directors|years|languages)\/[^"]+)"/g)].map((m) => `https://babel.joekarlsson.com${m[1]}`));
 		assert.equal(data.mainEntity.numberOfItems, data.mainEntity.itemListElement.length, `${path}: item count`);
 		for (const item of data.mainEntity.itemListElement) assert.ok(links.has(item.url), `${path}: lists ${item.url} but doesn't link it`);
 	}
 });
 
-test('every genre, director and year page carries the strip key for its wall and cards', () => {
-	const groups = pages.filter(({ path }) => /^\/(genres|directors|years)\/[^/]+\/$/.test(path));
+test('every genre, director, year and language page carries the strip key for its wall and cards', () => {
+	const groups = pages.filter(({ path }) => /^\/(genres|directors|years|languages)\/[^/]+\/$/.test(path));
 	assert.ok(groups.length > 50, `${groups.length} group pages`);
 	for (const { path, html } of groups) assert.match(html, /class="film-key"[^]*No one talking/, `${path}: no strip key`);
 });

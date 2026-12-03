@@ -1,5 +1,5 @@
 ---
-// A genre's, director's or year's page (DECISIONS.md, 1A): the group's own wall of strips, its films as cards that sort,
+// A genre's, director's, year's or language's page (DECISIONS.md, 1A): the group's own wall of strips, its films as cards that sort,
 // and links to the groups around it
 import BrowseNav from './BrowseNav.astro';
 import FilmCards from './FilmCards.astro';
@@ -9,26 +9,29 @@ import { groupShare } from '../lib/groups.mjs';
 import { pct } from '../lib/format.mjs';
 
 /**
- * kind: 'genres' | 'directors' | 'years', the section the page sits in
+ * kind: 'genres' | 'directors' | 'years' | 'languages', the section the page sits in
  * group: { name, films, share }
- * heading: the page's h1; line: the one sentence after the share; nav: [prev, next] as { href, label } or null
+ * heading: the page's h1; own: { code, name }, a language's name for itself under the h1
+ * summary: the first sentence, in place of the share not in English; line: the one sentence after it
+ * nav: [prev, next] as { href, label } or null
+ * lang: { code, name } on a language's page: the wall and cards light only that language, the cards sort by it
  * more: [{ heading, links: [{ href, label, note, current }] }]
  */
-const { kind, group, heading, line, nav, more } = Astro.props;
+const { kind, group, heading, own, summary, line, nav, lang, more } = Astro.props;
 // a row's height by how many films: a big genre's wall stays near a screen tall
 const density = group.films.length <= 24 ? 'rows-l' : group.films.length <= 80 ? 'rows-m' : 'rows-s';
 ---
 <div class="ghead">
 	<BrowseNav current={kind} />
-	<h1>{heading}</h1>
-	<p class="gline">{group.films.length} films. <strong>{pct(group.share)}</strong> of their talk isn't in English; {pct(groupShare(films))} across all 351. {line}</p>
+	<h1>{heading}{own && <small class="own" lang={own.code}>{own.name}</small>}</h1>
+	<p class="gline">{summary ?? <>{group.films.length} films. <strong>{pct(group.share)}</strong> of their talk isn't in English; {pct(groupShare(films))} across all 351.</>} {line}</p>
 	{nav && <p class="ynav">{nav[0] ? <a href={nav[0].href} rel="prev">{nav[0].label}</a> : <span></span>}{nav[1] && <a href={nav[1].href} rel="next">{nav[1].label}</a>}</p>}
 </div>
-<div class={`gwall ${density}`} aria-hidden="true"><canvas></canvas>{group.films.map((f) => <i data-id={f.id}></i>)}</div>
-<p class="small gwall-note">One row per film, on one time scale.<span class="say-mouse"> Point at a row.</span></p>
-<StripKey />
-<div class="sortby" role="group" aria-label="Sort the films"><span>Sort</span><button type="button" data-sort="year" aria-pressed="true">Oldest first</button><button type="button" data-sort="share" aria-pressed="false">Most not in English</button></div>
-<FilmCards films={group.films} />
+<div class={`gwall ${density}`} data-lang={lang?.code} aria-hidden="true"><canvas></canvas>{group.films.map((f) => <i data-id={f.id}></i>)}</div>
+<p class="small gwall-note">One row per film, on one time scale{lang && `, only ${lang.name} in black`}.<span class="say-mouse"> Point at a row.</span></p>
+<StripKey lang={lang} />
+<div class="sortby" role="group" aria-label="Sort the films"><span>Sort</span><button type="button" data-sort="year" aria-pressed="true">Oldest first</button><button type="button" data-sort="share" aria-pressed="false">{lang ? `Most ${lang.name}` : 'Most not in English'}</button></div>
+<FilmCards films={group.films} lang={lang} />
 {group.films.length > 24 && <button type="button" class="more-cards" hidden>Show all {group.films.length} films</button>}
 {more.filter((m) => m.links.length).map((m) => (
 	<section class="gmore">

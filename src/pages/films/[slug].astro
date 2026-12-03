@@ -8,7 +8,7 @@ import { othersOf, stretchesOf } from '../../lib/film.mjs';
 import { dur, eraOf, filmPath, hms, pct, stillSrcset, stillUrl } from '../../lib/format.mjs';
 import { langName, ownName, plainCaption, sayLanguage, sayLine } from '../../lib/languages.mjs';
 import media from '../../data/media.json';
-import { directorPath, directors, genrePath, genres, yearPath } from '../../lib/groups.mjs';
+import { directorPath, directors, genrePath, genres, languageOf, languagePath, yearPath } from '../../lib/groups.mjs';
 import FilmCards from '../../components/FilmCards.astro';
 import { awardsOf } from '../../lib/awards.mjs';
 import { website } from '../../lib/structured-data.mjs';
@@ -33,7 +33,7 @@ const speechMinutes = Math.round(f.speech / 60);
 // The languages: English first, then the other languages, then speech no model could place
 const rows = [['en', f.english], ...others.map(([code, s]) => [code, s]), ...(f.unclear >= 3 ? [['uncertain', f.unclear]] : [])].map(([code, seconds]) => {
 	const [name, own] = nameOf(code);
-	return { code, seconds, name, own, share: f.speech ? seconds / f.speech : 0, stretches: stretchesOf(windows, code).length };
+	return { code, seconds, name, own, share: f.speech ? seconds / f.speech : 0, stretches: stretchesOf(windows, code).length, page: languageOf(code) };
 });
 // The same talk as one strip sorted by language (DECISIONS.md, 5B). A segment wide enough gets its name, above and
 // below the strip by turns; one starting in the last quarter hangs its name to the left
@@ -126,6 +126,7 @@ const description = `${f.title} (${f.year}): ${say} Its language minute by minut
 					? <button type="button" class="nmb" data-step={r.code}><i class={`sw ${fill(r.code)}`}></i>{r.name}{r.own !== r.name && <> <small lang={r.code}>{r.own}</small></>}</button>
 					: <span class="nmb"><i class={`sw ${fill(r.code)}`}></i>{r.name}{r.own !== r.name && <> <small lang={r.code}>{r.own}</small></>}</span>}
 				<span class="lv">{dur(r.seconds)}, {pct(r.share)}</span>
+				{r.page && <a class="lpage" href={languagePath(r.page.slug)}>{r.page.films.length === 1 ? `The only nominee with ${r.name}` : `All ${r.page.films.length} films with ${r.name}`}</a>}
 				<span class="stepnote small" role="status"></span>
 			</li>
 		))}

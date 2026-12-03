@@ -190,6 +190,7 @@ h2.sec { font-weight: 800; font-size: clamp(28px, 3vw, 40px); margin: 44px 0 6px
 .lrow small { font-size: 15px; font-weight: 400; }
 .lrow .lv { font-weight: 500; font-size: 16px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .lrow .stepnote { flex-basis: 100%; }
+.lrow .lpage { font-weight: 500; font-size: 16px; }
 .lrow.on .nmb { background: var(--e3); }
 .lrow .sw { display: inline-block; width: 18px; height: 18px; border: 2px solid var(--ink); flex: none; }
 .film-note { margin-top: 10px; }
@@ -354,6 +355,7 @@ footer .reel canvas { height: 40px; }
 .ynav a { text-decoration: none; border: var(--rule); padding: 4px 14px; }
 .ynav a:hover, .ynav a:focus-visible { background: var(--e3); }
 .ghead h1 { font-weight: 800; font-size: clamp(40px, 6.2vw, 92px); line-height: 0.98; margin: 12px 0 14px; overflow-wrap: break-word; }
+.ghead h1 .own { display: block; font-size: 0.4em; font-weight: 500; margin-top: 6px; }
 .gline { font-size: clamp(19px, 1.8vw, 24px); font-weight: 600; max-width: 46ch; margin: 0; }
 .gline strong { background: var(--e3); padding: 0 4px; }
 /* the group's wall: one row per film over its canvas; the rows reserve its height before it's drawn */

@@ -2,7 +2,7 @@
 // over its still, tinted in its era colour, and its strips. src/pages/share-cards/ draws each card as a page;
 // scripts/render-share-cards.mjs screenshots them to dist/share/ after the build.
 import { films } from './film-index.mjs';
-import { directors, genres, years } from './groups.mjs';
+import { directors, genres, languages, years } from './groups.mjs';
 import { eraOf } from './format.mjs';
 import { langName } from './languages.mjs';
 import { othersOf } from './film.mjs';
@@ -73,10 +73,12 @@ export const shareCards = [
 	{ card: 'films', era: 'e2', still: stillOf(films), question: 'How much of each Oscar movie is in English?', rows: lastWinners, alt: 'The strips of each decade’s last Best Picture winner, minute by minute' },
 	{ card: 'years', era: 'e3', still: stillOf(years.at(-1).films), question: 'How much of each year’s Oscar films is in English?', rows: groupedRows(years.slice(-INDEX_ROWS)), alt: `The last ${INDEX_ROWS} years, a strip each: its nominees minute by minute` },
 	{ card: 'directors', era: 'e1', still: stillOf(directors[0].films), question: 'How much of each director’s Oscar films is in English?', rows: biggest(directors), alt: `The ${INDEX_ROWS} directors with the most nominees, a strip each: their films minute by minute` },
+	{ card: 'languages', era: 'e3', still: stillOf(languages[0].films), question: 'Which Oscar films speak which languages?', rows: biggest(languages), alt: `The ${INDEX_ROWS} languages heard in the most nominees, a strip each: their films minute by minute` },
 	{ card: 'genres', era: 'e2', still: stillOf(genres[0].films), question: 'How much of each genre’s Oscar films is in English?', rows: biggest(genres), alt: `The ${INDEX_ROWS} biggest genres, a strip each: their films minute by minute` },
 	...films.map(filmCard),
 	...directors.map((d) => ({ card: `directors/${d.slug}`, era: eraOf(mostForeign(d.films).year)[2], still: stillOf(d.films), question: `How much of ${d.name}’s Oscar films are in English?`, rows: groupRows(d.films), alt: d.films.length > MAX_ROWS ? 'One strip per decade: their nominees minute by minute' : 'One strip per nominee' })),
 	...genres.map((g) => ({ card: `genres/${g.slug}`, era: eraOf(mostForeign(g.films).year)[2], still: stillOf(g.films), question: `How much of the Oscar ${g.name.toLowerCase()} films are in English?`, rows: groupRows(g.films), alt: g.films.length > MAX_ROWS ? 'One strip per decade: its nominees minute by minute' : 'One strip per nominee' })),
+	...languages.map((l) => ({ card: `languages/${l.slug}`, era: eraOf(mostForeign(l.films).year)[2], still: stillOf(l.films), question: `Which Oscar films speak ${l.name}?`, rows: groupRows(l.films), alt: l.films.length > MAX_ROWS ? 'One strip per decade: its nominees minute by minute' : 'One strip per nominee' })),
 	...years.map((y) => ({ card: `years/${y.name}`, era: eraOf(+y.name)[2], still: stillOf(y.films), question: `How much of ${y.name}’s Oscar films were in English?`, rows: groupRows(y.films), alt: 'One strip per nominee' })),
 ];
 

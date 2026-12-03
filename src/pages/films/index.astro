@@ -5,7 +5,7 @@ import Base from '../../layouts/Base.astro';
 import Awards from '../../components/Awards.astro';
 import { films } from '../../lib/film-index.mjs';
 import { ERAS, eraOf, filmPath, pct } from '../../lib/format.mjs';
-import { directorPath, directors, genrePath, genres, yearPath, years } from '../../lib/groups.mjs';
+import { directorPath, directors, genrePath, genres, languagePath, languages, yearPath, years } from '../../lib/groups.mjs';
 
 const eras = ERAS.map(([first, last]) => ({ first, last, films: films.filter((f) => f.year >= first && f.year <= last) }));
 const description = "All 351 Best Picture nominees from 1970 to 2025, oldest first, with how much of each one's dialogue isn't in English.";
@@ -26,6 +26,7 @@ const description = "All 351 Best Picture nominees from 1970 to 2025, oldest fir
 	<section class="browse" aria-labelledby="browse-h">
 		<h2 id="browse-h">Browse</h2>
 		<div><h3><a href="/genres/">By genre</a></h3><ul class="links">{genres.map((g) => <li><a href={genrePath(g.slug)}>{g.name}<small>{g.films.length}</small></a></li>)}</ul></div>
+		<div><h3><a href="/languages/">By language</a></h3><ul class="links">{languages.map((l) => <li><a href={languagePath(l.slug)}>{l.name}<small>{l.films.length}</small></a></li>)}</ul></div>
 		<div><h3><a href="/directors/">By director</a></h3><ul class="links">{directors.map((d) => <li><a href={directorPath(d.slug)}>{d.name}<small>{d.films.length}</small></a></li>)}</ul></div>
 		<div><h3><a href="/years/">By year</a></h3>
 			<ul class="ygrid">{years.map((y) => <li><a href={yearPath(y.name)}>{y.name}<span class={`yb bg-${eraOf(+y.name)[2]}`}><i class="bg-ink" data-w={(Math.sqrt(y.share) * 100).toFixed(1)}></i></span><span class="sr-only">, {pct(y.share)} not in English</span></a></li>)}</ul>

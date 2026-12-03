@@ -1,7 +1,7 @@
 ---
-// The row that ties Every film to the Genres, Directors and Years pages (DECISIONS.md, 2026-12-02: option C)
+// The row that ties Every film to the Genres, Directors, Years and Languages pages (DECISIONS.md, 2026-12-02: option C)
 /** current: the section this page belongs to; page: true when the page is that section's own index */
 const { current, page = false } = Astro.props;
-const sections = [['films', 'All films'], ['genres', 'Genres'], ['directors', 'Directors'], ['years', 'Years']];
+const sections = [['films', 'All films'], ['genres', 'Genres'], ['directors', 'Directors'], ['years', 'Years'], ['languages', 'Languages']];
 ---
 <nav class="gnav" aria-label="Browse by">{sections.map(([slug, label]) => <a href={`/${slug}/`} aria-current={slug === current ? (page ? 'page' : 'true') : undefined}>{label}</a>)}</nav>
