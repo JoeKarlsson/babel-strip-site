@@ -11,6 +11,8 @@ src/data/generated/
 .env*
 !.env.example
 .claude/settings.local.json
+# parallel sessions' worktrees (~/.claude/knowledge/worktree-workflow.md)
+.claude/worktrees/
 # Written by scripts/build-stills.mjs from TMDB's stills (kept in .cache/tmdb/); never committed
 public/stills/
 .cache/
