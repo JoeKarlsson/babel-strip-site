@@ -30,3 +30,10 @@ test('each film with scene stills has one per scene card, named by its second', 
 		assert.deepEqual(readdirSync(`public/scenes/${id}`).sort(), [...new Set(wanted)].sort(), id);
 	}
 });
+
+test('every caption line has its English: the film\'s subtitle or our translation (src/data/translations.json)', () => {
+	for (const id of media.captions) {
+		const { lines } = JSON.parse(readFileSync(`src/data/captions/${id}.json`, 'utf8'));
+		for (const [start, , , english] of lines) assert.ok(english, `${id} at ${start} s has no English: run npm run media and translate .cache/untranslated.json`);
+	}
+});

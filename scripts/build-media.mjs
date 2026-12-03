@@ -37,7 +37,20 @@ const windowsOf = (id) => JSON.parse(readFileSync(join(ROOT, 'src/data/generated
 
 const overlap = (a, b, c, d) => Math.max(0, Math.min(b, d) - Math.max(a, c));
 
-const frames = {}, captions = [], scenes = [];
+const frames = {}, captions = [], scenes = [], untranslated = new Map();
+// our English for each line as spoken, where the film's subtitles have none; null marks a line that can't be translated
+// (Whisper's guess at a language it doesn't know)
+const translations = JSON.parse(readFileSync(join(ROOT, 'src/data/translations.json'), 'utf8'));
+const words = (text) => (text ?? '').split(' ').length;
+// a card's line is its first sentence, cut at a word to fit three lines on the card; scripts without spaces between
+// words (Chinese, Japanese, Korean) fill those lines in fewer characters
+const CJK = /[぀-鿿가-힯]/;
+const shortLine = (text) => {
+	const first = text.split(/(?<=[.!?。？！])\s*/)[0], max = CJK.test(first) ? 32 : 80;
+	if (first.length <= max) return first;
+	const cut = first.slice(0, max), space = cut.lastIndexOf(' ');
+	return `${space > max / 2 ? cut.slice(0, space) : cut}…`;
+};
 // written fresh each run, so a film that no longer qualifies leaves nothing behind
 for (const out of ['src/data/captions', 'public/frames', 'public/scenes']) { rmSync(join(ROOT, out), { recursive: true, force: true }); mkdirSync(join(ROOT, out), { recursive: true }); }
 for (const f of films) {
@@ -61,7 +74,11 @@ for (const f of films) {
 		frames[f.id] = minutes;
 	}
 
-	let sceneLines = [];
+	// One line a minute of what's said in another language, so a visitor can tell what a scene is about (Joe,
+	// 2026-12-03): the film's own English subtitle where its track covers that dialogue, with the words as spoken under
+	// it; elsewhere the words as spoken (the run's transcript, enrich.json) with our English (src/data/translations.json)
+	const perMinute = new Map();
+	let track = null;
 	const subDir = join(dir, 'subtitles');
 	if (other.reduce((sum, [a, b]) => sum + b - a, 0) >= MIN_OTHER_SECONDS && existsSync(subDir)) {
 		const tracks = readdirSync(subDir).filter((n) => /eng/.test(n) && n.endsWith('.srt')).map((name) => {
@@ -71,32 +88,43 @@ for (const f of films) {
 		}).sort((p, q) => q.coverage - p.coverage);
 		const best = tracks[0];
 		if (best?.coverage >= MIN_COVERAGE) {
+			track = best.name;
 			// only the lines spoken in another language, each tagged with that language: never the film's English dialogue
 			const lines = best.cues.flatMap(([a, b, text]) => {
 				const spans = other.map(([c, d, label]) => [overlap(a, b, c, d), label]).filter(([o]) => o > 0).sort((p, q) => q[0] - p[0]);
 				return spans.length && spans[0][0] >= (b - a) / 2 ? [[Math.round(a * 10) / 10, Math.round(b * 10) / 10, spans[0][1], text]] : [];
 			});
-			// short excerpts, not the script: one line a minute, the minute's first of three words or more if it has one
-			const perMinute = new Map();
-			for (const line of lines) {
-				const m = Math.floor(line[0] / 60), kept = perMinute.get(m);
-				if (!kept || (kept[3].split(' ').length < 3 && line[3].split(' ').length >= 3)) perMinute.set(m, line);
-			}
 			// what was said in the film's own language during each kept line, transcribed from just that span on the GPU
 			// server (originals.json, beside the film's audio); a line Whisper filled with a stock phrase is left out
 			const originalsFile = join(dir, 'originals.json');
 			const originals = new Map((existsSync(originalsFile) ? JSON.parse(readFileSync(originalsFile, 'utf8')).lines : []).map(([start, ...rest]) => [start, rest]));
-			const kept = [...perMinute.values()].map((line) => {
+			for (const line of lines) {
+				const m = Math.floor(line[0] / 60), kept = perMinute.get(m);
+				if (kept && !(words(kept[3]) < 3 && words(line[3]) >= 3)) continue;
 				const [original, logprob, noSpeech] = originals.get(line[0]) ?? [];
-				return isDialogue(original) && logprob >= MIN_LOGPROB && noSpeech <= MAX_NO_SPEECH ? [...line, original] : line;
-			});
-			writeFileSync(join(ROOT, 'src/data/captions', `${f.id}.json`), JSON.stringify({ track: best.name, coverage: Math.round(best.coverage * 100) / 100, lines: kept }));
-			captions.push(f.id);
-			sceneLines = kept;
+				perMinute.set(m, isDialogue(original) && logprob >= MIN_LOGPROB && noSpeech <= MAX_NO_SPEECH ? [...line, original] : line);
+			}
 		}
 	}
+	// the minutes the subtitles leave out: the run's transcript of the window, where Whisper heard the same language the
+	// strip shows (a misheard English window keeps its English transcript, so it never passes as another language)
+	const transcripts = new Map(JSON.parse(readFileSync(join(dir, 'enrich.json'), 'utf8')).windows.map((w) => [Math.round(w.start * 10) / 10, w]));
+	for (const [a, b, code] of other) {
+		const m = Math.floor(a / 60), kept = perMinute.get(m), w = transcripts.get(Math.round(a * 10) / 10);
+		if (!w || w.transcript_language !== code || !isDialogue(w.transcript)) continue;
+		if (kept && (!kept.fromTranscript || !(words(kept[4]) < 3 && words(w.transcript) >= 3))) continue;
+		const original = shortLine(w.transcript);
+		if (translations[original] === null) continue;
+		if (translations[original] === undefined) untranslated.set(original, code);
+		perMinute.set(m, Object.assign([Math.round(a * 10) / 10, Math.round(b * 10) / 10, code, translations[original] ?? '', original], { fromTranscript: true }));
+	}
+	const kept = [...perMinute.values()].sort((p, q) => p[0] - q[0]).map((line) => [...line]);
+	if (kept.length) {
+		writeFileSync(join(ROOT, 'src/data/captions', `${f.id}.json`), JSON.stringify({ track, lines: kept }));
+		captions.push(f.id);
+	}
 
-	const { top } = scenesOf(windows, othersOf(f), sceneLines);
+	const { top } = scenesOf(windows, othersOf(f), kept);
 	if (top.length && !names.length) throw new Error(`${f.id} ${f.title}: no saved frames for its scene cards`);
 	if (top.length) {
 		const out = join(ROOT, 'public/scenes', f.id);
@@ -105,6 +133,11 @@ for (const f of films) {
 			.resize({ width: SCENE_WIDTH, withoutEnlargement: true }).webp({ quality: 66 }).toFile(join(out, `${still}.webp`))));
 		scenes.push(f.id);
 	}
+}
+if (untranslated.size) {
+	mkdirSync(join(ROOT, '.cache'), { recursive: true });
+	writeFileSync(join(ROOT, '.cache/untranslated.json'), JSON.stringify(Object.fromEntries(untranslated), null, '\t'));
+	console.warn(`${untranslated.size} lines have no English yet: add them to src/data/translations.json (.cache/untranslated.json lists them with their language) and rerun`);
 }
 writeFileSync(join(ROOT, 'src/data/media.json'), JSON.stringify({ frames, captions, scenes }, null, '\t') + '\n');
 console.log(`frames for ${Object.keys(frames).length} films, scene stills for ${scenes.length}, captions for ${captions.length}: ${captions.map((id) => films.find((f) => f.id === id).title).join(', ')}`);

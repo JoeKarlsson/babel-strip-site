@@ -2,6 +2,13 @@
 
 Joe's verdicts on the site's design, newest first. Each one stands until he changes it.
 
+## 2026-12-03: every other-language moment says what's being said, in its language and in English
+
+- "When a human being is scrolling over it, they want to understand what that scene was about, what it was saying." The strip's caption and the scene cards show the words as spoken (the run's saved transcripts) with English: the film's own subtitle where it has one, else our translation. No new GPU jobs and no paid API ("you want me to spend money on this thing that I didn't even fucking need?").
+- A lone scene card was "way too big": it now keeps a normal card's width.
+- Shown Marty Supreme's cards, where a long Japanese line and its English cover most of the still: "That's fine if it gets crowded. The point is the language." Both lines stay on the cards.
+- Where the English comes from stays off How it works: "It's not how the parser works. That's just how the site works."
+
 ## 2026-12-03: CI skips decisions-only and mockup-only pushes
 
 - Offered skipping CI for commits that only touch `DECISIONS.md` or `.mockups/` (each such push ran the full suite and cancelled the deploy of the code push before it): "Yeah, you can do that." A push that changes anything else still runs every check before it deploys.

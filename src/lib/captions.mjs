@@ -1,4 +1,5 @@
 // Reading a film's own subtitle file, for scripts/build-media.mjs.
+import { deflateSync } from 'node:zlib';
 
 /** SRT -> [[start, end, text]] in seconds: tags and positioning codes dropped, a cue's lines joined, speakers split by ' / ' */
 export function parseSrt(text) {
@@ -19,5 +20,7 @@ export const soundOnly = (text) => /^(-?\s*[([][^)\]]*[)\]]\s*)+$/.test(text);
 
 // phrases Whisper writes into quiet or unclear clips, learned from subtitled video: credits and sign-offs, not dialogue
 const WHISPER_FILLER = /subt[ií]tul|sottotitol|untertitel|amara\.org|subscri|abonn|thank(s| you) for watching|grazie per la visione|gracias por ver|merci d'avoir regard|ご視聴|字幕/i;
-/** A transcript line worth showing: it has letters and isn't Whisper's filler. \p{L} with the u flag: \W would count Korean, Japanese, Chinese and Hindi letters as no letters at all */
-export const isDialogue = (text) => Boolean(text) && /\p{L}/u.test(text) && !WHISPER_FILLER.test(text);
+// Whisper's own test for a decoding loop ("da filha, da filha, ..."): text that zlib shrinks more than 2.4 times
+const looped = (text) => { const bytes = Buffer.from(text); return bytes.length / deflateSync(bytes).length > 2.4; };
+/** A transcript line worth showing: it has letters, isn't Whisper's filler and isn't one phrase on repeat. \p{L} with the u flag: \W would count Korean, Japanese, Chinese and Hindi letters as no letters at all */
+export const isDialogue = (text) => Boolean(text) && /\p{L}/u.test(text) && !WHISPER_FILLER.test(text) && !looped(text);

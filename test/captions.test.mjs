@@ -21,7 +21,7 @@ test('sayLine escapes both lines and puts the original over the English', async 
 
 test('isDialogue keeps lines in any script and drops Whisper filler', () => {
 	for (const line of ['¿Dónde es eso?', '어디 가?', 'どこへ行くの？', 'तुम कहाँ हो?']) assert.equal(isDialogue(line), true, line);
-	for (const line of ['', '...', 'Sottotitoli a cura di QTSS', 'Thanks for watching!']) assert.equal(isDialogue(line), false, line);
+	for (const line of ['', '...', 'Sottotitoli a cura di QTSS', 'Thanks for watching!', 'da filha, '.repeat(40)]) assert.equal(isDialogue(line), false, line);
 });
 
 test('plainCaption reads every part of a caption, split by commas', async () => {
