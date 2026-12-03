@@ -8,6 +8,7 @@ Joe's verdicts on the site's design, newest first. Each one stands until he chan
 - A lone scene card was "way too big": it now keeps a normal card's width.
 - Shown Marty Supreme's cards, where a long Japanese line and its English cover most of the still: "That's fine if it gets crowded. The point is the language." Both lines stay on the cards.
 - Where the English comes from stays off How it works: "It's not how the parser works. That's just how the site works."
+- The original-language line stays Whisper's transcript, not a subtitle track in that language: Joe asked why we don't use subtitles, then left the call to me ("whatever is best"). I'm Still Here's Portuguese track is European Portuguese translated back from the English ("Todos falam de nós"), where Whisper has what the actors say ("Tá todo mundo lá fora falando da gente"). Lines where Whisper looped on one phrase ("da filha, da filha, …") are dropped.
 
 ## 2026-12-03: CI skips decisions-only and mockup-only pushes
 
