@@ -149,3 +149,4 @@ Of six header directions (letterbox film frame, a wordmark built from the 351 st
 - Saying less (C) is fine.
 - IMDb's languages: D3 (what IMDb lists vs what you hear, four films, then the count for all 351) is fine, but Joe dislikes tables and finds it a weak chart: it moves way down the page.
 - The dots that move between views (A) look better after round 3, but the move was too fast to follow: redo it with the motion rules.
+- The dots' motion after the redo (three beats: old labels out, dots travel on a 1 s ease-in-out arc in a left-to-right wave, new labels settle): "that feels better".
