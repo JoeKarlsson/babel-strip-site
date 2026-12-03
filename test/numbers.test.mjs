@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { LANG } from '../src/lib/languages.mjs';
+import { hasOtherLanguage, othersOf } from '../src/lib/film.mjs';
 import { imdbCodes, numbersOf, placeStills, positionOf, runsOf, shortName } from '../src/lib/numbers.mjs';
 
 test('positionOf spreads non-English talk over the runtime and keeps a window that runs past the end', () => {
@@ -29,6 +30,16 @@ test("the IMDb chart counts the same languages as the paper's H4 (408 listed, 32
 	// every nominee falls in one band of its decade; the 2020-25 counts match the Nightingale decades chart (60%, 16%, 24% of 58)
 	n.decades.forEach((d) => assert.equal(d.bands.reduce((a, b) => a + b, 0), d.n, d.d));
 	assert.deepEqual(n.decades.at(-1).bands, [35, 9, 14]);
+});
+
+test('the 3 s rule judges unrounded seconds: 194 films have no other language, and CODA has no Italian', () => {
+	// a change to how seconds are rounded or thresholded moves these counts, the language pages and the scene stills
+	// (public/scenes, rebuilt with npm run media); this fails before a build does
+	const { films } = JSON.parse(readFileSync(new URL('../src/data/generated/films.json', import.meta.url)));
+	assert.equal(films.filter((f) => !hasOtherLanguage(f)).length, 194);
+	const coda = films.find((f) => f.slug === 'coda-2021');
+	assert.ok(coda.languages.some(([code, seconds]) => code === 'it' && seconds > 2.4 && seconds < 3), "CODA's Italian is just under 3 s");
+	assert.ok(!othersOf(coda).some(([code]) => code === 'it'));
 });
 
 test('a listed language heard for under 3 seconds counts as not detected, as on its film page', () => {
