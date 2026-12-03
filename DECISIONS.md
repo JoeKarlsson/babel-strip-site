@@ -142,3 +142,10 @@ Of six header directions (letterbox film frame, a wordmark built from the 351 st
 - Languages: keep the live chart, every language stacked across the eras, all visible at once. No Play button, and none of round 1's race, grid or small-line versions.
 - Wording: one plain sentence per chart is fine ("21 Best Picture nominees were mostly in another language."), and saying where the data comes from is fine.
 - The languages chart goes third on the numbers page.
+
+## 2026-12-02: numbers page, round 3 verdicts
+
+- The languages chart: B2, the live stacked bars split by decade (each era's colour, light for its first decade and full for its second).
+- Saying less (C) is fine.
+- IMDb's languages: D3 (what IMDb lists vs what you hear, four films, then the count for all 351) is fine, but Joe dislikes tables and finds it a weak chart: it moves way down the page.
+- The dots that move between views (A) look better after round 3, but the move was too fast to follow: redo it with the motion rules.
