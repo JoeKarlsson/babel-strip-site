@@ -220,13 +220,13 @@ const charts = {
 		return svg(W, H, b);
 	},
 	'c-trust'(W) {
-		const L = 80, rh = 26, x = (v) => L + v * (W - L - (W < 500 ? 150 : 210));
+		const L = 80, rh = 26, x = (v) => L + v * (W - L - (W < 500 ? 84 : 210));
 		let b = '';
 		D.trust.forEach((a, i) => {
 			const yy = (D.trust.length - 1 - i) * (rh + 8), p = a.agree / a.clear; // newest decade on top
 			b += `<text class="lab" x="0" y="${yy + 18}">${a.decade.replace(/-\d\d(\d\d)$/, '–$1')}</text><rect x="${L}" y="${yy}" width="${x(1) - L}" height="${rh}" fill="${PAPER}" stroke="${INK}" stroke-width="2"/>`;
 			b += `<rect x="${L}" y="${yy}" width="${x(p) - L}" height="${rh}" fill="${DECADE_COLOURS[i]}" stroke="${INK}" stroke-width="2"${mark(a.decade, [`${a.agree} of ${a.clear} clips agree, from ${a.films} films`, `Median talk left unsure: ${pct(a.uncertain)}`])}/>`;
-			b += tick(x(1) + 8, yy + 18, W < 500 ? `${a.agree} of ${a.clear}, ${a.films} films` : `${a.agree} of ${a.clear} clips (${Math.round(p * 100)}%), ${a.films} films`);
+			b += W < 500 ? tick(x(1) + 8, yy + 11, `${a.agree} of ${a.clear}`) + tick(x(1) + 8, yy + 25, `${a.films} films`) : tick(x(1) + 8, yy + 18, `${a.agree} of ${a.clear} clips (${Math.round(p * 100)}%), ${a.films} films`);
 		});
 		return svg(W, D.trust.length * (rh + 8), b);
 	},
