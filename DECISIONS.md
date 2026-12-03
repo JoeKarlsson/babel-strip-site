@@ -106,3 +106,8 @@ Of six header directions (letterbox film frame, a wordmark built from the 351 st
 
 - Logos (`.mockups/brand/index.html`): Joe likes A (underline strip), B (subtitle brackets) and C (three eras) most. A "works great", but its strip runs longer than the name, which he doesn't like. He likes B's bracketed name, and C and B as favicons. Next: seven riffs on those three.
 - Share cards: he likes card 2's era colours with the strip in them, and wants one picture on the card, stylized in the page's colour. One strip, easy to read: card 6 (wall slice), the one recommended, had so many lines behind it that it was "confusing to tell what's happening", and several others had too many strips.
+
+## 2026-12-02: logo round 2: 1 and 4, lined up exactly; share cards: K2's look, no small text, no unexplained numbers
+
+- Logos (`.mockups/brand/round2.html`): Joe likes 1 (strip cut to the name) and 4 (the strip between the brackets). In 4 the strip no longer lined up with the bracketed name: "I need these things to line up." A strip under a wordmark starts and ends exactly where the wordmark's ink does, checked by measuring the pixels, not the text box.
+- Share cards: Joe likes K2's look (the tinted still full-bleed with one strip). The logo goes bigger and in one colour, never on a white box ("looks terrible"; K3's logo straight on the colour works better). No small text: too much of it, too small, and nobody can tell what the card is. The page's name can stay off the card, since the link preview prints it; the card says what the page shows and why to care, as visually and in as few words as possible. No big numbers without saying what they are ("I hate when you just put like giant random numbers").
