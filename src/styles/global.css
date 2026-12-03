@@ -319,7 +319,7 @@ footer .reel canvas { display: block; width: 100%; border: 2px solid var(--paper
 .bg-e1 { background: var(--e1); } .bg-e2 { background: var(--e2); } .bg-e3 { background: var(--e3); } .bg-script { background: #9a9a9a; }
 /* the film page's one colour per language, by how much of the film it takes */
 .c0 { background: #111111; } .c1 { background: #a60d26; } .c2 { background: #1a46c2; } .c3 { background: #105f2d; }
-.c4 { background: #7c3f00; } .c5 { background: #055a6e; } .c6 { background: #56524d; } .c7 { background: #9d174d; }
+.c4 { background: #5b2a86; } .c5 { background: #055a6e; } .c6 { background: #56524d; } .c7 { background: #9d174d; }
 :root.era-e2 { --band: var(--e2); } :root.era-e3 { --band: var(--e3); }
 /* 404 */
 .lost { padding: 36px 0 24px; }

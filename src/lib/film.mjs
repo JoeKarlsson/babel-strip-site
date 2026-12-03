@@ -8,7 +8,7 @@ const STRETCH_GAP_SECONDS = 20;
 // One colour per language, by how much of the film it takes; English stays white. Black first: it's the site's one
 // mark for 'another language'. The same colours, in the same order, are the .c0 to .c7 classes in global.css. Each is
 // dark enough for 3:1 on every era colour, so a stretch stands off "no one talking" (DECISIONS.md, test/colors.test.mjs).
-export const LANG_COLORS = ['#111111', '#a60d26', '#1a46c2', '#105f2d', '#7c3f00', '#055a6e', '#56524d', '#9d174d'];
+export const LANG_COLORS = ['#111111', '#a60d26', '#1a46c2', '#105f2d', '#5b2a86', '#055a6e', '#56524d', '#9d174d'];
 
 /** Whether any language but English reaches MIN_LANGUAGE_SECONDS: the films that count as having none don't */
 export const hasOtherLanguage = (film) => film.languages.some(([, seconds]) => seconds >= MIN_LANGUAGE_SECONDS);

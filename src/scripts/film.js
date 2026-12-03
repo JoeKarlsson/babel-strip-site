@@ -87,7 +87,9 @@ function paint() {
 	const hatch = hatchPattern(ctx);
 	for (const [a, b, code] of windows) {
 		ctx.fillStyle = (shown() && code !== shown()) || code === 'en' ? '#ffffff' : code === 'uncertain' ? hatch : colorOf[code] || '#111111';
-		ctx.fillRect(a * pxPerSec, 0, Math.max((b - a) * pxPerSec, 2), h); // even a 6-second stretch stays visible
+		// English and unclear talk at their true width; another language at least 1 px, so even a few seconds of it stay
+		// visible. A 2 px floor on every window made a phone's strip look three times as talky as the film is
+		ctx.fillRect(a * pxPerSec, 0, Math.max((b - a) * pxPerSec, code === 'en' || code === 'uncertain' ? 0 : 1), h);
 	}
 	paintTalk(hatch);
 	at(cur);
