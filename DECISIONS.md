@@ -141,3 +141,4 @@ Of six header directions (letterbox film frame, a wordmark built from the 351 st
 
 - Languages: keep the live chart, every language stacked across the eras, all visible at once. No Play button, and none of round 1's race, grid or small-line versions.
 - Wording: one plain sentence per chart is fine ("21 Best Picture nominees were mostly in another language."), and saying where the data comes from is fine.
+- The languages chart goes third on the numbers page.
