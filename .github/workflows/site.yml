@@ -92,11 +92,16 @@ jobs:
           path: dist
 
   e2e:
-    name: End-to-end and accessibility tests (desktop, Pixel, iPhone)
+    name: End-to-end and accessibility tests (desktop, Pixel, iPhone), part ${{ matrix.shard }} of 3
     needs: build
     runs-on: ubuntu-latest
     container: mcr.microsoft.com/playwright:v1.65.1-resolute
     timeout-minutes: 20
+    # Playwright splits the tests across these jobs, so they take about as long as a Lighthouse job
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -112,12 +117,12 @@ jobs:
         with:
           name: dist
           path: dist
-      - run: npm run e2e
+      - run: npm run e2e -- --shard=${{ matrix.shard }}/3
       # A failed test's trace and snapshot (recorded on its CI retry), so a Linux-only failure can be read, not guessed
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: e2e-results
+          name: e2e-results-${{ matrix.shard }}
           path: test-results
           retention-days: 7
 
