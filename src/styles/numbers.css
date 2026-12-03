@@ -47,6 +47,7 @@ table.dec .mb { display: inline-block; vertical-align: middle; margin-right: 8px
 .legend i.soft { opacity: 0.35; }
 .legend i.bg-grey2 { background: #8a8a8a; }
 .chart .axis-title { font-weight: 800; font-size: 13px; }
+.chart text.on-ink { fill: var(--paper); }
 
 /* each chart's numbers as a table, closed until asked for */
 details.data { margin-top: 14px; }
@@ -66,3 +67,40 @@ details.data table.dec td:not(.n) { white-space: normal; }
 
 .swipe-hint { margin: 10px 18px 0; }
 @media (min-width: 761px) { .swipe-hint { display: none; } }
+
+/* Every film: the buttons that move the dots between views */
+.views { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.views button { font-size: 16px; padding: 5px 12px; }
+.views button[aria-pressed=true] { background: var(--ink); color: var(--paper); }
+.legend i.dot.some { background: var(--e2); }
+.legend i.bg-e1.light { background: color-mix(in srgb, var(--e1) 50%, #ffffff); }
+.legend i.bg-e2.light { background: color-mix(in srgb, var(--e2) 50%, #ffffff); }
+.legend i.bg-e3.light { background: color-mix(in srgb, var(--e3) 50%, #ffffff); }
+/* A view change: x and y move on separate layers with different curves, so each dot travels on an arc, eased in and out
+   over a second (web-motion #7, #9, #34: a rare change the visitor asked for). The old labels fade out as the dots leave;
+   the new ones settle once the last dot lands (the 450 ms wave in numbers.js plus the move). */
+#c-year g.dot { transition: transform 1000ms cubic-bezier(0.65, 0, 0.35, 1); }
+#c-year g.dot circle { transition: transform 1000ms cubic-bezier(0.3, 0.7, 0.4, 1); }
+#c-year svg.still g.dot, #c-year svg.still g.dot circle { transition: none; }
+#c-year g.old { opacity: 0; transition: opacity 150ms cubic-bezier(0.3, 0, 0.6, 0.6); }
+#c-year g.old.hold { opacity: 1; transition: none; }
+#c-year g.guides, #c-year g.labels { transition: opacity 250ms cubic-bezier(0.22, 1, 0.36, 1) 1300ms; }
+#c-year g.hidden { opacity: 0; transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  #c-year g.dot, #c-year g.dot circle, #c-year g.guides, #c-year g.labels { transition-duration: 0s; transition-delay: 0s; }
+}
+/* IMDb's languages vs what you hear: a film per row; on a phone, each film's two answers under its name */
+.vs { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr) minmax(0, 1.6fr); border: var(--rule); margin: 0 0 18px; }
+.vs > * { padding: 10px 14px; border-bottom: 2px solid var(--ink); }
+.vs > :nth-last-child(-n+3) { border-bottom: 0; }
+.vs .h { font-weight: 800; background: var(--ink); color: var(--paper); }
+.vs a { font-weight: 800; }
+.vs .m { display: none; font-weight: 800; }
+@media (max-width: 760px) {
+  .vs { grid-template-columns: 1fr; }
+  .vs .h { display: none; }
+  .vs .m { display: inline; }
+  .vs > div { border-bottom: 0; padding-top: 2px; }
+  .vs > a { padding-bottom: 2px; border-top: var(--rule); border-bottom: 0; }
+  .vs > a:first-of-type { border-top: 0; }
+}

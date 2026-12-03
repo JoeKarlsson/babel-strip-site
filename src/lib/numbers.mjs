@@ -23,6 +23,21 @@ export const decadeOf = (year) => year >= 2020 ? '2020–25' : `${Math.floor(yea
 const POSITION_BINS = 20;
 const ONE_MINUTE = 60;
 
+const NUMBER_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+/** How long a language is heard, in words: '8 seconds', '1 minute', '28 minutes' */
+const heardFor = (seconds) => seconds < 60 ? `${seconds} second${seconds === 1 ? '' : 's'}` : `${Math.round(seconds / 60)} minute${Math.round(seconds / 60) === 1 ? '' : 's'}`;
+
+/**
+ * What you hear of the languages IMDb lists for a film, as a sentence. heard: [[name, seconds]] in IMDb's order.
+ * 'Spanish, for 28 minutes. The other four: never.' or 'None of them.'
+ */
+export function heardSentence(heard) {
+	const spoken = heard.filter(([, s]) => s > 0).sort((a, b) => b[1] - a[1]), never = heard.length - spoken.length;
+	if (!spoken.length) return 'None of them.';
+	const said = spoken.map(([name, s]) => `${name}, for ${heardFor(s)}.`).join(' ');
+	return never ? `${said} The other ${NUMBER_WORDS[never] ?? never}: never.` : said;
+}
+
 const otherSeconds = (f) => f.languages.reduce((sum, [, seconds]) => sum + seconds, 0);
 const median = (xs) => { const s = [...xs].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
@@ -91,11 +106,10 @@ export function numbersOf(films, windowsOf, trust) {
 	const position = new Array(POSITION_BINS).fill(0);
 	for (const f of committed) positionOf(windowsOf(f.id), f.duration).forEach((v, i) => { position[i] += v / committed.length; });
 
-	const eraIndex = (y) => y < 1990 ? 0 : y < 2010 ? 1 : 2;
 	const byLanguage = new Map();
 	for (const f of films) for (const [code, seconds] of f.languages) {
-		const l = byLanguage.get(code) ?? { name: langName(code), eras: [0, 0, 0], total: 0 };
-		l.eras[eraIndex(f.year)] += seconds / 60;
+		const l = byLanguage.get(code) ?? { name: langName(code), decades: DECADES.map(() => 0), total: 0 };
+		l.decades[DECADES.indexOf(decadeOf(f.year))] += seconds / 60;
 		l.total += seconds / 60;
 		byLanguage.set(code, l);
 	}
@@ -117,12 +131,18 @@ export function numbersOf(films, windowsOf, trust) {
 
 	return {
 		totals: { films: films.length, hours: films.reduce((s, f) => s + f.speech, 0) / 3600, otherHours: films.reduce((s, f) => s + otherSeconds(f), 0) / 3600, none: films.filter((f) => f.share === 0).length },
-		dots: films.map((f) => ({ id: f.id, t: f.title, y: f.year, s: f.share, slug: f.slug })),
+		// g: the film's first IMDb genre, w: whether it won, for the views the dots move between
+		dots: films.map((f) => ({ id: f.id, t: f.title, y: f.year, s: f.share, slug: f.slug, g: f.genres[0], w: f.won })),
 		// each ceremony's nominee count, and its nominees mostly not in English
 		ceremonies: [...ceremonies].sort((a, b) => a[0] - b[0]).map(([c, fs]) => ({ c, n: fs.length,
 			foreign: fs.filter((f) => f.share > 0.5).sort((a, b) => b.share - a.share).map((f) => ({ id: f.id, backdrop: f.backdrop, t: f.title, s: f.share, won: f.won, slug: f.slug })) })),
 		academy: { international: ACADEMY_INTERNATIONAL, rules: NOMINEE_RULES, recruiting: RECRUITING_FROM },
 		listed,
+		// the four films with the most IMDb languages you never hear (more languages listed breaks a tie): IMDb's list against what you hear
+		imdbExamples: [...films].sort((a, b) => unheard(b).length - unheard(a).length || imdbCodes(b.imdbLanguages).length - imdbCodes(a.imdbLanguages).length).slice(0, 4).map((f) => {
+			const heard = Object.fromEntries(f.languages), codes = imdbCodes(f.imdbLanguages).filter((c) => c !== 'en');
+			return { t: f.title, y: f.year, slug: f.slug, listed: codes.map(langName), heard: heardSentence(codes.map((c) => [langName(c), Math.round(heard[c] ?? 0)])) };
+		}),
 		scripts: films.filter((f) => f.script).map((f) => ({ t: f.title, y: f.year, p: f.script[0], m: f.script[1], committed: otherSeconds(f) >= ONE_MINUTE, slug: f.slug })),
 		position, positionFilms: committed.length,
 		trust: trust.agreement.map((a) => ({ ...a, uncertain: trust.uncertain.find((u) => u.decade === a.decade).share })),

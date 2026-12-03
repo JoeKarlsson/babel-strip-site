@@ -331,6 +331,21 @@ test("every numbers chart opens as a table of its figures, and Esc closes the ho
 	await expect(page.locator('.hc')).toBeHidden();
 });
 
+test('the buttons above "Every film" move the same dots into each view and say its question', async ({ page }) => {
+	await page.goto('/numbers/');
+	const dots = page.locator('#c-year g.dot'), first = dots.first();
+	await expect(first).toBeAttached();
+	const count = await dots.count();
+	const at = () => first.evaluate((g) => { const r = g.getBoundingClientRect(); return [Math.round(r.x), Math.round(r.y)]; });
+	const before = await at();
+	const button = page.getByRole('button', { name: 'By decade' });
+	await button.click();
+	await expect(button).toHaveAttribute('aria-pressed', 'true');
+	await expect(page.locator('#c-year-say')).toHaveText('Which decades had more other languages?');
+	await expect.poll(at).not.toEqual(before);
+	expect(await dots.count()).toBe(count);
+});
+
 test("a film page's year scatter labels its decades under the dots", async ({ page }) => {
 	await page.goto('/films/parasite-2019/');
 	const among = page.locator('canvas[data-v=among]');

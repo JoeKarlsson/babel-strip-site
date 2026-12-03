@@ -3,7 +3,7 @@
 import { css, drawStrip, watchSize } from './strip.js';
 import { loadFilmIndex } from './film-index.js';
 import { setWidths } from './widths.js';
-import { placeStills, shortName } from '../lib/numbers.mjs';
+import { DECADES, decadeOf, placeStills, shortName } from '../lib/numbers.mjs';
 import { escapeHtml as esc, filmPath, pct, stillUrl } from '../lib/format.mjs';
 import { langName } from '../lib/languages.mjs';
 import { awardsHtml } from '../lib/awards.mjs';
@@ -11,6 +11,9 @@ import { awardsHtml } from '../lib/awards.mjs';
 const D = JSON.parse(document.getElementById('numbers-data').textContent);
 const INK = css('--ink'), PAPER = css('--paper'), ERA = [css('--e1'), css('--e2'), css('--e3')];
 const mins = (m) => m < 1 ? `${Math.round(m * 60)} s` : `${Math.round(m)} min`;
+// each decade in its era's colour: light for the era's first decade, full for its second
+const lighten = (hex) => `#${[1, 3, 5].map((i) => Math.round((parseInt(hex.slice(i, i + 2), 16) + 255) / 2).toString(16).padStart(2, '0')).join('')}`;
+const DECADE_COLOURS = ERA.flatMap((c) => [lighten(c), c]);
 const eraOf = (y) => y < 1990 ? 0 : y < 2010 ? 1 : 2;
 // most shares sit near 0, so share axes are square-root
 const sq = Math.sqrt;
@@ -22,23 +25,102 @@ const svg = (w, h, body) => `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="$
 const grid = (x1, x2, y1, y2) => `<line x1="${x1}" x2="${x2}" y1="${y1}" y2="${y2}" stroke="${INK}" stroke-opacity="0.15"/>`;
 const tick = (x, y, text, anchor = 'start') => `<text class="tick" x="${x}" y="${y}" text-anchor="${anchor}">${text}</text>`;
 
+// "Every film": the 351 dots, which the buttons above the chart move between views (DECISIONS.md, 2026-12-02). The
+// chart draws the dots once per width; a view change only moves them, so each dot stays the same film on screen.
+const someOther = (f) => f.s >= 0.01;
+const dotColour = (s) => s >= 0.5 ? INK : someOther({ s }) ? ERA[1] : PAPER;
+const topGenres = Object.entries(D.dots.reduce((m, f) => ({ ...m, [f.g]: (m[f.g] ?? 0) + 1 }), {})).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([g]) => g);
+const VIEWS = {
+	year: { q: 'Has the Oscar film got less English?', label: "Each nominee's share of talk not in English, by release year." },
+	decade: { q: 'Which decades had more other languages?', label: 'The nominees stacked by decade, most English at the bottom, with how many have some other language.', key: (f) => decadeOf(f.y), keys: DECADES },
+	genre: { q: 'Which genres speak other languages?', label: 'The nominees stacked by their first IMDb genre, with how many have some other language.', key: (f) => topGenres.includes(f.g) ? f.g : 'Other', keys: [...topGenres, 'Other'] },
+	won: { q: 'Do winners speak more English?', label: 'The winners and the other nominees stacked, with how many have some other language.', key: (f) => f.w ? 'Won' : 'Nominated', keys: ['Won', 'Nominated'] },
+};
+let view = 'year', layoutOf = null;
+function drawEveryFilm(W) {
+	const phone = W < 600, H = phone ? 440 : 430, L = phone ? 52 : 64, R = 14, T = 34, B = 34, step = phone ? 11 : 13, r = phone ? 4.3 : 5.2;
+	const yOf = (s) => H - B - sq(s) * (H - B - T), xOf = (y) => L + (y - 1970) / 56 * (W - L - R);
+	// a steady spread inside each year, so films of one year don't stack on one line
+	const jitter = (id) => ([...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7) % 100) / 100 - 0.5;
+	const groups = (v) => v.keys.map((k) => D.dots.map((f, j) => [f, j]).filter(([f]) => v.key(f) === k).sort((a, b) => a[0].s - b[0].s));
+	const count = (g) => `${g.filter(([f]) => someOther(f)).length} of ${g.length}`;
+	layoutOf = (k) => {
+		const v = VIEWS[k], pos = [];
+		if (k === 'year') {
+			D.dots.forEach((f, j) => { pos[j] = [xOf(f.y + 0.5 + jitter(f.id) * 0.7), yOf(f.s)]; });
+			const guides = [0, 0.25, 1].map((s) => `<line x1="${L}" x2="${W - R}" y1="${yOf(s)}" y2="${yOf(s)}" stroke="${INK}" stroke-opacity="${s ? 0.15 : 1}" stroke-width="${s ? 1 : 2}"/>`).join('');
+			const labels = (phone ? [1970, 1990, 2010] : [1970, 1980, 1990, 2000, 2010, 2020]).map((y) => tick(xOf(y), H - 8, y, 'middle')).join('')
+				+ [0, 0.25, 1].map((s) => tick(L - 8, yOf(s) + 4, label(s), 'end')).join('') + `<text class="axis-title" x="${L}" y="16">Not in English ↑</text>`;
+			return { pos, guides, labels };
+		}
+		const gs = groups(v);
+		if (phone) {
+			// on a phone the groups stack as bands: a name and count, then the group's dots wrapping across the width
+			const per = Math.floor((W - 24) / step);
+			let y = 20, labels = '';
+			v.keys.forEach((name, i) => {
+				labels += `<text class="lab" x="12" y="${y}">${esc(name)}</text>${tick(W - 12, y, count(gs[i]), 'end')}`;
+				y += 14;
+				gs[i].forEach(([, j], n) => { pos[j] = [16 + (n % per) * step, y + Math.floor(n / per) * step]; });
+				y += Math.ceil(gs[i].length / per) * step + 18;
+			});
+			return { pos, guides: '', labels };
+		}
+		// side by side, one width for every group, narrow enough that the biggest fills the height, so stacks compare like bars
+		const cw = (W - 2 * R) / v.keys.length, rows = Math.floor((H - B - T - 24) / step), biggest = Math.max(...gs.map((g) => g.length));
+		const per = Math.min(Math.max(1, Math.floor((cw - 24) / step)), Math.ceil(biggest / rows));
+		let labels = '';
+		v.keys.forEach((name, i) => {
+			const centre = R + i * cw + cw / 2, x0 = centre - (per - 1) * step / 2;
+			gs[i].forEach(([, j], n) => { pos[j] = [x0 + (n % per) * step, H - B - Math.floor(n / per) * step]; });
+			labels += `<text class="lab" x="${centre}" y="${H - 8}" text-anchor="middle">${esc(name)}</text>` + tick(centre, H - B - Math.ceil(gs[i].length / per) * step - 6, count(gs[i]), 'middle');
+		});
+		return { pos, guides: `<line x1="${R}" x2="${W - R}" y1="${H - B + 6}" y2="${H - B + 6}" stroke="${INK}" stroke-width="2"/>`, labels };
+	};
+	const dots = D.dots.map((f) => `<g class="dot"><circle r="${r}" fill="${dotColour(f.s)}" stroke="${INK}" stroke-width="1.2"${mark(`${f.t} (${f.y})`, [`${pct(f.s)} not in English`], f.slug)}/></g>`).join('');
+	return `<svg class="still" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><g class="old"></g><g class="guides"></g>${dots}<g class="labels"></g><g class="old"></g></svg>`;
+}
+// A view change in three beats (web-motion #27, #29): the old labels fade out, the dots travel, the new labels settle
+// once they've landed. Each dot leaves in order of where it is now, a wave across the chart the eye can follow.
+const WAVE_MS = 450;
+function moveDots(k, still = false) {
+	const svgEl = document.querySelector('#c-year svg');
+	view = k;
+	const v = VIEWS[k];
+	document.getElementById('c-year-say').textContent = v.q;
+	document.getElementById('c-year').setAttribute('aria-label', v.label);
+	document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === k)));
+	if (!svgEl) return;
+	const W = +svgEl.getAttribute('width'), dots = svgEl.querySelectorAll('g.dot');
+	const [oldGuides, oldLabels] = svgEl.querySelectorAll('g.old'), guides = svgEl.querySelector('g.guides'), labels = svgEl.querySelector('g.labels');
+	const before = [...dots].map((g) => new DOMMatrix(getComputedStyle(g).transform).e);
+	if (!still) {
+		oldGuides.innerHTML = guides.innerHTML; oldLabels.innerHTML = labels.innerHTML;
+		for (const g of [oldGuides, oldLabels]) { g.classList.add('hold'); g.getBoundingClientRect(); g.classList.remove('hold'); }
+	}
+	const next = layoutOf(k);
+	guides.innerHTML = next.guides; labels.innerHTML = next.labels;
+	if (!still) for (const g of [guides, labels]) { g.classList.add('hidden'); g.getBoundingClientRect(); g.classList.remove('hidden'); }
+	dots.forEach((g, j) => {
+		const [x, y] = next.pos[j], delay = `${Math.round(before[j] / W * WAVE_MS)}ms`;
+		g.style.transitionDelay = g.firstChild.style.transitionDelay = delay;
+		g.style.transform = `translateX(${x}px)`; g.firstChild.style.transform = `translateY(${y}px)`;
+	});
+	// reduced motion on a touch screen: the dots land at once, under a short fade, so the change doesn't read as a glitch
+	if (!still && matchMedia('(prefers-reduced-motion: reduce) and (pointer: coarse)').matches) svgEl.animate([{ opacity: 0.001 }, { opacity: 1 }], 200);
+}
+// the first view, at each width the chart is drawn, appears in place; only a button press moves the dots
+function placeDots() {
+	const svgEl = document.querySelector('#c-year svg');
+	moveDots(view, true);
+	svgEl.getBoundingClientRect();
+	svgEl.classList.remove('still');
+}
+for (const button of document.querySelectorAll('[data-view]')) button.addEventListener('click', () => moveDots(button.dataset.view));
+document.getElementById('c-year').addEventListener('transitionend', (e) => { if (e.target.matches('g.old')) e.target.innerHTML = ''; });
+
 const charts = {
-	'c-year'(W) {
-		const H = Math.round(Math.max(260, Math.min(420, W * 0.4))), L = 48, R = 8, T = 26, B = 28;
-		const x = (y) => L + (y - 1970) / 56 * (W - L - R), y = (s) => T + (1 - sq(s)) * (H - T - B);
-		let b = [[1970, 1990], [1990, 2010], [2010, 2026]].map(([a, z], i) => `<rect x="${x(a)}" y="${T}" width="${x(z) - x(a)}" height="${H - T - B}" fill="${ERA[i]}" opacity="0.25"/>`).join('');
-		b += SHARE_TICKS.map((s) => grid(L, W - R, y(s), y(s)) + tick(L - 6, y(s) + 4, label(s), 'end')).join('');
-		b += `<text class="axis-title" x="0" y="12">Share of the film's talk not in English ↑</text><text class="axis-title" x="${W - R}" y="${H - 8}" text-anchor="end">${W < 500 ? '' : 'Released →'}</text>`;
-		b += (W < 500 ? [1970, 1990, 2010] : [1970, 1980, 1990, 2000, 2010, 2020]).map((d) => tick(x(d), H - 8, d)).join('');
-		// a steady spread inside each year, so films of one year don't stack on one line
-		const jitter = (id) => ([...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7) % 100) / 100 - 0.5;
-		b += D.dots.map((f) => `<circle cx="${x(f.y + 0.5 + jitter(f.id) * 0.7)}" cy="${y(f.s)}" r="${W < 600 ? 3.5 : 5}" fill="${INK}" stroke="${PAPER}" stroke-width="1.5"${mark(`${f.t} (${f.y})`, [`${pct(f.s)} not in English`], f.slug)}/>`).join('');
-		const step = (key, name, dash) => D.decades.map((d, i) => {
-			const a = 1970 + i * 10, z = i === 5 ? 2026 : a + 10;
-			return `<line x1="${x(a)}" x2="${x(z)}" y1="${y(d[key])}" y2="${y(d[key])}" stroke="${INK}" stroke-width="4"${dash ? ' stroke-dasharray="8 5"' : ''}${mark(d.d, [`${name}: ${pct(d[key])}`])}/>`;
-		}).join('');
-		return svg(W, H, b + step('median', 'Median') + step('mean', 'Mean', true));
-	},
+	'c-year': drawEveryFilm,
 	'c-cer'(W) {
 		// each mostly-foreign nominee's still over its ceremony, with a line down to it (placeStills); the stills shrink
 		// until the crowded 2020s stack at most MAX_ROWS high; at 84 px wide or less, the 200 px still covers a 2x screen
@@ -89,18 +171,18 @@ const charts = {
 		return svg(W, h, s);
 	},
 	'c-imdb'(W) {
-		const buckets = [['Not heard', (s) => s === 0], ['Under 10 s', (s) => s > 0 && s < 10], ['10 s – 1 min', (s) => s >= 10 && s < 60], ['1–10 min', (s) => s >= 60 && s < 600], ['10 min +', (s) => s >= 600]];
-		// on a phone the labels go above the squares instead of beside them
-		const L = W < 600 ? 0 : 150, per = Math.max(10, Math.floor((W - L) / 12)), sz = Math.min(12, (W - L) / per - 2);
-		let yy = 6, b = '';
-		for (const [name, test] of buckets) {
-			const items = D.listed.filter((l) => test(l.sec)).sort((a, z) => a.sec - z.sec);
-			b += L ? `<text class="lab" x="0" y="${yy + 11}">${name}</text>${tick(0, yy + 27, items.length)}` : `<text class="lab" x="0" y="${yy + 11}">${name} <tspan font-weight="400">${items.length}</tspan></text>`;
-			if (!L) yy += 20;
-			items.forEach((l, i) => { b += `<rect x="${L + (i % per) * (sz + 2)}" y="${yy + Math.floor(i / per) * (sz + 2)}" width="${sz}" height="${sz}" fill="${l.sec >= 60 ? INK : PAPER}" stroke="${INK}" stroke-width="1.5"${mark(`${l.lang} in ${l.t} (${l.y})`, [`${l.lang} on IMDb's list: ${l.sec ? `heard ${mins(l.sec / 60)}` : 'never heard'}`], l.slug)}/>`; });
-			yy += Math.max(L ? 34 : 0, Math.ceil(items.length / per) * (sz + 2)) + 14;
+		// IMDb's languages for all the films by how long you hear them, as one bar; on a phone, one bar per group
+		const total = D.listed.length, groups = [['Never', (s) => s === 0, PAPER], ['Under a minute', (s) => s > 0 && s < 60, '#d4d4d4'], ['A minute or more', (s) => s >= 60, INK]]
+			.map(([name, test, fill]) => ({ name, fill, n: D.listed.filter((l) => test(l.sec)).length }));
+		const tip = (g) => mark(g.name, [`${g.n} of the ${total} languages IMDb lists`]);
+		if (W < 600) return svg(W, groups.length * 58, groups.map((g, i) => `<text class="lab" x="0" y="${i * 58 + 15}">${g.name}: ${g.n}</text><rect x="1" y="${i * 58 + 22}" width="${Math.max(2, g.n / total * (W - 2))}" height="26" fill="${g.fill}" stroke="${INK}" stroke-width="2"${tip(g)}/>`).join(''));
+		let at = 1, b = '';
+		for (const g of groups) {
+			const w = g.n / total * (W - 2);
+			b += `<rect x="${at}" y="1" width="${w}" height="60" fill="${g.fill}" stroke="${INK}" stroke-width="2"${tip(g)}/><text class="lab${g.fill === INK ? ' on-ink' : ''}" x="${at + 12}" y="37" pointer-events="none">${g.name}: ${g.n}</text>`;
+			at += w;
 		}
-		return svg(W, yy, b);
+		return svg(W, 62, b);
 	},
 	'c-page'(W) {
 		const H = Math.round(Math.min(W, 380)), L = 44, B = 30, T = 24, R = 10;
@@ -125,17 +207,18 @@ const charts = {
 	'c-lang'(W) {
 		// a narrow chart keeps a short label column, so the bars still have room to differ
 		const top = D.languages.slice(0, 14), rest = D.languages.slice(14), L = W < 400 ? 104 : 150, rh = 24;
-		const rows = [...top, { name: `${rest.length} more`, eras: [0, 1, 2].map((i) => rest.reduce((s, l) => s + l.eras[i], 0)), total: rest.reduce((s, l) => s + l.total, 0) }];
+		const rows = [...top, { name: `${rest.length} more`, decades: DECADES.map((_, i) => rest.reduce((s, l) => s + l.decades[i], 0)), total: rest.reduce((s, l) => s + l.total, 0) }];
 		const max = Math.max(...rows.map((l) => l.total)), x = (m) => m / max * (W - L - 70);
 		let b = '';
 		rows.forEach((l, r) => {
 			const yy = r * (rh + 6);
 			b += `<text class="lab" x="0" y="${yy + 17}">${esc(W < 400 && l.name.startsWith('Not English') ? 'By ear' : l.name)}</text>`;
 			let at = L;
-			l.eras.forEach((m, i) => {
-				if (m <= 0) return;
+			l.decades.forEach((m, i) => {
+				// under half a minute in a decade would draw as a sliver of outline, not a colour; the total still counts it
+				if (m < 0.5) return;
 				const w = Math.max(2, x(m));
-				b += `<rect x="${at}" y="${yy}" width="${w}" height="${rh}" fill="${ERA[i]}" stroke="${INK}" stroke-width="2"${mark(l.name, [['1970–1989', '1990–2009', '2010–2025'][i], mins(m)])}/>`;
+				b += `<rect x="${at}" y="${yy}" width="${w}" height="${rh}" fill="${DECADE_COLOURS[i]}" stroke="${INK}" stroke-width="2"${mark(l.name, [DECADES[i], mins(m)])}/>`;
 				at += w + 2;
 			});
 			b += tick(at + 6, yy + 17, mins(l.total));
@@ -145,7 +228,7 @@ const charts = {
 	'c-conc'(W) {
 		const films = D.minutes, total = films.reduce((s, f) => s + f.min, 0), tenth = Math.round(D.dots.length / 10);
 		const topShare = films.slice(0, tenth).reduce((s, f) => s + f.min, 0) / total;
-		document.getElementById('conc-say').textContent = `All ${Math.round(total / 60)} hours not in English, one block per film, biggest first. The top ${tenth} films hold ${Math.round(topShare * 100)}%.`;
+		document.getElementById('conc-say').textContent = `The top ${tenth} films hold ${Math.round(topShare * 100)}% of the ${Math.round(total / 60)} hours not in English.`;
 		const H = 150, T = 34;
 		let at = 0, b = '';
 		films.forEach((f, i) => {
@@ -200,7 +283,7 @@ const tables = {
 	'c-imdb': () => [['Film', 'Language IMDb lists', 'Heard'], [...D.listed].sort((a, b) => b.sec - a.sec).map((l) => [film(l.t, l.y, l.slug), esc(l.lang), num(l.sec ? mins(l.sec / 60) : 'never')])],
 	'c-page': () => [['Film', 'In the script', 'On screen'], D.scripts.map((f) => [film(f.t, f.y, f.slug), num(pct(f.p)), num(pct(f.m))])],
 	'c-pos': () => [['Part of the film', 'Share of its non-English talk'], D.position.map((v, i) => [`${i * 5}–${i * 5 + 5}%`, num(pct(v))])],
-	'c-lang': () => [['Language', '1970–1989', '1990–2009', '2010–2025', 'Total'], D.languages.map((l) => [esc(l.name), ...l.eras.map((m) => num(mins(m))), num(mins(l.total))])],
+	'c-lang': () => [['Language', ...DECADES, 'Total'], D.languages.map((l) => [esc(l.name), ...l.decades.map((m) => num(m ? mins(m) : '–')), num(mins(l.total))])],
 	'c-conc': () => [['Film', 'Minutes not in English'], D.minutes.map((f) => [film(f.t, f.y, f.slug), num(mins(f.min))])],
 	'c-genre': () => [['Genre', 'Films', 'Not in English'], D.genres.map((g) => [`<a href="${g.path}">${esc(g.name)}</a>`, num(g.n), num(pct(g.share))])],
 	'c-dir': () => [['Director', 'Not in English', 'Films'], D.directors.map((d) => [`<a href="${d.path}">${esc(d.name)}</a>`, num(pct(d.share)), d.films.map((f) => `${film(f.t, f.y, f.slug)}, ${pct(f.s)}`).join('; ')])],
@@ -229,7 +312,7 @@ const cameBack = performance.getEntriesByType('navigation')[0]?.type === 'back_f
 	for (const [id, draw] of Object.entries(charts)) {
 		await new Promise((resolve) => setTimeout(resolve));
 		const el = document.getElementById(id);
-		watchSize(el, () => { el.innerHTML = draw(Math.round(el.clientWidth)); });
+		watchSize(el, () => { el.innerHTML = draw(Math.round(el.clientWidth)); if (id === 'c-year') placeDots(); });
 	}
 	const saved = cameBack && JSON.parse(sessionStorage.getItem(SCROLL_KEY) ?? 'null');
 	const box = saved && document.querySelectorAll('main .box')[saved.i];

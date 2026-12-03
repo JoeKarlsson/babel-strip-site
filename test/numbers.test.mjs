@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { LANG } from '../src/lib/languages.mjs';
-import { imdbCodes, numbersOf, placeStills, positionOf, runsOf, shortName } from '../src/lib/numbers.mjs';
+import { heardSentence, imdbCodes, numbersOf, placeStills, positionOf, runsOf, shortName } from '../src/lib/numbers.mjs';
 
 test('positionOf spreads non-English talk over the runtime and keeps a window that runs past the end', () => {
 	// 100 s film, 4 bins: 10 s of French in the first quarter, 10 s of Korean from 95 s to 105 s (past the end)
@@ -58,4 +58,11 @@ test('every language code in the data, heard or listed by IMDb, has a name, so n
 	const { films } = JSON.parse(readFileSync(new URL('../src/data/generated/films.json', import.meta.url)));
 	const codes = new Set(films.flatMap((f) => [...imdbCodes(f.imdbLanguages), ...f.languages.map(([code]) => code)]));
 	assert.deepEqual([...codes].filter((c) => c !== 'en' && !c.startsWith('other:') && !LANG[c]), []);
+});
+
+test("heardSentence says what you hear of IMDb's languages: longest first, then how many are never heard", () => {
+	assert.equal(heardSentence([['Spanish', 1699], ['Japanese', 0], ['German', 0], ['French', 0], ['Norwegian', 0]]), 'Spanish, for 28 minutes. The other four: never.');
+	assert.equal(heardSentence([['Arabic', 3], ['German', 66], ['Hebrew', 0]]), 'German, for 1 minute. Arabic, for 3 seconds. The other one: never.');
+	assert.equal(heardSentence([['Italian', 0], ['Hebrew', 0]]), 'None of them.');
+	assert.equal(heardSentence([['French', 1]]), 'French, for 1 second.');
 });
