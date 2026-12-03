@@ -112,6 +112,7 @@ const grouped = card.rows?.some((row) => row.minutes);
 	[data-grouped] .row svg { grid-column: 2; grid-row: 1; min-width: 0; }
 	.key { display: flex; align-items: center; gap: 22px; font-size: 30px; white-space: nowrap; overflow: hidden; }
 	.key span { display: inline-flex; align-items: center; gap: 10px; }
-	.key i { width: 1em; height: 1em; border: 4px solid #111; box-sizing: border-box; }
+	/* a white ring outside the black edge, so the black "Another language" swatch shows on a dark card */
+	.key i { width: 1em; height: 1em; border: 4px solid #111; box-sizing: border-box; outline: 3px solid #ffffff; }
 	.key .end { margin-left: auto; }
 </style>
