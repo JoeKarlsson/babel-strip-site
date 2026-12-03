@@ -125,3 +125,8 @@ Of six header directions (letterbox film frame, a wordmark built from the 351 st
 ## 2026-12-02: share cards: Q2, a question that names the page
 
 - Joe picked Q2 (`.mockups/brand/round5.html`): logo 4 in one colour on the page's still, tinted in its era colour; the question names the page ("How much of Inglourious Basterds is in English?"); under it the strip, or one strip per film on a director, genre or year page, at full width with each language in its own colour on a film; a one-line key and "Start → end" along the bottom.
+
+## 2026-12-02: on the home page, a film opens its own page
+
+- Joe: "for the homepage, when I hover over, I wanted to open that films page, not do the like on-screen effect. I'd rather just have them take it to the full film page." Picking a film on the home page goes to its film page instead of pinning it in the on-screen panel.
+- Asked whether the pinned-minute panel and the wall's year and film zoom steps (reached only by pinning) go too: yes, remove both. The wall stays all 351 films, with its hover cards and the language spotlight.

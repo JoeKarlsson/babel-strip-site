@@ -48,6 +48,8 @@ main { padding: 0 var(--gutter) 32px; min-height: 100svh; }
 .box .body { padding: 18px 18px 22px; }
 
 /* the wall */
+/* the wall's drawn height (351 rows of 5 px, its axis and era labels), held before its script draws it so the page below doesn't jump */
+.stage { min-height: 1805px; }
 .wall { border: var(--rule); }
 .axis { display: grid; grid-template-columns: 150px 1fr; border-bottom: var(--rule); font-size: 15px; font-weight: 600; }
 .axis > div:first-child { border-right: var(--rule); padding: 6px 12px; }
@@ -104,8 +106,6 @@ main { padding: 0 var(--gutter) 32px; min-height: 100svh; }
 .strip-sec p.hint { margin: 6px 0 0; font-weight: 600; }
 .stripwrap { position: relative; padding-top: 64px; }
 .stripwrap canvas.strip { display: block; width: 100%; cursor: crosshair; touch-action: pan-y; border: 2px solid var(--ink); }
-.runlab { position: absolute; font-weight: 800; font-size: 20px; line-height: 1; white-space: nowrap; border-left: 2px solid var(--ink); padding-left: 6px; }
-.runlab small { font-weight: 400; font-size: 15px; }
 .hours { position: relative; height: 22px; font-size: 15px; margin-top: 6px; font-weight: 600; }
 .hours span { position: absolute; transform: translateX(-50%); }
 .hours span:first-child { transform: none; }
@@ -213,16 +213,16 @@ h2.sec { font-weight: 800; font-size: clamp(28px, 3vw, 40px); margin: 44px 0 6px
 .rbar { background: var(--e3); cursor: default; margin-top: 18px; }
 .ghint { margin: 8px 0 14px; color: var(--muted); font-size: 16px; }
 .gbtns { display: flex; flex-wrap: wrap; gap: 12px; }
-button, .dock a { font: inherit; font-weight: 800; font-size: 17px; border: var(--rule); background: var(--paper); color: var(--ink); padding: 8px 16px; cursor: pointer; text-decoration: none; }
-button:hover:not(:disabled), .dock a:hover { background: var(--ink); color: var(--paper); }
+button { font: inherit; font-weight: 800; font-size: 17px; border: var(--rule); background: var(--paper); color: var(--ink); padding: 8px 16px; cursor: pointer; text-decoration: none; }
+button:hover:not(:disabled) { background: var(--ink); color: var(--paper); }
 button:disabled { opacity: 0.35; cursor: default; } /* design-ok: the standard disabled state */
-button:active:not(:disabled), .dock a:active { scale: 0.97; }
+button:active:not(:disabled) { scale: 0.97; }
 /* full-width rows and text links show their press by colour; shrinking them reads as the whole row jumping */
-.scards button:active, .lrow .nmb:active, .ytitle:active { scale: none; }
+.scards button:active, .lrow .nmb:active { scale: none; }
 [data-check] { background: var(--ink); color: var(--paper); }
 .reveal canvas { display: block; width: 100%; margin-top: 10px; border: 2px solid var(--ink); }
 .verdict { font-weight: 800; font-size: 20px; margin: 10px 0 0; }
-/* R10 ladder and R2 spotlights */
+/* R2 spotlights */
 /* words for a mouse or for touch, whichever the screen has */
 @media (hover: none) { .say-mouse { display: none; } }
 @media (hover: hover) { .say-touch { display: none; } }
@@ -252,41 +252,12 @@ button:active:not(:disabled), .dock a:active { scale: 0.97; }
 .hero [data-next-film] { background: var(--e3); }
 .box.guess { margin: 48px 0 0; }
 .controls { border: var(--rule); border-bottom: 0; padding: 14px 16px; display: grid; gap: 12px; }
-.ladder, .spots { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.ladder > span, .spots > span { font-weight: 800; min-width: 92px; }
-.ladder button, .spots button { font-size: 16px; padding: 5px 12px; border-width: 2px; }
-.ladder button[aria-pressed=true], .spots button[aria-pressed=true] { background: var(--ink); color: var(--paper); }
+.spots { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.spots > span { font-weight: 800; min-width: 92px; }
+.spots button { font-size: 16px; padding: 5px 12px; border-width: 2px; }
+.spots button[aria-pressed=true] { background: var(--ink); color: var(--paper); }
 .spots button small { font-weight: 400; font-size: 0.85em; }
 .spotnote { margin: 0; font-size: 16px; min-height: 1px; }
-.stage > .small { margin-top: 10px; }
-.yearview { border: var(--rule); }
-.yrow { display: grid; grid-template-columns: 200px 1fr; gap: 18px; padding: 14px; border-bottom: var(--rule); cursor: pointer; }
-.yrow:last-child { border-bottom: 0; }
-.yrow.on { background: var(--e3); }
-.yrow img { width: 200px; aspect-ratio: 16 / 9; object-fit: cover; border: 2px solid var(--ink); }
-.yrow h3 { margin: 0; font-size: 24px; line-height: 1.1; }
-.ytitle { all: unset; cursor: pointer; }
-.ytitle:hover { text-decoration: underline; }
-.yrow canvas { display: block; width: 100%; margin-top: 8px; border: 2px solid var(--ink); cursor: crosshair; }
-.filmview { border: var(--rule); padding: 18px; }
-.filmview h3 { margin: 0 0 8px; font-size: clamp(28px, 3.4vw, 48px); line-height: 1.05; }
-.filmview .strip { cursor: crosshair; }
-/* R7 the dock: a pinned minute, like a scene panel */
-.dock { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(1100px, calc(100vw - 32px)); z-index: 55; background: var(--paper); border: var(--rule); box-shadow: 10px 10px 0 var(--ink); display: grid; grid-template-columns: 320px 1fr; } /* design-ok: brutalist hard shadow on a floating panel */
-.dock[hidden], .dock.aside { display: none; }
-body:has(.dock:not([hidden])) footer { padding-bottom: 300px; }
-/* keyboard focus and in-page jumps stop above the open dock instead of behind it */
-html:has(.dock:not([hidden], .aside)) { scroll-padding-bottom: 260px; }
-.dock .shot { position: relative; aspect-ratio: 16 / 9; background: var(--ink); border-right: var(--rule); overflow: hidden; }
-.dock .shot img { width: 100%; height: 100%; object-fit: cover; }
-.dock .sub { font-size: 17px; }
-.dock .info { padding: 12px 16px; display: grid; gap: 8px; align-content: start; }
-.dock h3 { margin: 0; font-size: 24px; line-height: 1.1; }
-.dock .where { margin: 0; font-size: 17px; }
-.dock canvas { display: block; width: 100%; border: 2px solid var(--ink); cursor: crosshair; }
-.dock .btns { display: flex; flex-wrap: wrap; gap: 8px; }
-.dock .btns > * { font-size: 15px; padding: 5px 12px; border-width: 2px; }
-.dock [data-close] { margin-left: auto; }
 footer { background: var(--ink); color: var(--paper); border-top: var(--rule); padding: 44px var(--gutter) 36px; font-size: 16px; }
 footer a { color: var(--paper); }
 footer .fmark { font-weight: 800; font-size: clamp(44px, 7vw, 104px); line-height: 0.95; margin: 0 0 28px; }
@@ -303,6 +274,7 @@ footer .reel canvas { display: block; width: 100%; border: 2px solid var(--paper
 @media (forced-colors: active) { .film-key i, .key i, .hero .labs i, .sw, .flab i, .bars .t i, .lsort .seg, .yb i, .saxis b, .scards .len, .gbar i, .rbar i, .era .lab i { forced-color-adjust: none; } }
 
 @media (max-width: 760px) {
+  .stage { min-height: 1987px; }
   /* three stacked rows would cover a quarter of a phone's screen and the focused control under them */
   header.site { position: relative; }
   html { scroll-padding-top: 16px; }
@@ -312,7 +284,7 @@ footer .reel canvas { display: block; width: 100%; border: 2px solid var(--paper
   header.site { gap: 0 16px; padding-block: 8px 4px; }
   .mark { font-size: 22px; }
   header nav { flex-basis: 100%; order: 3; }
-  .ladder button, .spots button { padding: 9px 12px; }
+  .spots button { padding: 9px 12px; }
   .results { left: 0; right: 0; width: auto; }
   .search { flex: 1 1 140px; }
   :root { --gutter: 16px; }
@@ -331,12 +303,7 @@ footer .reel canvas { display: block; width: 100%; border: 2px solid var(--paper
   .hero .labs { height: 96px; margin-top: 8px; }
   .hero .labs span, .hero .labs small { font-size: 13px; }
   .hero .track canvas { height: 60px; }
-  .dock { grid-template-columns: 1fr; bottom: 8px; }
-  .dock .shot { display: none; }
-  .yrow { grid-template-columns: 1fr; }
-  .yrow img { width: 100%; }
-  .ladder > span, .spots > span { min-width: 0; width: 100%; }
-  .runlab { font-size: 15px; }
+  .spots > span { min-width: 0; width: 100%; }
   .lsort { height: 44px; }
   .slab, .slab b { font-size: 14px; }
   .fcards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }

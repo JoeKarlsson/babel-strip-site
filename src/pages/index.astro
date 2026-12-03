@@ -46,7 +46,6 @@ const DESCRIPTION = 'Which language is spoken, minute by minute, in every Best P
 	</section>
 	<div class="controls" id="wall">
 		<h2 class="sr-only">All 351 films</h2>
-		<div class="ladder" role="group" aria-label="How much to show"><span>Show</span><button type="button" data-level="all" aria-pressed="true">All 351 films</button><button type="button" data-level="year" aria-pressed="false" hidden>{focus.year} nominees</button><button type="button" data-level="film" aria-pressed="false" hidden>{focus.title}</button></div>
 		<div class="spots" role="group" aria-label="Spotlight a language">
 			<span>Spotlight</span><button type="button" data-spot="" aria-pressed="true">Every language</button>
 			{spots.map(({ char, code, own, name }) => <button type="button" data-spot={char} aria-pressed="false"><span lang={own !== name ? code : undefined}>{own}</span>{own !== name && <> <small>{name}</small></>}</button>)}
@@ -68,10 +67,6 @@ const DESCRIPTION = 'Which language is spoken, minute by minute, in every Best P
 	<Fragment slot="after-main">
 		<script type="application/json" id="film-index" is:inline set:html={jsonForScriptElement(index)} />
 		<div class="hc" aria-hidden="true"></div>
-		<aside class="dock" hidden aria-label="Pinned minute">
-			<div class="shot"><img alt="" /><span class="tc"></span><div class="sub"></div></div>
-			<div class="info"><h3></h3><p class="where"></p><canvas aria-hidden="true"></canvas><div class="btns"><button type="button" data-prev>Previous stretch</button><button type="button" data-next>Next stretch</button><a data-open href="/films/">Open the film page</a><button type="button" data-close aria-label="Close">Close</button></div></div>
-		</aside>
 	</Fragment>
 	<script>
 		import '../scripts/home.js';

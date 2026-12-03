@@ -152,20 +152,14 @@ test("the first screen's strip moves by keyboard, and its labels show once the p
 	expect(await filmLink!.getAttribute('href')).toBe('/films/inglourious-basterds-2009/');
 });
 
-test('pinning a minute low on the screen scrolls it up out from under the dock', async ({ page, isMobile }) => {
-	test.skip(isMobile, 'the wall pins on a second tap on touch screens');
-	await page.setViewportSize({ width: 1280, height: 900 });
+test('clicking a film on the wall opens its film page', async ({ page, isMobile }) => {
+	test.skip(isMobile, 'on touch screens the first tap lifts the row and the second opens the page');
 	await page.goto('/');
-	const wall = page.locator('.wall canvas[data-era]').first();
+	const wall = page.locator('canvas[data-era]').first();
 	await wall.scrollIntoViewIfNeeded();
-	const box = (await wall.boundingBox())!;
-	await page.evaluate((top) => scrollBy(0, top - (innerHeight - 80)), box.y);
-	const x = box.x + 40, y = 900 - 70;
-	const before = await page.evaluate(() => scrollY);
-	await page.mouse.click(x, y);
-	await expect(page.locator('.dock')).toBeVisible();
-	const moved = (await page.evaluate(() => scrollY)) - before;
-	expect(await page.evaluate(([px, py]) => document.elementFromPoint(px, py)?.closest('.dock') === null, [x, y - moved])).toBe(true);
+	await wall.click({ position: { x: 200, y: 2 } });
+	await expect(page).toHaveURL(/\/films\/[^/]+\/$/);
+	await expect(page.locator('h1')).toBeVisible();
 });
 
 test("the wall's strips have their final height before they're drawn", async ({ page }) => {
@@ -192,27 +186,6 @@ test('a language label on the strip keeps keyboard focus when pressed', async ({
 	await label.focus();
 	await page.keyboard.press('Enter');
 	await expect(page.locator('.flab').first()).toBeFocused();
-});
-
-test('the year and film steps stay hidden until a pin picks a film', async ({ page }) => {
-	await page.goto('/');
-	await expect(page.locator('[data-level=year]')).toBeHidden();
-	const wall = page.locator('canvas[data-era]').first();
-	await wall.scrollIntoViewIfNeeded();
-	await wall.click({ position: { x: 200, y: 2 } });
-	await expect(page.locator('[data-level=year]')).toBeVisible();
-});
-
-test("the year view's films can be reached and opened from the keyboard", async ({ page }) => {
-	await page.goto('/');
-	const wall = page.locator('canvas[data-era]').first();
-	await wall.scrollIntoViewIfNeeded();
-	await wall.click({ position: { x: 200, y: 2 } });
-	await page.locator('[data-level=year]').click();
-	const title = page.locator('.ytitle').first();
-	await title.focus();
-	await page.keyboard.press('Enter');
-	await expect(page.locator('[data-level=film]')).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('every film is a link on the films page, without any script', async ({ browser }) => {

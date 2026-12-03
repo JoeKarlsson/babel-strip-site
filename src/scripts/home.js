@@ -1,5 +1,5 @@
-// The home page: the first screen's strip diagram, the wall of 351 strips with its hover card, ladder and spotlight,
-// the dock for a pinned minute, and "Guess first".
+// The home page: the first screen's strip diagram, the wall of 351 strips with its hover card and spotlight, and
+// "Guess first". Picking a film on the wall opens its film page (DECISIONS.md, 2026-12-02).
 import { setWidths } from './widths.js';
 import { ERAS, eraOf, escapeHtml, filmPath, hm, pct, stillSrcset, stillUrl } from '../lib/format.mjs';
 import { langName, ownName, sayLanguage } from '../lib/languages.mjs';
@@ -32,66 +32,12 @@ function buildCard(f) {
 	card.innerHTML = `<div class="shot"><img src="${stillUrl(f)}" alt=""><span class="tc"></span><div class="sub"></div></div>
 		<div class="in"><h3>${escapeHtml(f.title)}</h3>${f.awards.length ? `<p class="awards">${awardsHtml(f.awards)}</p>` : ''}<p class="meta">${f.year}.${f.won ? '' : ' Nominated.'} ${escapeHtml(f.director)}. ${f.runtime} min.</p><canvas></canvas><p class="zoom"></p>
 		<ul class="bars">${breakdown(f).slice(0, 4).map(([name, , share]) => `<li><b>${name}</b><span class="t"><i data-w="${Math.max(share * 100, 1)}"></i></span><span class="p">${pct(share)}</span></li>`).join('')}</ul>
-		<div class="go"><span class="say-mouse">Click to pin this minute</span><span class="say-touch">Tap the lifted row again to pin this minute</span></div></div>`;
+		<div class="go"><span class="say-mouse">Click to open the film page</span><span class="say-touch">Tap the lifted row again to open the film page</span></div></div>`;
 	setWidths(card);
 }
 const hideCard = () => { card.style.display = 'none'; };
 
-// ---------- shared: stretches of other languages ----------
 const filmsWith = (ch) => films.filter((f) => f.minutes.includes(ch)).length;
-/** Stretches of one other language in a film (gaps of up to two minutes joined), in time order */
-function runsOf(f) {
-	const runs = [];
-	[...f.minutes].forEach((ch, m) => {
-		if (ch === 'e' || ch === '.') return;
-		const last = runs[runs.length - 1];
-		if (last && last.ch === ch && last.to >= m - 2) last.to = m + 1; else runs.push({ ch, from: m, to: m + 1 });
-	});
-	return runs;
-}
-
-// ---------- the dock: a pinned minute, with the previous and next stretch ----------
-const dock = document.querySelector('.dock'), dockStrip = dock.querySelector('canvas');
-let pinned = null;
-const pinListeners = [];
-/** pressedAt: the clientY of the click that pinned, so the dock rising over that spot scrolls the page up to keep it seen */
-function pin(f, m, pressedAt) {
-	pinned = { f, m };
-	const runs = runsOf(f), k = runs.findIndex((r) => m >= r.from && m < r.to), ch = f.minutes[m];
-	dock.querySelector('img').src = stillUrl(f);
-	dock.querySelector('.tc').textContent = `${hm(m)} of ${hm(f.minutes.length)}`;
-	dock.querySelector('.sub').innerHTML = say(f, m);
-	dock.querySelector('h3').textContent = `${f.title} (${f.year})`;
-	const plain = ch === 'e' ? 'English' : 'no dialogue';
-	dock.querySelector('.where').innerHTML = k >= 0
-		? `Stretch ${k + 1} of ${runs.length} in other languages: <b>${langName(codeOf(runs[k].ch))}</b>, from ${hm(runs[k].from)} to ${hm(runs[k].to)}`
-		: runs.length ? `Minute ${m + 1}: ${plain}. ${runs.length} stretches in other languages; step through them.` : `Minute ${m + 1}: ${plain}. This film has no stretch in another language.`;
-	dock.querySelector('[data-prev]').disabled = !runs.some((r) => r.from < (k >= 0 ? runs[k].from : m));
-	dock.querySelector('[data-next]').disabled = !runs.some((r) => r.from > m);
-	dock.querySelector('[data-open]').href = filmPath(f.slug);
-	dock.hidden = false; // shown before drawing, so the strip gets its real width
-	drawStrip(dockStrip, f, dockStrip.clientWidth, 22, f.minutes.length, m);
-	const dockTop = dock.getBoundingClientRect().top;
-	if (pressedAt > dockTop - 24) scrollBy({ top: pressedAt - dockTop + 48 });
-	pinListeners.forEach((listener) => listener());
-}
-dock.querySelector('[data-prev]').addEventListener('click', () => {
-	const { f, m } = pinned, runs = runsOf(f), k = runs.findIndex((r) => m >= r.from && m < r.to), before = runs.filter((r) => r.from < (k >= 0 ? runs[k].from : m));
-	if (before.length) pin(f, before[before.length - 1].from);
-});
-dock.querySelector('[data-next]').addEventListener('click', () => { const { f, m } = pinned, next = runsOf(f).find((r) => r.from > m); if (next) pin(f, next.from); });
-dock.querySelector('[data-close]').addEventListener('click', () => { dock.hidden = true; pinned = null; });
-dockStrip.addEventListener('click', (e) => { const r = dockStrip.getBoundingClientRect(), length = pinned.f.minutes.length; pin(pinned.f, Math.max(0, Math.min(length - 1, Math.floor((e.clientX - r.left) / (r.width / length))))); });
-// the dock steps aside while the reader scrolls back up over the first screen, and comes back past it
-{
-	const hero = view.querySelector('.hero');
-	let lastY = scrollY;
-	addEventListener('scroll', () => {
-		const y = scrollY, bottom = hero.getBoundingClientRect().bottom;
-		if (y < lastY && bottom > innerHeight * 0.5) dock.classList.add('aside'); else if (bottom < innerHeight * 0.3) dock.classList.remove('aside');
-		lastY = y;
-	}, { passive: true });
-}
 
 // ---------- the first screen: how to read one strip (DECISIONS.md) ----------
 {
@@ -179,41 +125,25 @@ dockStrip.addEventListener('click', (e) => { const r = dockStrip.getBoundingClie
 	setGuess(50);
 }
 
-// ---------- the ladder: all 351, the focused film's year, the film itself; and the spotlight on one language ----------
+// ---------- the wall of 351 strips, and the spotlight on one language ----------
 const stage = view.querySelector('.stage');
-let level = 'all', focus = byId.tt0071562;
-// a stage's resize observers, disconnected when the ladder swaps it: an old view's drawing code must not run on the new one
+// the wall's resize observers, disconnected when the spotlight redraws it: an old wall's drawing code must not run on the new one
 let stageObservers = [];
 const watchStage = (el, draw) => { stageObservers.push(watchSize(el, draw)); };
-// The year and film steps appear once a pin picks a film; before that they'd name a film the visitor never chose
-const ladderLabels = () => { view.querySelector('[data-level=year]').textContent = `${focus.year} nominees`; view.querySelector('[data-level=film]').textContent = focus.title; };
-const setLevel = (l) => { level = l; view.querySelectorAll('[data-level]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.level === l))); render(); };
-view.querySelector('.ladder').addEventListener('click', (e) => { const b = e.target.closest('[data-level]'); if (b) setLevel(b.dataset.level); });
 view.querySelector('.spots').addEventListener('click', (e) => {
 	const b = e.target.closest('[data-spot]');
 	if (!b) return;
 	spotlight.char = b.dataset.spot || null;
 	view.querySelectorAll('[data-spot]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-	if (pinned && !dock.hidden) pin(pinned.f, pinned.m);
 	const code = spotlight.char && chars[spotlight.char];
 	view.querySelector('.spotnote').textContent = code ? `${ownName(code)} (${langName(code)}) is the main language of at least one minute in ${filmsWith(spotlight.char)} of the 351 films. Everything else spoken drops to white.` : '';
 	render();
 });
-// A pin in the year or film view moves only the playhead when it stays in the same film (film view) or year (year view);
-// rebuilding the view would swap out the canvas just clicked
-let redrawStage = null;
-pinListeners.push(() => {
-	const changed = level === 'film' ? pinned.f !== focus : level === 'year' && pinned.f.year !== focus.year;
-	focus = pinned.f; ladderLabels();
-	view.querySelectorAll('[data-level=year], [data-level=film]').forEach((b) => { b.hidden = false; });
-	if (changed) render(); else redrawStage?.();
-});
 
 function render() {
-	stageObservers.forEach((o) => o.disconnect()); stageObservers = []; redrawStage = null;
-	stage.innerHTML = ''; stage.onclick = null; hideCard();
-	ladderLabels();
-	({ all: renderWall, year: renderYear, film: renderFilm })[level]();
+	stageObservers.forEach((o) => o.disconnect()); stageObservers = [];
+	stage.innerHTML = ''; hideCard();
+	renderWall();
 }
 
 /** Hour marks under a strip: '0 min', '1 h', ... placed by `x(minute)` */
@@ -282,8 +212,8 @@ function renderWall() {
 			const r = popCanvas.getBoundingClientRect();
 			showCard(hit.f, hit.m, x, r.bottom + 14, r.top - 14);
 		};
-		// Mouse: hovering lifts, a click pins. Touch and pen, which have no hover: the first tap lifts
-		// a row and shows its card, a second tap on the lifted row pins that minute.
+		// Mouse: hovering lifts, a click opens the film page. Touch and pen, which have no hover: the first tap lifts
+		// a row and shows its card, a second tap on the lifted row opens the film page.
 		let lastPointer = 'mouse';
 		c.addEventListener('pointerdown', (e) => { lastPointer = e.pointerType; });
 		c.addEventListener('pointermove', (e) => {
@@ -296,7 +226,7 @@ function renderWall() {
 			const before = lifted, hit = resolve(e);
 			if (!hit) return;
 			if (lastPointer !== 'mouse' && before?.f !== hit.f) return lift(hit, e.clientX);
-			drop(); pin(hit.f, hit.m, e.clientY);
+			location.assign(filmPath(hit.f.slug));
 		});
 		// a tap anywhere off the wall puts a lifted row back
 		const putBack = (e) => { if (!c.isConnected) return document.removeEventListener('pointerdown', putBack); if (e.pointerType !== 'mouse' && lifted && e.target !== c) drop(); };
@@ -304,52 +234,4 @@ function renderWall() {
 	});
 }
 
-function renderYear() {
-	const year = films.filter((f) => f.year === focus.year);
-	stage.innerHTML = `<div class="yearview">${year.map((f) => `<div class="yrow${f === focus ? ' on' : ''}" data-id="${f.id}"><img src="${stillUrl(f, 400)}" alt=""><div><h3><button type="button" class="ytitle">${escapeHtml(f.title)}</button></h3><p class="small">${awardsHtml(f.awards, true)}${pct(f.share)} not in English. <a href="${filmPath(f.slug)}">Film page</a></p><canvas aria-hidden="true"></canvas></div></div>`).join('')}</div>
-		<p class="small">The ${focus.year} nominees on one scale. <span class="say-mouse">Click</span><span class="say-touch">Tap</span> a minute to pin it, or a title to climb down to that film.</p>`;
-	const rows = [...stage.querySelectorAll('.yrow')];
-	const draw = () => rows.forEach((row) => { const f = byId[row.dataset.id], c = row.querySelector('canvas'); drawStrip(c, f, c.clientWidth, 34, MAXMIN, pinned?.f === f ? pinned.m : -1); });
-	watchStage(stage.querySelector('.yearview'), draw); redrawStage = draw;
-	stage.onclick = (e) => {
-		const row = e.target.closest('.yrow');
-		if (!row || e.target.closest('a')) return;
-		const f = byId[row.dataset.id];
-		if (e.target.tagName === 'CANVAS') {
-			const b = e.target.getBoundingClientRect(), m = Math.floor((e.clientX - b.left) / (b.width / MAXMIN));
-			if (m < f.minutes.length) pin(f, m, e.clientY);
-		} else { focus = f; setLevel('film'); }
-	};
-}
-
-function renderFilm() {
-	const f = focus, runs = runsOf(f), length = f.minutes.length;
-	stage.innerHTML = `<div class="filmview"><h3>${escapeHtml(f.title)} <span class="small">${f.year}. ${pct(f.share)} not in English.</span></h3><div class="stripwrap"><canvas class="strip" aria-hidden="true"></canvas></div><div class="hours"></div>
-		<p class="small">${runs.length} stretches in other languages. <span class="say-mouse">Click</span><span class="say-touch">Tap</span> any minute to pin it and step through them. <a href="${filmPath(f.slug)}">Open the film page</a></p></div>`;
-	const wrap = stage.querySelector('.stripwrap'), c = wrap.querySelector('canvas');
-	const labeled = runs.filter((r, i) => runs.findIndex((q) => q.ch === r.ch) === i);
-	const draw = () => {
-		const w = c.clientWidth, mw = w / length;
-		drawStrip(c, f, w, innerWidth < 760 ? 64 : 110, length, pinned?.f === f ? pinned.m : -1);
-		wrap.querySelectorAll('.runlab').forEach((x) => x.remove());
-		const laneEnd = [-Infinity, -Infinity];
-		labeled.forEach((r) => {
-			const x = r.from * mw, el = document.createElement('span'), code = codeOf(r.ch), own = ownName(code), name = langName(code);
-			el.className = 'runlab';
-			el.innerHTML = own + (own === name ? '' : ` <small>${name}</small>`);
-			el.style.left = x + 'px';
-			wrap.append(el);
-			const lane = laneEnd.findIndex((end) => x > end + 12);
-			if (lane < 0 || x + el.offsetWidth > w) { el.remove(); return; }
-			el.style.top = (lane ? 34 : 4) + 'px'; el.style.height = (lane ? 30 : 60) + 'px';
-			laneEnd[lane] = x + el.offsetWidth;
-		});
-		hourMarks(stage.querySelector('.hours'), (m) => m * mw + 'px', length);
-	};
-	watchStage(wrap, draw); redrawStage = draw;
-	c.addEventListener('click', (e) => { const b = c.getBoundingClientRect(); pin(f, Math.max(0, Math.min(length - 1, Math.floor((e.clientX - b.left - c.clientLeft) / (c.clientWidth / length)))), e.clientY); });
-}
-
 render();
-// The film view's language labels are measured to place them: place them again once the font arrives
-document.fonts.load('800 20px "Bricolage Grotesque"').then(() => redrawStage?.());
