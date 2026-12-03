@@ -2,6 +2,10 @@
 
 Joe's verdicts on the site's design, newest first. Each one stands until he changes it.
 
+## 2026-12-03: CI skips decisions-only and mockup-only pushes
+
+- Offered skipping CI for commits that only touch `DECISIONS.md` or `.mockups/` (each such push ran the full suite and cancelled the deploy of the code push before it): "Yeah, you can do that." A push that changes anything else still runs every check before it deploys.
+
 ## 2026-12-03: language pages keep the 3-second threshold
 
 - Offered a 30-second cutoff for which films count under a language (to drop noise like CODA's 3 s of Italian), after checking it would also drop real lines (Amadeus's and Titanic's Italian) and 21 of the 47 language pages: "That's fine, you can skip it." A film counts under every language its film page lists (3 s or more); each card says how much.
