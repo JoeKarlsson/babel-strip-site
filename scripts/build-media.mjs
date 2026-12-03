@@ -10,7 +10,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
-import { isDialogue, parseSrt, soundOnly } from '../src/lib/captions.mjs';
+import { isDialogue, parseSrt, soundOnly, transcriptAgreement } from '../src/lib/captions.mjs';
 import { othersOf, scenesOf } from '../src/lib/film.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
@@ -30,6 +30,9 @@ const MIN_OTHER_SECONDS = 120;
 // Whisper's confidence in an original line: below these it had misheard often enough, checked against the English by
 // eye, that the line shows the English alone
 const MIN_LOGPROB = -0.6, MAX_NO_SPEECH = 0.5;
+// a downloaded subtitle file is used where at least this many of its lines sit on English speech and at least this share
+// of them agree with Whisper's words: right files agreed on 74-96%, files at a wrong shift on 0-13%
+const MIN_WEB_CHECKED = 20, MIN_WEB_AGREEMENT = 0.5;
 const OTHER = (label) => label !== 'en' && label !== 'uncertain';
 
 const films = JSON.parse(readFileSync(join(ROOT, 'src/data/generated/films.json'), 'utf8')).films;
@@ -120,9 +123,14 @@ for (const f of films) {
 		perMinute.set(m, Object.assign([Math.round(a * 10) / 10, Math.round(b * 10) / 10, code, translations[original] ?? '', original], { fromTranscript: true }));
 	}
 	// the minutes still without a line: English from a subtitle file downloaded for this copy (web-eng-<n>.srt, from the
-	// measuring repo's scripts/fetch_subtitles.py), shown without the original, which it doesn't have
+	// measuring repo's scripts/fetch_subtitles.py), shown without the original, which it doesn't have. Its timing match
+	// alone can be luck (Anora's three files landed on its speech but agreed with its words 10-13% of the time), so a file is kept only where its English says
+	// what Whisper heard in the film's English: a file with too little English to check is left out
+	const english = [...transcripts.values()].filter((w) => w.label === 'en' && w.transcript).map((w) => [w.start, w.end, w.transcript]);
 	for (const name of existsSync(subDir) ? readdirSync(subDir).filter((n) => n.startsWith('web-eng-')) : []) {
 		const cues = parseSrt(readFileSync(join(subDir, name), 'utf8')).filter(([, , text]) => !soundOnly(text));
+		const { checked, share } = transcriptAgreement(cues, english);
+		if (checked < MIN_WEB_CHECKED || share < MIN_WEB_AGREEMENT) continue;
 		for (const line of otherLanguageLines(cues)) {
 			// a language heard for a few seconds is more likely misheard English, whose "translation" is the English itself
 			if (other.filter(([, , label]) => label === line[2]).reduce((sum, [a, b]) => sum + b - a, 0) < MIN_OTHER_SECONDS) continue;

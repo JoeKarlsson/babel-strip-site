@@ -10,7 +10,9 @@ export function parseSrt(text) {
 		const [a, b] = lines[at].split('-->');
 		const text = lines.slice(at + 1).map((l) => l.replace(/<[^>]+>|\{\\[^}]*\}/g, '').trim()).filter(Boolean);
 		// two speakers in one cue are marked with leading dashes: shown as "Mom. / Yeah?", not "- Mom. - Yeah?"
-		const body = (text.some((l) => /^-\s*/.test(l)) ? text.map((l) => l.replace(/^-\s*/, '')).join(' / ') : text.join(' ')).replace(/\s+/g, ' ').trim();
+		const body = (text.some((l) => /^-\s*/.test(l)) ? text.map((l) => l.replace(/^-\s*/, '')).join(' / ') : text.join(' ')).replace(/\s+/g, ' ').trim()
+			// subtitles read off a disc's images by OCR write a capital I as a lowercase l: "l don't", "l'm"
+			.replace(/\bl(?= |'(m|ll|d|ve)\b)/g, 'I');
 		return body ? [[seconds(a), seconds(b.trim().slice(0, 12)), body]] : [];
 	});
 }
@@ -24,3 +26,19 @@ const WHISPER_FILLER = /subt[ií]tul|sottotitol|untertitel|amara\.org|subscri|ab
 const looped = (text) => { const bytes = Buffer.from(text); return bytes.length / deflateSync(bytes).length > 2.4; };
 /** A transcript line worth showing: it has letters, isn't Whisper's filler and isn't one phrase on repeat. \p{L} with the u flag: \W would count Korean, Japanese, Chinese and Hindi letters as no letters at all */
 export const isDialogue = (text) => Boolean(text) && /\p{L}/u.test(text) && !WHISPER_FILLER.test(text) && !looped(text);
+
+const wordsOf = (text) => new Set(text.toLowerCase().match(/\p{L}{3,}/gu) ?? []);
+/** How well a downloaded English subtitle file says what Whisper heard in the film's English windows ([start, end,
+ * transcript]), once lined up: of its cues that sit on one and have two words or more, the share sharing half their
+ * words with it. A file lined up at the wrong shift still lands on speech, but not on the same words */
+export function transcriptAgreement(cues, englishWindows) {
+	let checked = 0, agreeing = 0;
+	for (const [a, b, text] of cues) {
+		const window = englishWindows.find(([c, d]) => Math.min(b, d) - Math.max(a, c) >= (b - a) / 2), said = wordsOf(text);
+		if (!window || said.size < 2) continue;
+		checked++;
+		const heard = wordsOf(window[2]);
+		if ([...said].filter((w) => heard.has(w)).length >= said.size / 2) agreeing++;
+	}
+	return { checked, share: checked ? agreeing / checked : 0 };
+}
