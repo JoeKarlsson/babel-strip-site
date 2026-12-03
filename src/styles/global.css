@@ -12,17 +12,19 @@ a { color: inherit; }
 img { display: block; max-width: 100%; height: auto; }
 
 /* brutalist frame: 3px rules, black blocks, hard offset shadows on what floats */
-/* the site bar: the name with a small strip mark, two plain links, and the search as an underlined field */
-header.site { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 26px; position: sticky; top: 0; background: var(--paper); z-index: 40; padding: 10px var(--gutter); }
-.mark { text-decoration: none; display: flex; align-items: center; min-height: 44px; }
+/* the site bar: the wordmark, three plain links and the search as an underlined field, all standing on one line:
+   the wordmark's strip, the current link's underline and the search's rule share a bottom edge */
+header.site { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 26px; position: sticky; top: 0; background: var(--paper); z-index: 40; padding: 10px var(--gutter); }
+.mark { text-decoration: none; display: flex; align-items: flex-end; min-height: 44px; }
 /* the wordmark scales as one drawing, so its strip stays lined up with the brackets at any size */
 .mark svg { display: block; width: auto; height: 33px; }
 header nav { display: flex; gap: 22px; }
-header nav a { text-decoration: none; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+header nav a { text-decoration: none; font-weight: 700; min-height: 44px; display: flex; align-items: flex-end; padding-bottom: 2px; }
 header nav a:hover, header nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
 .skip { position: absolute; left: 8px; top: -100px; z-index: 100; background: var(--ink); color: var(--paper); padding: 8px 14px; font-weight: 800; }
 .skip:focus { top: 8px; }
-.search { position: relative; margin-left: auto; flex: 0 1 360px; border-bottom: var(--rule); }
+/* the search shrinks before it wraps, so it never sits alone on a row of its own */
+.search { position: relative; margin-left: auto; flex: 1 1 200px; max-width: 360px; border-bottom: var(--rule); }
 .search input { width: 100%; min-height: 44px; font: inherit; font-size: 19px; font-weight: 600; padding: 6px 4px; border: 0; background: var(--paper); color: var(--ink); }
 .search input:focus { outline: none; background: var(--e3); }
 .search input:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
@@ -288,7 +290,7 @@ footer .reel canvas { display: block; width: 100%; border: 2px solid var(--paper
   header nav { flex-basis: 100%; order: 3; }
   .spots button { padding: 9px 12px; }
   .results { left: 0; right: 0; width: auto; }
-  .search { flex: 1 1 140px; }
+  .search { flex: 1 1 140px; max-width: none; }
   :root { --gutter: 16px; }
   .film-top { margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
   .film-top { grid-template-columns: minmax(0, 1fr); }

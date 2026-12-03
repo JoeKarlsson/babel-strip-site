@@ -353,6 +353,15 @@ test("the site bar's wordmark strip starts and ends at the brackets' ink, from t
 	expect(Math.abs(stripRight - letterRight) / px).toBeLessThanOrEqual(1);
 });
 
+test("the site bar is one row on a desktop, the wordmark's strip and the search's rule on one line", async ({ page }) => {
+	for (const width of [800, 900, 1440]) {
+		await page.setViewportSize({ width, height: 600 });
+		await page.goto('/films/parasite-2019/');
+		const bottom = async (selector: string) => { const b = (await page.locator(selector).boundingBox())!; return b.y + b.height; };
+		expect(Math.abs((await bottom('header.site .search')) - (await bottom('header.site .mark svg'))), `${width}px`).toBeLessThanOrEqual(1);
+	}
+});
+
 test('the buttons above "Every film" move the same dots into each view and say its question', async ({ page }) => {
 	await page.goto('/numbers/');
 	const dots = page.locator('#c-year g.dot'), first = dots.first();
