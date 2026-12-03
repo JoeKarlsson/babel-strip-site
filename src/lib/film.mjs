@@ -23,3 +23,22 @@ export function stretchesOf(windows, code) {
 	}
 	return stretches;
 }
+
+/** How many of a film's longest other-language stretches get a scene card */
+export const SCENE_CARDS = 5;
+
+/**
+ * Every stretch in another language, longest first, and the longest few in film order with the film's own subtitle
+ * line inside each (where it has one) and the second its still is taken from: the middle of that line, else the middle
+ * of the stretch. Most stretches are under a minute, so a frame from the minute's middle would miss half of them.
+ * The page and scripts/build-media.mjs both call this, so the still a card asks for is the one the build cut.
+ */
+export function scenesOf(windows, others, lines = []) {
+	const all = others.flatMap(([code]) => stretchesOf(windows, code).map(([a, b]) => ({ code, a, b }))).sort((p, q) => (q.b - q.a) - (p.b - p.a));
+	const top = all.slice(0, SCENE_CARDS).sort((p, q) => p.a - q.a).map((s) => {
+		const line = lines.find(([start]) => start >= s.a && start < s.b);
+		const middle = line ? (line[0] + line[1]) / 2 : (s.a + s.b) / 2;
+		return { ...s, line, still: Math.round(Math.min(s.b, Math.max(s.a, middle))) };
+	});
+	return { all, top };
+}

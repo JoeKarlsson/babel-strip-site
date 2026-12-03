@@ -18,3 +18,15 @@ test('each film with captions has its file, at most one line a minute, none in E
 	}
 	assert.ok(media.captions.every((id) => existsSync(`src/data/captions/${id}.json`)));
 });
+
+test('each film with scene stills has one per scene card, named by its second', async () => {
+	const { othersOf, scenesOf } = await import('../src/lib/film.mjs');
+	const films = JSON.parse(readFileSync('src/data/generated/films.json', 'utf8')).films;
+	for (const id of media.scenes) {
+		const f = films.find((g) => g.id === id);
+		const { windows } = JSON.parse(readFileSync(`src/data/generated/films/${id}.json`, 'utf8'));
+		const lines = media.captions.includes(id) ? JSON.parse(readFileSync(`src/data/captions/${id}.json`, 'utf8')).lines : [];
+		const wanted = scenesOf(windows, othersOf(f), lines).top.map((s) => `${s.still}.webp`).sort();
+		assert.deepEqual(readdirSync(`public/scenes/${id}`).sort(), [...new Set(wanted)].sort(), id);
+	}
+});
