@@ -159,3 +159,12 @@ test('every genre, director, year and language page carries the strip key for it
 	assert.ok(groups.length > 50, `${groups.length} group pages`);
 	for (const { path, html } of groups) assert.match(html, /class="film-key"[^]*No one talking/, `${path}: no strip key`);
 });
+
+test("the footer's Explore column links every page in the Browse row", () => {
+	const html = pages.find(({ path }) => path === '/genres/').html;
+	const hrefs = (block) => [...(block ?? '').matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+	const browse = hrefs(html.match(/<nav class="gnav"[^]*?<\/nav>/)?.[0]);
+	const footer = hrefs(html.match(/<footer[^]*?<\/footer>/)?.[0]);
+	assert.ok(browse.length >= 5, `${browse.length} links in the Browse row`);
+	for (const href of browse) assert.ok(footer.includes(href), `the footer has no link to ${href}`);
+});
