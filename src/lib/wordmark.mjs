@@ -1,14 +1,10 @@
 // The [Babel Strip] wordmark: the bracketed name with Babel's own strip under it. The strip starts and ends exactly
-// where the letters' ink does, brackets included (DECISIONS.md, 2026-12-02), so it's placed from the glyphs' measured
-// ink box, not the text's advance width, which adds side bearings. The font's optical size changes letter widths with
-// font size, so the wordmark is pinned to its display cut (.wordmark-svg in global.css), where the measurement holds.
-
-/** Ink box of '[Babel Strip]' in Bricolage Grotesque 800, per 1000 units of font size (canvas measureText in Chromium) */
-export const WORDMARK_INK = { left: 40, right: 5358, ascent: 719, descent: 148 };
-export const WORDMARK_TEXT = '[Babel Strip]';
+// where the letters' ink does, brackets included (DECISIONS.md, 2026-12-02). The letters are shapes traced from the
+// font (scripts/trace-wordmark.py), not live text, so every browser draws them at the width the strip was cut to.
+import { WORDMARK_INK, WORDMARK_PATH } from './wordmark-glyphs.mjs';
 
 /**
- * The wordmark as an SVG string, for a page that loads Bricolage Grotesque.
+ * The wordmark as an SVG string.
  * minutes: Babel's minutes ('en', a language code, or null for no one talking).
  * color: one colour for letters and strip; the strip fills only Babel's minutes in another language.
  * edge: an outline round letters and strip, so a one-colour mark reads on a photo.
@@ -29,6 +25,7 @@ export function wordmarkSvg({ minutes, size, color = '#111111', edge = null, lab
 		i = j;
 	}
 	const frame = `x="${(pad + rule / 2).toFixed(2)}" y="${(stripTop + rule / 2).toFixed(2)}" width="${(width - rule).toFixed(2)}" height="${(stripHeight - rule).toFixed(2)}"`;
-	const outline = edge ? `<text x="${(pad - x0).toFixed(2)}" y="${(pad + ascent).toFixed(2)}" stroke="${edge}" stroke-width="${(pad * 2).toFixed(2)}" stroke-linejoin="round">${WORDMARK_TEXT}</text><rect x="${(pad / 2).toFixed(2)}" y="${(stripTop - pad / 2).toFixed(2)}" width="${(width + pad).toFixed(2)}" height="${(stripHeight + pad).toFixed(2)}" fill="none" stroke="${edge}" stroke-width="${(pad * 2).toFixed(2)}"/>` : '';
-	return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${label}" width="${fullWidth.toFixed(1)}" height="${height.toFixed(1)}" viewBox="0 0 ${fullWidth.toFixed(2)} ${height.toFixed(2)}" font-family="Bricolage Grotesque" font-weight="800" font-size="${size}" font-size-adjust="none" class="wordmark-svg">${outline}<g fill="${color}"><text x="${(pad - x0).toFixed(2)}" y="${(pad + ascent).toFixed(2)}">${WORDMARK_TEXT}</text>${fills.join('')}</g><rect ${frame} fill="none" stroke="${color}" stroke-width="${rule.toFixed(2)}"/></svg>`;
+	const letters = (attrs) => `<path transform="translate(${(pad - x0).toFixed(2)} ${(pad + ascent).toFixed(2)}) scale(${k.toFixed(5)})" d="${WORDMARK_PATH}"${attrs}/>`;
+	const outline = edge ? `${letters(` stroke="${edge}" stroke-width="${(pad * 2 / k).toFixed(1)}" stroke-linejoin="round"`)}<rect x="${(pad / 2).toFixed(2)}" y="${(stripTop - pad / 2).toFixed(2)}" width="${(width + pad).toFixed(2)}" height="${(stripHeight + pad).toFixed(2)}" fill="none" stroke="${edge}" stroke-width="${(pad * 2).toFixed(2)}"/>` : '';
+	return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${label}" width="${fullWidth.toFixed(1)}" height="${height.toFixed(1)}" viewBox="0 0 ${fullWidth.toFixed(2)} ${height.toFixed(2)}" class="wordmark-svg">${outline}<g fill="${color}">${letters('')}${fills.join('')}</g><rect ${frame} fill="none" stroke="${color}" stroke-width="${rule.toFixed(2)}"/></svg>`;
 }
