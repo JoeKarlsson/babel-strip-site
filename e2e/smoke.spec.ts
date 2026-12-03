@@ -414,7 +414,11 @@ test("the numbers page's genre bars and director names open their pages", async 
 	await page.locator('#c-genre rect[data-href="/genres/war/"]').click();
 	await expect(page).toHaveURL(/\/genres\/war\/$/);
 	await page.goto('/numbers/');
-	await page.locator('#c-dir text[data-href="/directors/ang-lee/"]').click();
+	// a hovered name is underlined, not outlined: an outline smeared the letters
+	const name = page.locator('#c-dir text[data-href="/directors/ang-lee/"]');
+	await name.hover();
+	expect(await name.evaluate((el) => getComputedStyle(el).strokeWidth)).not.toBe('3px');
+	await name.click();
 	await expect(page).toHaveURL(/\/directors\/ang-lee\/$/);
 });
 

@@ -10,8 +10,9 @@
 .chart .tick { font-size: 13px; font-variant-numeric: tabular-nums; }
 .chart .lab { font-weight: 800; font-size: 14px; }
 .chart [data-slug], .chart [data-href] { cursor: pointer; }
-.chart text[data-href]:hover { text-decoration: underline; }
-.chart [data-tip]:hover { stroke: var(--ink); stroke-width: 3; }
+/* a hovered shape gets a heavier outline; a hovered name an underline, since an outline smears the letters */
+.chart :not(text)[data-tip]:hover { stroke: var(--ink); stroke-width: 3; }
+.chart text[data-tip]:hover { text-decoration: underline; }
 /* the first chart is on the first screen: its height is held before the script draws it, so nothing jumps. numbers.js
    draws it at 40% of its width, 260-420px; its width is the page less the gutters (64px), the box's rules (6px) and padding (36px) */
 #c-year { min-height: clamp(260px, calc(0.4 * (100vw - 106px)), 420px); }
