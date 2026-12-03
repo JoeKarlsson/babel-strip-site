@@ -116,3 +116,8 @@ Of six header directions (letterbox film frame, a wordmark built from the 351 st
 
 - Logo: Joe picked 4 from `.mockups/brand/round3.html`: the bracketed name with Babel's strip under it, starting and ending exactly at the brackets' ink. He likes it and its one-colour strip on the cards.
 - Share cards (round 3, R1-R3) aren't there yet: "Each of the director's nominees, minute by minute. What does that mean? That's not clear." The cards don't yet make clear what the site is. Next: iterate on clarity.
+
+## 2026-12-02: share cards: C1's question, with a layout that fills the card
+
+- Of round 4 (`.mockups/brand/round4.html`), Joe likes C1 most: the headline is the question the page answers ("How much of this film is in English?"). It's "enticing and kind of explains what's going on a little bit, but still encourages people to click through." The cold read had recommended C5 (name, finding and a key); Joe prefers the question.
+- C1's layout is off: a big empty gap under the question on the film card, and empty space left of the strips on the director and year cards. Next: C1's question with a layout that fills the card.
