@@ -55,7 +55,7 @@
   .hc .bars { display: none; }
 }
 
-.legend i.dot.some { background: var(--e2); }
+.legend i.dot.some { background: var(--pale); }
 .legend i.bg-e1.light { background: color-mix(in srgb, var(--e1) 50%, #ffffff); }
 .legend i.bg-e2.light { background: color-mix(in srgb, var(--e2) 50%, #ffffff); }
 .legend i.bg-e3.light { background: color-mix(in srgb, var(--e3) 50%, #ffffff); }

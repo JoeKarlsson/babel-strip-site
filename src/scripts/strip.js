@@ -99,19 +99,20 @@ export const prefersReducedMotion = () => matchMedia('(prefers-reduced-motion: r
 
 /**
  * Stands labels on a strip, as on the home page and film pages: each [element, x] goes at x px from the strip's left,
- * hangs to the left of its line near the right edge (class "flip"), and takes the lowest row where it clears the label
- * before it. One that fits no row is removed. rowHeights: each row's box height, lowest first; the box's left border is
+ * hangs to the left of its line near the right edge (class "flip"), and takes the lowest row where it clears every
+ * label placed before it, in the order given. One that fits no row is removed. rowHeights: each row's box height, lowest first; the box's left border is
  * the line down to the strip, and lower rows sit in front so a taller label's line passes behind their words.
  */
 export function standLabels(labels, width, rowHeights) {
-	const ends = rowHeights.map(() => -Infinity);
+	// each row's labels as [left, right], so the labels given first get the room wherever they sit along the strip
+	const placed = rowHeights.map(() => []);
 	for (const [el, x] of labels) {
 		el.style.left = x + 'px';
 		let left = x, right = x + el.offsetWidth;
 		if (right > width) { el.classList.add('flip'); right = left; left -= el.offsetWidth; }
-		const row = ends.findIndex((end) => left > end + 8);
+		const row = placed.findIndex((spans) => spans.every(([l, r]) => left > r + 8 || right < l - 8));
 		if (row < 0) { el.remove(); continue; }
-		ends[row] = right;
+		placed[row].push([left, right]);
 		el.style.height = rowHeights[row] + 'px'; el.style.zIndex = String(rowHeights.length - row);
 	}
 }

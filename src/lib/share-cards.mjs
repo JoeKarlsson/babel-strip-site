@@ -42,8 +42,8 @@ function groupRows(group) {
 	}));
 }
 
-// Rows of named groups, each its films' strips end to end, newest first
-const groupedRows = (groups) => groups.map((g) => ({ minutes: [...g.films].sort(newestFirst).flatMap((f) => f.minutes), name: g.name }));
+// Rows of named groups, each its films' strips end to end, newest first, named with their film count
+const groupedRows = (groups) => groups.map((g) => ({ minutes: [...g.films].sort(newestFirst).flatMap((f) => f.minutes), name: `${g.name} · ${g.films.length}` }));
 // A list of films as groups by decade, newest first, leaving out decades with none
 const decadesOf = (list) => ['202', '201', '200', '199', '198', '197']
 	.map((d, i) => ({ name: i === 0 ? '2020–25' : `${2020 - i * 10}s`, films: list.filter((f) => String(f.year).startsWith(d)) })).filter((g) => g.films.length);

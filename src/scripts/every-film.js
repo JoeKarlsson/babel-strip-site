@@ -24,7 +24,7 @@ const tick = (x, y, text, anchor) => `<text class="tick" x="${x}" y="${y}" text-
  * Returns draw(W), an SVG string; place(chart), to call once it's in the page; show(view); points(), each film's place.
  */
 export function everyFilm(films, { size, me = null, attrs = () => '' }) {
-	const INK = css('--ink'), PAPER = css('--paper'), SOME = css('--e2');
+	const INK = css('--ink'), PAPER = css('--paper'), SOME = css('--pale');
 	const colour = (s) => s >= 0.5 ? INK : someOther(s) ? SOME : PAPER;
 	const self = films.find((f) => f.id === me);
 	const topGenres = Object.entries(films.reduce((m, f) => ({ ...m, [f.g]: (m[f.g] ?? 0) + 1 }), {})).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([g]) => g);
@@ -47,7 +47,7 @@ export function everyFilm(films, { size, me = null, attrs = () => '' }) {
 				films.forEach((f, j) => { pos[j] = [xOf(f.y + 0.5 + jitter(f.id) * 0.7), yOf(f.s)]; });
 				const guides = [0, 0.25, 1].map((s) => `<line x1="${L}" x2="${W - R}" y1="${yOf(s)}" y2="${yOf(s)}" stroke="${INK}" stroke-opacity="${s ? 0.15 : 1}" stroke-width="${s ? 1 : 2}"/>`).join('');
 				const labels = (phone ? [1970, 1990, 2010] : [1970, 1980, 1990, 2000, 2010, 2020]).map((y) => tick(xOf(y), H - 8, y, 'middle')).join('')
-					+ [[0, '0%'], [0.25, '25%'], [1, '100%']].map(([s, t]) => tick(L - 8, yOf(s) + 4, t, 'end')).join('') + `<text class="axis-title" x="${L}" y="16">Not in English ↑</text>`;
+					+ [[0, '0%'], [0.25, '25%'], [1, '100%']].map(([s, t]) => tick(L - 8, yOf(s) + 4, t, 'end')).join('') + `<text class="axis-title" x="${L}" y="16">Not in English, stretched near 0% ↑</text>`;
 				return { pos, guides, labels, h: H };
 			}
 			const { key, keys } = GROUPS[k];

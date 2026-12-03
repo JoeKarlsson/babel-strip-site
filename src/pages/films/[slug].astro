@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import Base from '../../layouts/Base.astro';
 import Awards from '../../components/Awards.astro';
 import { datasetFile, films, jsonForScriptElement } from '../../lib/film-index.mjs';
-import { othersOf, scenesOf, stretchesOf } from '../../lib/film.mjs';
+import { hasOtherLanguage, othersOf, scenesOf, stretchesOf } from '../../lib/film.mjs';
 import { dur, eraOf, filmPath, hms, pct, stillSrcset, stillUrl } from '../../lib/format.mjs';
 import { langName, ownName, plainCaption, sayLanguage, sayLine } from '../../lib/languages.mjs';
 import media from '../../data/media.json';
@@ -67,7 +67,7 @@ const sceneWhen = (a) => `${Math.floor(a / 3600) ? `${Math.floor(a / 3600)} h ` 
 
 // Among the nominees: the rank by share, most not in English first
 const place = [...films].sort((p, q) => q.share - p.share).indexOf(f) + 1;
-const noneCount = films.filter((g) => g.share === 0).length;
+const noneCount = films.filter((g) => !hasOtherLanguage(g)).length;
 
 // IMDb's list against what we heard
 const listed = f.imdbLanguages;
@@ -81,7 +81,7 @@ const directorPages = new Map(directors.map((d) => [d.name, directorPath(d.slug)
 const filmGenres = genres.filter((g) => g.films.includes(f));
 const siblings = films.filter((g) => g.year === f.year && g !== f);
 
-const pageData = { id: f.id, year: f.year, total, start, windows, talk, frames: frameMinutes, captions, others: others.map(([code, , color]) => [code, color]) };
+const pageData = { id: f.id, year: f.year, total, start, windows, talk, frames: frameMinutes, captions, others: others.map(([code, seconds, color]) => [code, color, seconds]), english: f.english };
 const description = `${f.title} (${f.year}): ${say} Its language minute by minute, from the audio.`;
 ---
 
@@ -134,7 +134,7 @@ const description = `${f.title} (${f.year}): ${say} Its language minute by minut
 		{topScenes.length > 0 && (
 			<section class="mod">
 				<h2>Its longest {topScenes.length === 1 ? 'scene' : 'scenes'} in another language</h2>
-				<p class="lead">{scenes.length === 1 ? 'One stretch.' : `${scenes.length} stretches, ${shortScenes} under a minute. The ${topScenes.length} longest, in order:`}</p>
+				<p class="lead">{scenes.length === 1 ? 'One stretch.' : `${scenes.length} stretches, ${shortScenes} under a minute. The ${topScenes.length} longest, in the order they come:`}</p>
 				<div class="saxis" aria-hidden="true">{topScenes.map((s, i) => <b class={fill(s.code)} data-left={(s.a / total) * 100} data-w={Math.max(((s.b - s.a) / total) * 100, 0.8)}><span>{i + 1}</span></b>)}</div>
 				<ol class="scards">
 					{topScenes.map((s, i) => (
@@ -149,7 +149,7 @@ const description = `${f.title} (${f.year}): ${say} Its language minute by minut
 		)}
 		<section class="mod">
 			<h2>Among the nominees</h2>
-			<p class="lead">{f.share > 0 ? `${f.title} is number ${place} of the 351 nominees for how much of its dialogue isn't in English.` : `${f.title} is one of the ${noneCount} nominees with no other language at all.`}</p>
+			<p class="lead">{hasOtherLanguage(f) ? `${f.title} is number ${place} of the 351 nominees for how much of its dialogue isn't in English.` : `${f.title} is one of the ${noneCount} nominees with no other language at all.`}</p>
 			<div class="views" role="group" aria-label="Arrange the nominees">
 				<button type="button" data-view="year" aria-pressed="true">By year</button><button type="button" data-view="decade" aria-pressed="false">By decade</button><button type="button" data-view="genre" aria-pressed="false">By genre</button><button type="button" data-view="won" aria-pressed="false">Winners</button>
 			</div>
@@ -172,7 +172,7 @@ const description = `${f.title} (${f.year}): ${say} Its language minute by minut
 				<p class="lead">How much of the dialogue the screenplay marks as another language, and how much was heard.</p>
 				<p class="slope-say"><strong>{pct(script.planned)}</strong> in the script, <strong>{pct(script.measured)}</strong> on screen.</p>
 				<canvas data-v="slope" aria-hidden="true"></canvas>
-				<p class="note">Each line is one of the {films.filter((g) => g.script).length} films with a screenplay to compare, {f.title} in ink. From the screenplay's own markers, such as "(in Italian)", matched to the film's subtitles.</p>
+				<p class="note">Each line is one of the {films.filter((g) => g.script).length} films with a screenplay to compare, {f.title} in ink. From the screenplay's own markers, such as "(in Italian)", matched to the film's subtitles. A scene the script writes in English under a single note isn't counted.</p>
 			</section>
 		)}
 	</div>

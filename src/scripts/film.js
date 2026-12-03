@@ -1,7 +1,7 @@
 // A film page: the strip of every stretch of talking, to the second, that drives the still's caption; the languages
 // that light up and step through their scenes; where it sits among all 351; the script against the screen; the other
 // nominees' strips.
-import { eraOf, hms, pct } from '../lib/format.mjs';
+import { dur, eraOf, hms, pct } from '../lib/format.mjs';
 import { minuteLanguages } from '../lib/data.mjs';
 import { LANG_COLORS, stretchesOf } from '../lib/film.mjs';
 import { langName, plainCaption, sayLanguage, sayLine } from '../lib/languages.mjs';
@@ -110,18 +110,19 @@ const when = (sec) => sec < 3600 ? `${Math.floor(sec / 60)}:${String(Math.floor(
 function layout() {
 	paint();
 	const w = c.clientWidth;
-	// each language named once, where it's first heard, as on the home page: the time, a swatch and the name. Three
-	// rows, the top one filling .labels' 128 px; one that fits none is left out, since the table below names every
-	// language (DECISIONS.md)
-	const firsts = ['en', ...page.others.map(([code]) => code)]
-		.map((code) => [code, stretchesOf(windows, code)[0]?.[0]]).filter(([, sec]) => sec !== undefined).sort((p, q) => p[1] - q[1]);
-	labels.replaceChildren(...firsts.map(([code, sec]) => {
+	// each language named once, where it's first heard, as on the home page: the time, a swatch and the name, with its
+	// length when it's under a minute. Three rows, the top one filling .labels' 128 px; the languages heard longest
+	// take the room first, so a few seconds can't crowd out a main language. One that fits no row is left out, since
+	// the table below names every language (DECISIONS.md)
+	const firsts = [['en', page.english], ...page.others.map(([code, , seconds]) => [code, seconds])]
+		.map(([code, seconds]) => [code, stretchesOf(windows, code)[0]?.[0], seconds]).filter(([, sec]) => sec !== undefined).sort((p, q) => p[1] - q[1]);
+	labels.replaceChildren(...firsts.map(([code, sec, seconds]) => {
 		const el = document.createElement('button');
 		el.type = 'button'; el.className = 'flab'; el.dataset.step = code;
-		el.innerHTML = `<span class="t"><b>${when(sec)}</b><span class="n"><i class="${fillClass(code)}"></i>${code === 'en' ? 'English' : langName(code)}</span></span>`;
+		el.innerHTML = `<span class="t"><b>${when(sec)}</b><span class="n"><i class="${fillClass(code)}"></i>${code === 'en' ? 'English' : langName(code)}${seconds < 60 ? ` · ${dur(seconds)}` : ''}</span></span>`;
 		return el;
 	}));
-	standLabels([...labels.children].map((el, k) => [el, c.clientLeft + firsts[k][1] * pxPerSec - 1]), w, [40, 84, 128]);
+	standLabels([...labels.children].map((el, k) => [el, c.clientLeft + firsts[k][1] * pxPerSec - 1, firsts[k][2]]).sort((p, q) => q[2] - p[2]), w, [40, 84, 128]);
 	hours.replaceChildren(...[0, 60, 120, 180].filter((m) => m * 60 < total).map((m) => {
 		const span = document.createElement('span');
 		span.textContent = m ? m / 60 + ' h' : '0 min';

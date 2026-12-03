@@ -1,4 +1,5 @@
 ---
+import { hasOtherLanguage } from '../lib/film.mjs';
 import Base from '../layouts/Base.astro';
 import { buildFilmIndex, datasetRaw, films, jsonForScriptElement } from '../lib/film-index.mjs';
 import { filmPath, hm, pct, stillSrcset, stillUrl } from '../lib/format.mjs';
@@ -19,7 +20,7 @@ const lead = reel[0];
 const spots = Object.entries(index.chars).slice(0, 14).map(([char, code]) => ({ char, code, own: ownName(code), name: langName(code) }));
 const focus = byTitle('The Godfather Part II');
 // the wall's caption: its headline numbers as text, for readers and crawlers that don't run the canvas (DECISIONS.md)
-const noneCount = films.filter((f) => f.share === 0).length;
+const noneCount = films.filter((f) => !hasOtherLanguage(f)).length;
 const DESCRIPTION = 'Which language is spoken, minute by minute, in every Best Picture nominee from 1970 to 2025, heard from the audio: each film a strip, one block per minute.';
 ---
 

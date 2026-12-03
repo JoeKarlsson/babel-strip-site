@@ -26,6 +26,11 @@ const topByDecade = (g) => DECADES.map((d) => {
 	const top = g.films.filter((f) => decadeOf(f.year) === d).reduce((best, f) => (otherOf(f) > (best ? otherOf(best) : 0) ? f : best), null);
 	return top && [top.title, top.year, Math.round(otherOf(top) / 60)];
 });
+// the highest-ranked genre whose biggest film holds over half its minutes not in English: a small genre swings on one film
+const swing = [...genres].sort((a, b) => b.share - a.share).slice(0, 3).map((g) => {
+	const top = g.films.reduce((best, f) => (otherOf(f) > otherOf(best) ? f : best));
+	return { name: g.name, top, part: otherOf(top) / g.films.reduce((sum, f) => sum + otherOf(f), 0) };
+}).find((g) => g.part > 0.5);
 const n = { ...numbersOf(films, windowsOf, trust), genres: genres.map((g) => ({ ...chartGroup(g), films: undefined, byDecade: decadeSplit(g), topByDecade: topByDecade(g), path: genrePath(g.slug) })), directors: [...directors].sort((a, b) => b.share - a.share).map((d) => ({ ...chartGroup(d), path: directorPath(d.slug) })) };
 // a language with its own page opens it from the charts, as a genre's bar opens the genre's
 for (const l of n.languages) { const page = languageOf(l.code); if (page) l.path = languagePath(page.slug); }
@@ -36,9 +41,11 @@ const topDecade = n.decades.reduce((best, d) => d.bands[2] / d.n > best.bands[2]
 // languages heard for a minute or more in each decade; 'by ear' is unnamed talk, not a language
 const decadeLanguages = n.decades.map((d, i) => n.languages.filter((l) => l.code !== 'other:by-ear' && l.decades[i] >= 1).length);
 // a mark's hover text as numbers.js's tips take it: HTML, with the name escaped (Astro escapes the attribute itself)
-const heardFor = (sec) => sec >= 60 ? `heard for ${Math.round(sec / 60)} min` : sec > 0 ? `heard for ${sec} seconds` : 'never heard';
+const heardFor = (sec) => sec >= 60 ? `heard for ${Math.round(sec / 60)} min` : sec > 0 ? `heard for ${sec} seconds` : 'not detected in the speech';
 const filmTip = ([name, sec]) => `<b>${escapeHtml(name)}</b>${heardFor(sec).replace(/^./, (c) => c.toUpperCase())}`;
 const heardKind = (sec) => sec >= 60 ? 'heard' : sec > 0 ? 'brief' : 'never';
+const trustTotal = n.trust.reduce((sum, a) => ({ clear: sum.clear + a.clear, otherHeard: sum.otherHeard + a.otherHeard, otherCaught: sum.otherCaught + a.otherCaught }), { clear: 0, otherHeard: 0, otherCaught: 0 });
+const twoFilmDecades = n.trust.filter((a) => a.films <= 2).length;
 const byId = new Map(films.map((f) => [f.id, f]));
 const description = `All ${t.films} Best Picture nominees from 1970 to 2025, charted: ${Math.round(t.otherHours)} of ${Math.round(t.hours)} hours of talk aren't in English, by year, ceremony, language, genre and director.`;
 ---
@@ -71,7 +78,7 @@ const description = `All ${t.films} Best Picture nominees from 1970 to 2025, cha
 		</div></section>
 
 	<section class="box"><h2>Nominees mostly not in English</h2><div class="body">
-		<p class="say" id="c-cer-say">{n.ceremonies.reduce((s, c) => s + c.foreign.length, 0)} Best Picture nominees were mostly in another language.</p>
+		<p class="say" id="c-cer-say">{n.ceremonies.reduce((s, c) => s + c.foreign.length, 0)} Best Picture nominees were mostly in another language. From 2010 the Academy nominated up to ten films a year, not five, so later ceremonies had more chances.</p>
 		<div class="chart" id="c-cer" aria-describedby="c-cer-say" role="img" aria-label="The Best Picture nominees mostly in another language, each at its ceremony from 1971 to 2026, over the number of films each ceremony nominated."></div>
 		<div class="chart" id="c-intl" role="img" aria-label={`The Academy's international share of members: ${n.academy.international.map(([y, v]) => `${Math.round(v * 100)}% in ${y}`).join(', ')}.`}></div>
 		<p class="src">Academy membership: <a href="https://www.screendaily.com/news/why-the-academy-has-increased-its-international-membership-to-20-in-2019/5140952.article">Screen Daily</a> and <a href="https://ny1.com/nyc/all-boroughs/ap-top-news/2026/06/24/film-academy-invites-529-new-members-including-jenna-ortega-the-safdie-brothers-and-jacob-elordi">AP</a>.</p>
@@ -79,17 +86,17 @@ const description = `All ${t.films} Best Picture nominees from 1970 to 2025, cha
 		</div></section>
 
 	<section class="box"><h2>The languages</h2><div class="body">
-		<p class="say" id="c-lang-say">Minutes heard across all {t.films} films, by decade.</p>
+		<p class="say" id="c-lang-say">Minutes of speech in each language across all {t.films} films, by decade (music and silence left out).</p>
 		<div class="chart" id="c-lang" aria-describedby="c-lang-say" role="img" aria-label={`Minutes heard per language: ${n.languages.slice(0, 5).map((l) => `${l.name} ${Math.round(l.total)}`).join(', ')}, and more.`}></div>
 		<div class="legend">{DECADE_KEY.map(([colour, decade]) => <span><i class={colour}></i>{decade}</span>)}<span>By ear: another language, not named</span></div>
 		<div class="data sr-only" data-for="c-lang"></div>
 		</div></section>
 
 	<section class="box"><h2>Page vs screen</h2><div class="body">
-		<p class="say" id="c-page-say">In {scriptsMore} of {n.scripts.length} English-language films with a minute or more of another language, you hear more of it than the script marks.</p>
+		<p class="say" id="c-page-say">In {scriptsMore} of {n.scripts.length} English-language films with a minute or more of another language, you hear more of it than the script marks line by line.</p>
 		<div class="legend legend-top"><span><i class="dot open"></i>What the script marks as another language</span><span><i class="dot"></i>What you hear in the film, its dot coloured by release year:</span><span><i class="dot bg-e1"></i>1970–1989</span><span><i class="dot bg-e2"></i>1990–2009</span><span><i class="dot bg-e3"></i>2010–2025</span></div>
 		<div class="chart" id="c-page" aria-describedby="c-page-say" role="img" aria-label={`Each of ${n.scripts.length} films: the share of its dialogue the script marks as another language, against the share you hear in the film.`}></div>
-		<p class="src">Scripts lined up with each film's subtitles; the film measured from its audio. Films made in another language are left out: their scripts are written in English translation.</p>
+		<p class="src">The script's share counts only lines the screenplay marks, like "(in Italian)". Scripts often write a scene in another language in English, with a single note, which this misses. Scripts lined up with each film's subtitles; the film measured from its audio. Films made in another language are left out: their scripts are written in English translation.</p>
 		<div class="data sr-only" data-for="c-page"></div>
 	</div></section>
 
@@ -112,14 +119,14 @@ const description = `All ${t.films} Best Picture nominees from 1970 to 2025, cha
 		<div class="chart" id="c-dec" aria-describedby="c-dec-say" role="img" aria-label={`Nominees by how much of their talk isn't in English, per decade: ${n.decades.toReversed().map((d) => `${d.d}, ${d.bands.map((k, i) => `${Math.round(k / d.n * 100)}% ${BANDS[i]}`).join(', ')}`).join('; ')}.`}></div>
 		<div class="data sr-only" data-for="c-dec"></div>
 		<h3 class="subhead">The languages each decade heard</h3>
-		<p class="say" id="c-declang-say">Languages heard for a minute or more: {decadeLanguages.map((k, i) => `${k} in ${i === 5 ? '' : 'the '}${DECADES[i]}`).join(', ')}.</p>
+		<p class="say" id="c-declang-say">Languages heard for a minute or more: {decadeLanguages.map((k, i) => `${k} in ${i === 5 ? '' : 'the '}${DECADES[i]}`).join(', ')}. Later decades nominated more films ({n.decades.map((d) => d.n).join(', ')}), and 2020–25 is six years.</p>
 		<div class="legend legend-top"><span><i class="bg-e3 faint"></i>A minute</span><span><i class="bg-e3 light"></i>About 10 minutes</span><span><i class="bg-e3"></i>100 minutes or more, each in its era's colour</span></div>
 		<div class="chart" id="c-declang" aria-describedby="c-declang-say" role="img" aria-label="A square for each language in each decade it's heard for a minute or more; bigger means more minutes."></div>
 	</div></section>
 
 	<div class="grid2">
 		<section class="box"><h2>By genre</h2><div class="body">
-			<p class="say" id="c-genre-say">Share of each genre's talk not in English. A film counts in each of its genres.</p>
+			<p class="say" id="c-genre-say">Share of each genre's talk not in English, with its number of films. A film counts in each of its genres.{swing && ` Small genres swing on one film: ${swing.name} is mostly ${swing.top.title}.`}</p>
 			<div class="legend legend-top"><span>Each bar split by the decade its minutes come from:</span>{DECADE_KEY.map(([colour, decade]) => <span><i class={colour}></i>{decade}</span>)}</div>
 			<div class="chart" id="c-genre" aria-describedby="c-genre-say" role="img" aria-label={`Share of talk not in English by genre, from ${n.genres[0].name} (${pct(n.genres[0].share)}) down.`}></div>
 			<div class="data sr-only" data-for="c-genre"></div>
@@ -140,20 +147,21 @@ const description = `All ${t.films} Best Picture nominees from 1970 to 2025, cha
 	</ul></div></section>
 
 	<section class="box"><h2>IMDb's languages vs what you hear</h2><div class="body">
-		<p class="say">IMDb lists languages you barely hear, or never do.</p>
-		<div class="legend legend-top"><span class="lang heard">A minute or more</span><span class="lang brief">Seconds</span><span class="lang never">Never</span></div>
+		<p class="say">IMDb lists languages you barely hear, or that never turn up in the speech.</p>
+		<div class="legend legend-top"><span class="lang heard">A minute or more</span><span class="lang brief">Seconds</span><span class="lang never">Not detected in the speech</span></div>
 		{n.imdbExamples.map((f) => (
 			<div class="irow"><a href={filmPath(f.slug)}>{f.t} ({f.y})</a><div class="chips">{f.listed.map((l) => <span class={`lang ${heardKind(l[1])}`} data-tip={filmTip(l)}>{l[0]}</span>)}</div></div>
 		))}
+		<p class="src">A listed language can go undetected when it sounds like one that was heard (Sicilian like Italian), when it's only sung, when it appears only in writing, or when it's signed.</p>
 		<p class="say" id="c-imdb-say">Every language IMDb lists for the {t.films} films, one square each:</p>
-		<div class="waffle" id="c-imdb" aria-describedby="c-imdb-say" role="img" aria-label={`${n.listed.length} languages IMDb lists: ${n.listed.filter((l) => l.sec >= 60).length} heard for a minute or more, ${n.listed.filter((l) => l.sec > 0 && l.sec < 60).length} for seconds, ${n.listed.filter((l) => l.sec === 0).length} never.`}>
+		<div class="waffle" id="c-imdb" aria-describedby="c-imdb-say" role="img" aria-label={`${n.listed.length} languages IMDb lists: ${n.listed.filter((l) => l.sec >= 60).length} heard for a minute or more, ${n.listed.filter((l) => l.sec > 0 && l.sec < 60).length} for seconds, ${n.listed.filter((l) => l.sec === 0).length} not detected in the speech.`}>
 		</div>
 		<p class="src">Languages listed: each film's IMDb page. Heard: measured from each film's audio.</p>
 		<div class="data sr-only" data-for="c-imdb"></div>
 		</div></section>
 
 	<section class="box"><h2>How far to trust these</h2><div class="body">
-		<p class="say">I listened to random clips from each decade. The bar is how often the measurement agreed with my ear.</p>
+		<p class="say">I listened to random clips from each decade. The bar is how often the measurement agreed with my ear on English or not. {trustTotal.otherHeard} of the {trustTotal.clear} clips were in another language by ear, and the measurement caught {trustTotal.otherCaught} of them. {twoFilmDecades > 1 && `${twoFilmDecades} decades rest on clips from two films or fewer.`}</p>
 		<div class="legend legend-top"><span>Agreed with my ear, in each decade's colour:</span>{DECADE_KEY.map(([colour, decade]) => <span><i class={colour}></i>{decade}</span>)}<span><i class="bg-white"></i>Disagreed</span></div>
 		<div class="chart" id="c-trust" role="img" aria-label={`Agreement with hand labels by decade: ${n.trust.toReversed().map((a) => `${a.decade} ${a.agree} of ${a.clear}`).join(', ')}.`}></div>
 		<p class="src"><a href="/how-it-works/">How it works</a></p>

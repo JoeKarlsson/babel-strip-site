@@ -4,6 +4,7 @@ import WHISPER from '../data/whisper-languages.json' with { type: 'json' };
 import { NOT_LANGUAGES } from './data.mjs';
 import { langName } from './languages.mjs';
 import { DECADES, decadeOf } from './format.mjs';
+import { hasOtherLanguage } from './film.mjs';
 
 // IMDb's language names to codes the way the paper's H4 does (babel-strip-data scripts/sanity.py language_codes):
 // Whisper's names (whisper-languages.json, from transformers 5.24.1), plus IMDb's spellings where Whisper's differ.
@@ -118,7 +119,7 @@ export function numbersOf(films, windowsOf, trust) {
 	const allForeign = most(films, (f) => f.share);
 
 	return {
-		totals: { films: films.length, hours: films.reduce((s, f) => s + f.speech, 0) / 3600, otherHours: films.reduce((s, f) => s + otherSeconds(f), 0) / 3600, none: films.filter((f) => f.share === 0).length },
+		totals: { films: films.length, hours: films.reduce((s, f) => s + f.speech, 0) / 3600, otherHours: films.reduce((s, f) => s + otherSeconds(f), 0) / 3600, none: films.filter((f) => !hasOtherLanguage(f)).length },
 		// g: the film's first IMDb genre, w: whether it won, for the views the dots move between
 		dots: films.map((f) => ({ id: f.id, t: f.title, y: f.year, s: f.share, slug: f.slug, g: f.genres[0], w: f.won })),
 		// each ceremony's nominee count, and its nominees mostly not in English
@@ -126,7 +127,7 @@ export function numbersOf(films, windowsOf, trust) {
 			foreign: fs.filter((f) => f.share > 0.5).sort((a, b) => b.share - a.share).map((f) => ({ id: f.id, backdrop: f.backdrop, t: f.title, s: f.share, won: f.won, slug: f.slug })) })),
 		academy: { international: ACADEMY_INTERNATIONAL, rules: NOMINEE_RULES, recruiting: RECRUITING_FROM },
 		listed,
-		// the four films with the most IMDb languages you never hear (more languages listed breaks a tie): IMDb's list against what you hear
+		// the four films with the most IMDb languages not detected in the speech (more languages listed breaks a tie): IMDb's list against what you hear
 		imdbExamples: [...films].sort((a, b) => unheard(b).length - unheard(a).length || imdbCodes(b.imdbLanguages).length - imdbCodes(a.imdbLanguages).length).slice(0, 4).map((f) => {
 			const heard = Object.fromEntries(f.languages), codes = imdbCodes(f.imdbLanguages).filter((c) => c !== 'en');
 			return { t: f.title, y: f.year, slug: f.slug, listed: codes.map((c) => [langName(c), heard[c] ?? 0]) };
@@ -142,13 +143,13 @@ export function numbersOf(films, windowsOf, trust) {
 			return { d, n: g.length, bands: [g.filter((f) => f.share < 0.01).length, g.filter((f) => f.share >= 0.01 && f.share <= 0.1).length, g.filter((f) => f.share > 0.1).length] };
 		}),
 		languages: [...byLanguage.values()].sort((a, b) => b.total - a.total),
-		minutes: films.map((f) => ({ t: f.title, y: f.year, min: otherSeconds(f) / 60, slug: f.slug })).filter((f) => f.min > 0).sort((a, b) => b.min - a.min),
+		minutes: films.filter(hasOtherLanguage).map((f) => ({ t: f.title, y: f.year, min: otherSeconds(f) / 60, slug: f.slug })).sort((a, b) => b.min - a.min),
 		records: [
 			card(manyLanguages.f, manyLanguages.languages.length, 'languages', 'heard for a minute or more', manyLanguages.languages.map(([c]) => langName(c)).join(', ')),
 			card(switching.f, switching.switches, 'switches', 'between English and another language'),
-			card(longRun.f, longRun.longest, 'minutes', 'in a row not in English, in a mostly English film'),
+			card(longRun.f, longRun.longest, 'talking minutes', 'in a row not in English, in a mostly English film'),
 			card(mostMinutes, Math.round(otherSeconds(mostMinutes) / 60), 'minutes', 'not in English, the most in a mostly English film', langName(mostMinutes.languages[0][0])),
-			card(listedNotHeard, unheard(listedNotHeard).length, 'languages', 'listed on IMDb and never heard', unheard(listedNotHeard).map(langName).join(', ')),
+			card(listedNotHeard, unheard(listedNotHeard).length, 'languages', 'listed on IMDb and not detected in the speech', unheard(listedNotHeard).map(langName).join(', ')),
 			card(allForeign, `${Math.round(allForeign.share * 100)}%`, '', 'not in English'),
 		],
 	};

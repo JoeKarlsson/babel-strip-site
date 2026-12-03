@@ -97,7 +97,8 @@ const charts = {
 			b += `<text class="lab" x="${L - 14}" y="${y + 5}" text-anchor="end"${tip}>${esc(name)}</text>`;
 			b += `<line x1="${x(f.p)}" x2="${x(f.m)}" y1="${y}" y2="${y}" stroke="${INK}" stroke-width="2"/>`;
 			b += `<circle cx="${x(f.p)}" cy="${y}" r="7" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"${tip}/><circle cx="${x(f.m)}" cy="${y}" r="8" fill="${ERA[eraOf(f.y)]}" stroke="${INK}" stroke-width="2.5"${tip}/>`;
-			b += tick(x(Math.max(f.m, f.p)) + 14, y + 5, pct(f.m));
+			// the value goes beside the film's dot: right of it, or left when the script marks more and there's room
+				b += f.m >= f.p ? tick(x(f.m) + 14, y + 5, pct(f.m)) : x(f.m) - L > 50 ? tick(x(f.m) - 14, y + 5, pct(f.m), 'end') : tick(x(f.p) + 14, y + 5, `heard ${pct(f.m)}`);
 		});
 		return svg(W, H, b);
 	},
@@ -112,7 +113,8 @@ const charts = {
 			d.bands.forEach((k, band) => {
 				const w = k / d.n * (R - L);
 				b += `<rect x="${at}" y="${y}" width="${w}" height="${bh}" fill="${fills[band]}" stroke="${INK}" stroke-width="2.5"${mark(d.d, [`${k} of ${d.n} films ${['under 1% not in English', '1 to 10% not in English', 'over 10% not in English'][band]}`])}/>`;
-				if (w > 40) b += `<text class="lab" x="${at + w / 2}" y="${y + bh / 2 + 6}" text-anchor="middle" pointer-events="none">${Math.round(k / d.n * 100)}%</text>`;
+				// a phone's narrower bands take the smaller tick type, so most keep their share
+				if (w > (phone ? 34 : 40)) b += `<text class="${phone ? 'tick' : 'lab'}" x="${at + w / 2}" y="${y + bh / 2 + 5}" text-anchor="middle" pointer-events="none">${Math.round(k / d.n * 100)}%</text>`;
 				at += w;
 			});
 			b += tick(R + 10, y + bh / 2 + 5, `${d.n} films`);
@@ -125,8 +127,8 @@ const charts = {
 			.sort((a, z) => a.decades.findIndex((m) => m >= 1) - z.decades.findIndex((m) => m >= 1) || z.total - a.total);
 		// one size of square, shaded from a quarter of its era's colour (a minute) to full (the most minutes) on a log scale,
 		// since the minutes run from 1 to over 100
-		const phone = W < 560, L = phone ? 100 : 130, cw = (W - L) / DECADES.length, rh = 24, top = 30, max = Math.max(...rows.flatMap((l) => l.decades)), s = 16;
-		let b = DECADES.map((d, i) => `<text class="lab" x="${L + cw * (i + 0.5)}" y="18" text-anchor="middle">${phone ? `’${d.slice(2, 4)}${i === 5 ? '–25' : 's'}` : d}</text>`).join('');
+		const phone = W < 560, L = phone ? 100 : 130, cw = (W - L) / DECADES.length, rh = 24, top = 44, max = Math.max(...rows.flatMap((l) => l.decades)), s = 16;
+		let b = DECADES.map((d, i) => `<text class="lab" x="${L + cw * (i + 0.5)}" y="16" text-anchor="middle">${phone ? `’${d.slice(2, 4)}s` : d}</text>${tick(L + cw * (i + 0.5), 32, phone ? D.decades[i].n : `${D.decades[i].n} films`, 'middle')}`).join('');
 		rows.forEach((l, r) => {
 			const y = top + r * rh + rh / 2;
 			b += `<text class="lab" x="${L - 10}" y="${y + 5}" text-anchor="end"${mark(l.name, [`Heard for ${mins(l.total)} in all`], null, l.path)}>${esc(l.name)}</text>${grid(L, W, y, y)}`;
@@ -173,13 +175,18 @@ const charts = {
 		const topShare = films.slice(0, tenth).reduce((s, f) => s + f.min, 0) / total;
 		document.getElementById('conc-say').textContent = `The top ${tenth} films hold ${Math.round(topShare * 100)}% of the ${Math.round(total / 60)} hours not in English.`;
 		const H = 150, T = 34;
-		let at = 0, b = '';
+		let at = 0, b = '', names = '';
 		films.forEach((f, i) => {
 			const w = f.min / total * W;
 			b += `<rect x="${at}" y="${T}" width="${Math.max(w - (w > 3 ? 2 : 0), 0.6)}" height="56" fill="${DECADE_COLOURS[DECADES.indexOf(decadeOf(f.y))]}"${mark(`${f.t} (${f.y})`, [`${mins(f.min)} not in English`], f.slug)}/>`;
-			if (i < 3) b += `<line x1="${at + 1}" x2="${at + 1}" y1="${T + 56}" y2="${T + 66 + i * 16}" stroke="${INK}" stroke-width="2"/><text class="lab" x="${at + 5}" y="${T + 70 + i * 16}" paint-order="stroke" stroke="${PAPER}" stroke-width="4">${esc(f.t)}</text>`;
+			// every leader line goes down before any name, so a name's paper halo covers the lines it crosses
+			if (i < 3) {
+				b += `<line x1="${at + 1}" x2="${at + 1}" y1="${T + 56}" y2="${T + 66 + i * 16}" stroke="${INK}" stroke-width="2"/>`;
+				names += `<text class="lab" x="${at + 5}" y="${T + 70 + i * 16}" paint-order="stroke" stroke="${PAPER}" stroke-width="4">${esc(f.t)}</text>`;
+			}
 			at += w;
 		});
+		b += names;
 		const edge = topShare * W - 2;
 		b += `<line x1="0" x2="${edge}" y1="18" y2="18" stroke="${INK}" stroke-width="3"/><line x1="${edge}" x2="${edge}" y1="12" y2="${T - 4}" stroke="${INK}" stroke-width="3"/><text class="lab" x="0" y="12">Top ${tenth} films</text>`;
 		// the rest's count only where it clears the bracket's end; on a phone the top films take nearly the whole width
@@ -187,7 +194,7 @@ const charts = {
 		return svg(W, H, b);
 	},
 	'c-genre'(W) {
-		const L = 110, rh = 20, max = D.genres[0].share;
+		const L = 140, rh = 20, max = D.genres[0].share;
 		return svg(W, D.genres.length * (rh + 6), D.genres.map((g, i) => {
 			const yy = i * (rh + 6), w = g.share / max * (W - L - 60);
 			const tip = mark(g.name, [`${g.n} films`, `${pct(g.share)} not in English`, `${g.oneMinute} with a minute or more`], null, g.path);
@@ -198,13 +205,13 @@ const charts = {
 				if (piece > 0) bar += `<rect x="${at}" y="${yy}" width="${piece}" height="${rh}" fill="${DECADE_COLOURS[d]}" stroke="${INK}" stroke-width="1.5"${mark(`${g.name}, ${DECADES[d]}`, [`${s / g.share < 0.005 ? 'Under 1%' : `${Math.round(s / g.share * 100)}%`} of its minutes not in English`, `Biggest: ${g.topByDecade[d][0]} (${g.topByDecade[d][1]}), ${mins(g.topByDecade[d][2])}`, `${pct(g.share)} of the genre's talk in all`], null, g.path)}/>`;
 				at += piece;
 			});
-			return `<text class="lab" x="0" y="${yy + 15}"${tip}>${esc(g.name)}</text>${bar || `<rect x="${L}" y="${yy}" width="2" height="${rh}" fill="${INK}"${tip}/>`}${tick(L + w + 6, yy + 15, pct(g.share))}`;
+			return `<text class="lab" x="0" y="${yy + 15}"${tip}>${esc(g.name)} <tspan class="tick">(${g.n})</tspan></text>${bar || `<rect x="${L}" y="${yy}" width="2" height="${rh}" fill="${INK}"${tip}/>`}${tick(L + w + 6, yy + 15, pct(g.share))}`;
 		}).join(''));
 	},
 	'c-dir'(W) {
 		const L = W < 500 ? 130 : 180, rh = 22, x = (s) => L + sq(s) * (W - L - 10), H = D.directors.length * rh + 44, keep = L < 180 ? 15 : 24;
 		let b = SHARE_TICKS.filter((s) => W >= 500 || ![0.01, 0.05, ...(W < 300 ? [0.25, 0.5] : [])].includes(s)).map((s) => grid(x(s), x(s), 0, H - 42) + tick(x(s), H - 26, label(s), s === 1 ? 'end' : 'middle')).join('');
-		b += `<text class="axis-title" x="${W - 10}" y="${H - 4}" text-anchor="end">${W < 300 ? 'Not in English →' : "Share of the film's talk not in English →"}</text>`;
+		b += `<text class="axis-title" x="${W - 10}" y="${H - 4}" text-anchor="end">${W < 300 ? 'Not in English →' : W < 500 ? 'Not in English, stretched near 0% →' : "Share of the film's talk not in English, stretched near 0% →"}</text>`;
 		D.directors.forEach((d, i) => {
 			const yy = i * rh + 11, name = shortName(d.name, keep);
 			b += `<text x="0" y="${yy + 5}" class="lab"${mark(d.name, [`${d.n} nominees`, `${pct(d.share)} not in English`], null, d.path)}>${esc(name)}</text>${grid(L, W - 10, yy, yy)}`;
@@ -213,13 +220,13 @@ const charts = {
 		return svg(W, H, b);
 	},
 	'c-trust'(W) {
-		const L = 80, rh = 26, x = (v) => L + v * (W - L - (W < 500 ? 110 : 140));
+		const L = 80, rh = 26, x = (v) => L + v * (W - L - (W < 500 ? 150 : 210));
 		let b = '';
 		D.trust.forEach((a, i) => {
 			const yy = (D.trust.length - 1 - i) * (rh + 8), p = a.agree / a.clear; // newest decade on top
 			b += `<text class="lab" x="0" y="${yy + 18}">${a.decade.replace(/-\d\d(\d\d)$/, '–$1')}</text><rect x="${L}" y="${yy}" width="${x(1) - L}" height="${rh}" fill="${PAPER}" stroke="${INK}" stroke-width="2"/>`;
 			b += `<rect x="${L}" y="${yy}" width="${x(p) - L}" height="${rh}" fill="${DECADE_COLOURS[i]}" stroke="${INK}" stroke-width="2"${mark(a.decade, [`${a.agree} of ${a.clear} clips agree, from ${a.films} films`, `Median talk left unsure: ${pct(a.uncertain)}`])}/>`;
-			b += tick(x(1) + 8, yy + 18, `${a.agree} of ${a.clear} (${Math.round(p * 100)}%)`);
+			b += tick(x(1) + 8, yy + 18, W < 500 ? `${a.agree} of ${a.clear}, ${a.films} films` : `${a.agree} of ${a.clear} clips (${Math.round(p * 100)}%), ${a.films} films`);
 		});
 		return svg(W, D.trust.length * (rh + 8), b);
 	},
@@ -232,7 +239,7 @@ const num = (v) => `<td class="n">${v}</td>`;
 const tables = {
 	'c-year': () => [['Film', 'Not in English'], [...D.dots].sort((a, b) => b.y - a.y || a.t.localeCompare(b.t)).map((d) => [film(d.t, d.y, d.slug), num(pct(d.s))])],
 	'c-cer': () => [['Ceremony', 'Nominees', 'Mostly not in English'], D.ceremonies.filter((c) => c.foreign.length).map((c) => [c.c, num(c.n), c.foreign.map((f) => `${film(f.t, c.c - 1, f.slug)}, ${pct(f.s)}${f.won ? ', won' : ''}`).join('; ')])],
-	'c-imdb': () => [['Film', 'Language IMDb lists', 'Heard'], D.listed.toSorted((a, b) => b.sec - a.sec).map((l) => [film(D.dots[l.i].t, D.dots[l.i].y, D.dots[l.i].slug), esc(l.lang), num(l.sec ? mins(l.sec / 60) : 'never')])],
+	'c-imdb': () => [['Film', 'Language IMDb lists', 'Heard'], D.listed.toSorted((a, b) => b.sec - a.sec).map((l) => [film(D.dots[l.i].t, D.dots[l.i].y, D.dots[l.i].slug), esc(l.lang), num(l.sec ? mins(l.sec / 60) : 'not detected')])],
 	'c-page': () => [['Film', 'In the script', 'In the film'], D.scripts.map((f) => [film(f.t, f.y, f.slug), num(pct(f.p)), num(pct(f.m))])],
 	'c-dec': () => [['Decade', 'Films', 'Under 1%', '1 to 10%', 'Over 10%'], D.decades.toReversed().map((d) => [d.d, num(d.n), ...d.bands.map((k) => num(`${k} (${Math.round(k / d.n * 100)}%)`))])],
 	'c-pos': () => [['Part of the film', 'Share of its non-English talk'], D.position.map((v, i) => [`${i * 5}–${i * 5 + 5}%`, num(pct(v))])],
@@ -259,7 +266,7 @@ addEventListener('pagehide', () => {
 	if (i >= 0) sessionStorage.setItem(SCROLL_KEY, JSON.stringify({ i, top: boxes[i].getBoundingClientRect().top }));
 });
 // IMDb's languages, one square each, heard ones first; drawn here from the data rather than shipped as 408 elements of HTML
-const heardFor = (sec) => sec >= 60 ? `heard for ${Math.round(sec / 60)} min` : sec > 0 ? `heard for ${sec} seconds` : 'never heard';
+const heardFor = (sec) => sec >= 60 ? `heard for ${Math.round(sec / 60)} min` : sec > 0 ? `heard for ${sec} seconds` : 'not detected in the speech';
 const heardKind = (sec) => sec >= 60 ? 'heard' : sec > 0 ? 'brief' : 'never';
 const KIND_ORDER = { heard: 0, brief: 1, never: 2 };
 document.getElementById('c-imdb').innerHTML = D.listed.toSorted((a, b) => KIND_ORDER[heardKind(a.sec)] - KIND_ORDER[heardKind(b.sec)])

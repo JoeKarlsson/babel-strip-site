@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import Base from '../layouts/Base.astro';
 import '../styles/how.css';
-import { films, jsonForScriptElement } from '../lib/film-index.mjs';
+import { films, jsonForScriptElement, trust } from '../lib/film-index.mjs';
 import { filmPath, pct } from '../lib/format.mjs';
 import { website } from '../lib/structured-data.mjs';
 
@@ -11,6 +11,8 @@ import { website } from '../lib/structured-data.mjs';
 const f = films.find((film) => film.id === 'tt0071562');
 const { windows } = JSON.parse(readFileSync(join(process.cwd(), 'src/data/generated/films', `${f.id}.json`), 'utf8'));
 const walkData = { windows, minutes: f.minutes, duration: f.duration };
+// the hand-checked clips, all decades together
+const checked = trust.agreement.reduce((sum, a) => ({ clear: sum.clear + a.clear, agree: sum.agree + a.agree, otherHeard: sum.otherHeard + a.otherHeard, otherCaught: sum.otherCaught + a.otherCaught }), { clear: 0, agree: 0, otherHeard: 0, otherCaught: 0 });
 const description = "How a minute of film gets its language: find the speech in the audio, have two models name each window, add it up by the minute. Shown on The Godfather Part II.";
 ---
 
@@ -37,7 +39,7 @@ const description = "How a minute of film gets its language: find the speech in 
 					<p>Two models listen to every window on its own: Whisper large-v3 and Qwen2.5-Omni-7B.</p>
 					<p>Zoomed in on four minutes near the start, where the first Italian is heard.</p>
 					<div class="key"><span><i class="bg-white"></i>English</span><span><i class="bg-ink"></i>another language</span><span><i class="hatch"></i>not sure yet</span></div>
-					<p>Where the two disagree or aren't sure, three other models vote. A person also checked samples by ear: 275 of 288 agreed on English or not.</p><canvas aria-hidden="true"></canvas></section>
+					<p>Where the two disagree or aren't sure, three other models vote. A person also checked samples by ear: {checked.agree} of {checked.clear} agreed on English or not. {checked.otherHeard} of those clips were in another language by ear, and the models caught {checked.otherCaught} of them.</p><canvas aria-hidden="true"></canvas></section>
 				<section class="step" data-step="3"><span class="n">4</span><h2>Add them up by the minute</h2>
 					<p>The windows are added up minute by minute. Each minute takes the language spoken most in it.</p>
 					<p>The thin row is every window; the thick row under it is the result, one block per minute.</p><canvas aria-hidden="true"></canvas></section>

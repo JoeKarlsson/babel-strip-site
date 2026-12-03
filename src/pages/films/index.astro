@@ -30,7 +30,7 @@ const description = "All 351 Best Picture nominees from 1970 to 2025, newest fir
 		<div><h3><a href="/directors/">By director</a></h3><ul class="links">{directors.map((d) => <li><a href={directorPath(d.slug)}>{d.name}<small>{d.films.length}</small></a></li>)}</ul></div>
 		<div><h3><a href="/years/">By year</a></h3>
 			<ul class="ygrid">{years.map((y) => <li><a href={yearPath(y.name)}>{y.name}<span class={`yb bg-${eraOf(+y.name)[2]}`}><i class="bg-ink" data-w={(Math.sqrt(y.share) * 100).toFixed(1)}></i></span><span class="sr-only">, {pct(y.share)} not in English</span></a></li>)}</ul>
-			<p class="small">The black bar: how much of the year's talk isn't in English.</p></div>
+			<p class="small">The black bar: how much of the year's talk isn't in English, on a scale stretched near 0%.</p></div>
 	</section>
 	<script>
 		import { setWidths } from '../../scripts/widths.js';
