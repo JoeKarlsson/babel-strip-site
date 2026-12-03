@@ -78,10 +78,15 @@ for (const f of films) {
 	// 2026-12-03): the film's own English subtitle where its track covers that dialogue, with the words as spoken under
 	// it; elsewhere the words as spoken (the run's transcript, enrich.json) with our English (src/data/translations.json)
 	const perMinute = new Map();
+	// a subtitle track's lines spoken in another language, each tagged with that language: never the film's English dialogue
+	const otherLanguageLines = (cues) => cues.flatMap(([a, b, text]) => {
+		const spans = other.map(([c, d, label]) => [overlap(a, b, c, d), label]).filter(([o]) => o > 0).sort((p, q) => q[0] - p[0]);
+		return spans.length && spans[0][0] >= (b - a) / 2 ? [[Math.round(a * 10) / 10, Math.round(b * 10) / 10, spans[0][1], text]] : [];
+	});
 	let track = null;
 	const subDir = join(dir, 'subtitles');
 	if (other.reduce((sum, [a, b]) => sum + b - a, 0) >= MIN_OTHER_SECONDS && existsSync(subDir)) {
-		const tracks = readdirSync(subDir).filter((n) => /eng/.test(n) && n.endsWith('.srt')).map((name) => {
+		const tracks = readdirSync(subDir).filter((n) => /eng/.test(n) && n.endsWith('.srt') && !n.startsWith('web-')).map((name) => {
 			const cues = parseSrt(readFileSync(join(subDir, name), 'utf8')).filter(([, , text]) => !soundOnly(text));
 			const coverage = other.filter(([a, b]) => cues.some(([c, d]) => overlap(a, b, c, d) > 0)).length / other.length;
 			return { name, cues, coverage };
@@ -89,11 +94,7 @@ for (const f of films) {
 		const best = tracks[0];
 		if (best?.coverage >= MIN_COVERAGE) {
 			track = best.name;
-			// only the lines spoken in another language, each tagged with that language: never the film's English dialogue
-			const lines = best.cues.flatMap(([a, b, text]) => {
-				const spans = other.map(([c, d, label]) => [overlap(a, b, c, d), label]).filter(([o]) => o > 0).sort((p, q) => q[0] - p[0]);
-				return spans.length && spans[0][0] >= (b - a) / 2 ? [[Math.round(a * 10) / 10, Math.round(b * 10) / 10, spans[0][1], text]] : [];
-			});
+			const lines = otherLanguageLines(best.cues);
 			// what was said in the film's own language during each kept line, transcribed from just that span on the GPU
 			// server (originals.json, beside the film's audio); a line Whisper filled with a stock phrase is left out
 			const originalsFile = join(dir, 'originals.json');
@@ -117,6 +118,17 @@ for (const f of films) {
 		if (translations[original] === null) continue;
 		if (translations[original] === undefined) untranslated.set(original, code);
 		perMinute.set(m, Object.assign([Math.round(a * 10) / 10, Math.round(b * 10) / 10, code, translations[original] ?? '', original], { fromTranscript: true }));
+	}
+	// the minutes still without a line: English from a subtitle file downloaded for this copy (web-eng-<n>.srt, from the
+	// measuring repo's scripts/fetch_subtitles.py), shown without the original, which it doesn't have
+	for (const name of existsSync(subDir) ? readdirSync(subDir).filter((n) => n.startsWith('web-eng-')) : []) {
+		const cues = parseSrt(readFileSync(join(subDir, name), 'utf8')).filter(([, , text]) => !soundOnly(text));
+		for (const line of otherLanguageLines(cues)) {
+			// a language heard for a few seconds is more likely misheard English, whose "translation" is the English itself
+			if (other.filter(([, , label]) => label === line[2]).reduce((sum, [a, b]) => sum + b - a, 0) < MIN_OTHER_SECONDS) continue;
+			const m = Math.floor(line[0] / 60), kept = perMinute.get(m);
+			if (!kept || (kept.fromWeb && words(kept[3]) < 3 && words(line[3]) >= 3)) perMinute.set(m, Object.assign(line, { fromWeb: true }));
+		}
 	}
 	const kept = [...perMinute.values()].sort((p, q) => p[0] - q[0]).map((line) => [...line]);
 	if (kept.length) {
