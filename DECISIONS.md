@@ -2,6 +2,12 @@
 
 Joe's verdicts on the site's design, newest first. Each one stands until he changes it.
 
+## 2026-12-02: the site bar sits on one line; group cards keep their timeline strips
+
+- Of the site bar with logo 4 at a mid width (his browser at 180%): "The header looks terrible." The search had dropped onto a row of its own. It now shrinks to stay on the logo's row, and the logo's strip, the current page's underline and the search's rule share one bottom line.
+- Offered the timeline strips back in place of sorted bars on the grouped share cards (numbers, years, directors, genres, and any director or genre over 12 films): "Do that." Each row is a group's films end to end, oldest first, with names in their own column.
+- The film page with the moving nominees chart: "the page looks pretty good."
+
 ## 2026-12-02: the star and palm say what they are
 
 A friend couldn't tell what the star and palm icons meant. Of a key under the intro (option A) or a short label in each icon's chip (option B), Joe picked B. The list, the film cards and the home page's year view now show "Best Picture" and "Cannes" chips; the full prize stays in the tooltip, and the film page keeps its long labels.

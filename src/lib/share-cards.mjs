@@ -42,10 +42,8 @@ function groupRows(group) {
 	}));
 }
 
-// Rows of named groups, each all its films' minutes sorted (English, another language, no one talking), so a row reads as
-// one bar to compare with the next; end to end, a group's films made a barcode too busy to read
-const MINUTE_ORDER = (code) => code === 'en' ? 0 : code == null ? 2 : 1;
-const groupedRows = (groups) => groups.map((g) => ({ minutes: g.films.flatMap((f) => f.minutes).sort((a, b) => MINUTE_ORDER(a) - MINUTE_ORDER(b)), name: g.name }));
+// Rows of named groups, each its films' strips end to end, oldest first
+const groupedRows = (groups) => groups.map((g) => ({ minutes: [...g.films].sort((a, b) => a.year - b.year).flatMap((f) => f.minutes), name: g.name }));
 // A list of films as groups by decade, leaving out decades with none
 const decadesOf = (list) => ['197', '198', '199', '200', '201', '202']
 	.map((d, i) => ({ name: i === 5 ? '2020–25' : `${1970 + i * 10}s`, films: list.filter((f) => String(f.year).startsWith(d)) })).filter((g) => g.films.length);
