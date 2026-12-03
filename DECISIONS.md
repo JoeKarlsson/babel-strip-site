@@ -101,3 +101,8 @@ Of six header directions (letterbox film frame, a wordmark built from the 351 st
 
 - Joe: "I want them social share cards for every page. I want them to be unique and say what they are, but still like have this type branding." Today only film pages (a bare still) and Numbers have their own; every other page shares the home screenshot.
 - Ten logo ideas and ten share-card systems are mocked up in `.mockups/brand/index.html` for his pick.
+
+## 2026-12-02: logo round 1: riff on A, B and C; share cards: one tinted still, one strip, the era colour
+
+- Logos (`.mockups/brand/index.html`): Joe likes A (underline strip), B (subtitle brackets) and C (three eras) most. A "works great", but its strip runs longer than the name, which he doesn't like. He likes B's bracketed name, and C and B as favicons. Next: seven riffs on those three.
+- Share cards: he likes card 2's era colours with the strip in them, and wants one picture on the card, stylized in the page's colour. One strip, easy to read: card 6 (wall slice), the one recommended, had so many lines behind it that it was "confusing to tell what's happening", and several others had too many strips.
