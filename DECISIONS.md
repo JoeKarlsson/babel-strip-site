@@ -2,6 +2,13 @@
 
 Joe's verdicts on the site's design, newest first. Each one stands until he changes it.
 
+## 2026-12-02: numbers page round 4: the genre and director charts link out; page vs screen, by decade and IMDb get redone
+
+- On the numbers page, clicking a genre or a director should open that genre's or director's page ("if you click on a genre, can it take you to that genre page? Same with the director list"). Done: the genre bars and director names link.
+- Page vs screen's scatter: "this thing looks confusing to me. I don't like it." It goes back to the script chart he approved for Nightingale on 2026-11-30 (one named row per English-language film, open circle for the script, a dot for the film), in the site's colours.
+- By decade "is just a shitty table" and "weird". Joe wants to see whether recent decades have more languages, and suggested putting each decade's colour where the numbers were. Mockups A to C in `.mockups/numbers/round4.html`.
+- IMDb's languages vs what you hear: no table, and no numbers. "We have a table within a table, which visually looks terrible." Mockups A and B in the same file.
+
 ## 2026-12-02: the site bar sits on one line; group cards keep their timeline strips
 
 - Of the site bar with logo 4 at a mid width (his browser at 180%): "The header looks terrible." The search had dropped onto a row of its own. It now shrinks to stay on the logo's row, and the logo's strip, the current page's underline and the search's rule share one bottom line.
