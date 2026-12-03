@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import Base from '../layouts/Base.astro';
 import '../styles/numbers.css';
 import { films, jsonForScriptElement, trust } from '../lib/film-index.mjs';
-import { DECADES, escapeHtml, filmPath, pct, stillSrcset, stillUrl } from '../lib/format.mjs';
+import { DECADES, decadeOf, escapeHtml, filmPath, pct, stillSrcset, stillUrl } from '../lib/format.mjs';
 import { directorPath, directors, genrePath, genres, languageOf, languagePath } from '../lib/groups.mjs';
 import { numbersOf } from '../lib/numbers.mjs';
 import { website } from '../lib/structured-data.mjs';
@@ -13,7 +13,15 @@ const windowsOf = (id) => JSON.parse(readFileSync(join(process.cwd(), 'src/data/
 // genres and directors come grouped as on their own pages; the charts want each film's share and the films with a minute or more
 // (only the director chart draws each film, so a genre drops its film list: the page weighs under Lighthouse's 300 KB budget)
 const chartGroup = (g) => ({ name: g.name, n: g.films.length, share: g.share, oneMinute: g.films.filter((f) => f.languages.reduce((s, [, v]) => s + v, 0) >= 60).length, films: g.films.map((f) => ({ t: f.title, y: f.year, s: f.share, slug: f.slug })) });
-const n = { ...numbersOf(films, windowsOf, trust), genres: genres.map((g) => ({ ...chartGroup(g), films: undefined, path: genrePath(g.slug) })), directors: [...directors].sort((a, b) => b.share - a.share).map((d) => ({ ...chartGroup(d), path: directorPath(d.slug) })) };
+// each decade's minutes not in English over all the genre's talk, so a genre's decades add up to its share (groupShare)
+// the six decade colours of numbers.js's DECADE_COLOURS, for a chart's key
+const DECADE_KEY = DECADES.map((d, i) => [`bg-e${(i >> 1) + 1}${i % 2 ? '' : ' light'}`, d]);
+const otherOf = (f) => f.languages.reduce((sum, [, seconds]) => sum + seconds, 0);
+const decadeSplit = (g) => {
+	const placed = g.films.reduce((sum, f) => sum + f.speech - f.unclear, 0);
+	return DECADES.map((d) => Math.round(g.films.filter((f) => decadeOf(f.year) === d).reduce((sum, f) => sum + otherOf(f), 0) / placed * 1e5) / 1e5);
+};
+const n = { ...numbersOf(films, windowsOf, trust), genres: genres.map((g) => ({ ...chartGroup(g), films: undefined, byDecade: decadeSplit(g), path: genrePath(g.slug) })), directors: [...directors].sort((a, b) => b.share - a.share).map((d) => ({ ...chartGroup(d), path: directorPath(d.slug) })) };
 // a language with its own page opens it from the charts, as a genre's bar opens the genre's
 for (const l of n.languages) { const page = languageOf(l.code); if (page) l.path = languagePath(page.slug); }
 const t = n.totals;
@@ -68,7 +76,7 @@ const description = `All ${t.films} Best Picture nominees from 1970 to 2025, cha
 	<section class="box"><h2>The languages</h2><div class="body">
 		<p class="say" id="c-lang-say">Minutes heard across all {t.films} films, by decade.</p>
 		<div class="chart" id="c-lang" aria-describedby="c-lang-say" role="img" aria-label={`Minutes heard per language: ${n.languages.slice(0, 5).map((l) => `${l.name} ${Math.round(l.total)}`).join(', ')}, and more.`}></div>
-		<div class="legend"><span><i class="bg-e1 light"></i>1970s</span><span><i class="bg-e1"></i>1980s</span><span><i class="bg-e2 light"></i>1990s</span><span><i class="bg-e2"></i>2000s</span><span><i class="bg-e3 light"></i>2010s</span><span><i class="bg-e3"></i>2020–25</span><span>By ear: another language, not named</span></div>
+		<div class="legend">{DECADE_KEY.map(([colour, decade]) => <span><i class={colour}></i>{decade}</span>)}<span>By ear: another language, not named</span></div>
 		<div class="data sr-only" data-for="c-lang"></div>
 		</div></section>
 
@@ -89,7 +97,7 @@ const description = `All ${t.films} Best Picture nominees from 1970 to 2025, cha
 	<section class="box"><h2>Where the minutes are</h2><div class="body">
 		<p class="say" id="conc-say"></p>
 		<div class="chart" id="c-conc" aria-describedby="conc-say" role="img" aria-label="Every film's minutes not in English as one bar, biggest first."></div>
-		<div class="legend"><span>Each film in its decade's colour:</span><span><i class="bg-e1 light"></i>1970s</span><span><i class="bg-e1"></i>1980s</span><span><i class="bg-e2 light"></i>1990s</span><span><i class="bg-e2"></i>2000s</span><span><i class="bg-e3 light"></i>2010s</span><span><i class="bg-e3"></i>2020–25</span><span>Block width: that film's minutes</span></div>
+		<div class="legend"><span>Each film in its decade's colour:</span>{DECADE_KEY.map(([colour, decade]) => <span><i class={colour}></i>{decade}</span>)}<span>Block width: that film's minutes</span></div>
 		<div class="data sr-only" data-for="c-conc"></div>
 		</div></section>
 
@@ -107,6 +115,7 @@ const description = `All ${t.films} Best Picture nominees from 1970 to 2025, cha
 	<div class="grid2">
 		<section class="box"><h2>By genre</h2><div class="body">
 			<p class="say" id="c-genre-say">Share of each genre's talk not in English. A film counts in each of its genres.</p>
+			<div class="legend legend-top"><span>Each bar split by the decade its minutes come from:</span>{DECADE_KEY.map(([colour, decade]) => <span><i class={colour}></i>{decade}</span>)}</div>
 			<div class="chart" id="c-genre" aria-describedby="c-genre-say" role="img" aria-label={`Share of talk not in English by genre, from ${n.genres[0].name} (${pct(n.genres[0].share)}) down.`}></div>
 			<div class="data sr-only" data-for="c-genre"></div>
 		</div></section>
@@ -120,8 +129,8 @@ const description = `All ${t.films} Best Picture nominees from 1970 to 2025, cha
 
 	<section class="box"><h2>Records</h2><div class="body"><ul class="recs">
 		{n.records.map((r) => { const f = byId.get(r.id); return (
-			<li><a href={filmPath(r.slug)}>{f.backdrop ? <img src={stillUrl(f, 400)} srcset={stillSrcset(f)} sizes="(max-width: 700px) 100vw, 33vw" alt="" width="400" height="225" loading="lazy" decoding="async" /> : <span class="noimg"></span>}
-				<div class="in"><strong>{r.big}{r.unit && <small>{r.unit}</small>}</strong><p>{r.label}</p><div class="t">{r.t} <span class="muted">{r.y}</span></div>{r.extra && <div class="muted">{r.extra}</div>}</div></a></li>
+			<li><a href={filmPath(r.slug)} class={`dec${DECADES.indexOf(decadeOf(r.y))}`}>{f.backdrop ? <img src={stillUrl(f, 400)} srcset={stillSrcset(f)} sizes="(max-width: 700px) 100vw, 33vw" alt="" width="400" height="225" loading="lazy" decoding="async" /> : <span class="noimg"></span>}
+				<div class="in"><strong>{r.big}{r.unit && <small>{r.unit}</small>}</strong><p>{r.label}</p><div class="t">{r.t} <span class="yr">{r.y}</span></div>{r.extra && <div class="muted">{r.extra}</div>}</div></a></li>
 		); })}
 	</ul></div></section>
 
@@ -140,7 +149,7 @@ const description = `All ${t.films} Best Picture nominees from 1970 to 2025, cha
 
 	<section class="box"><h2>How far to trust these</h2><div class="body">
 		<p class="say">I listened to random clips from each decade. The bar is how often the measurement agreed with my ear.</p>
-		<div class="legend legend-top"><span><i class="bg-ink"></i>Agreed with my ear</span><span><i></i>Disagreed</span></div>
+		<div class="legend legend-top"><span>Agreed with my ear, in each decade's colour:</span>{DECADE_KEY.map(([colour, decade]) => <span><i class={colour}></i>{decade}</span>)}<span><i class="bg-white"></i>Disagreed</span></div>
 		<div class="chart" id="c-trust" role="img" aria-label={`Agreement with hand labels by decade: ${n.trust.toReversed().map((a) => `${a.decade} ${a.agree} of ${a.clear}`).join(', ')}.`}></div>
 		<p class="src"><a href="/how-it-works/">How it works</a></p>
 	</div></section>

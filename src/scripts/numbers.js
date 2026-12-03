@@ -191,7 +191,14 @@ const charts = {
 		return svg(W, D.genres.length * (rh + 6), D.genres.map((g, i) => {
 			const yy = i * (rh + 6), w = g.share / max * (W - L - 60);
 			const tip = mark(g.name, [`${g.n} films`, `${pct(g.share)} not in English`, `${g.oneMinute} with a minute or more`], null, g.path);
-			return `<text class="lab" x="0" y="${yy + 15}"${tip}>${esc(g.name)}</text><rect x="${L}" y="${yy}" width="${Math.max(w, 2)}" height="${rh}" fill="${INK}"${tip}/>${tick(L + w + 6, yy + 15, pct(g.share))}`;
+			// the bar split by decade, each piece that decade's share of the genre's talk
+			let at = L, bar = '';
+			g.byDecade.forEach((s, d) => {
+				const piece = s / max * (W - L - 60);
+				if (piece > 0) bar += `<rect x="${at}" y="${yy}" width="${piece}" height="${rh}" fill="${DECADE_COLOURS[d]}" stroke="${INK}" stroke-width="1.5"${mark(`${g.name}, ${DECADES[d]}`, [`${s / g.share < 0.005 ? 'Under 1%' : `${Math.round(s / g.share * 100)}%`} of its minutes not in English`, `${pct(g.share)} of the genre's talk in all`], null, g.path)}/>`;
+				at += piece;
+			});
+			return `<text class="lab" x="0" y="${yy + 15}"${tip}>${esc(g.name)}</text>${bar || `<rect x="${L}" y="${yy}" width="2" height="${rh}" fill="${INK}"${tip}/>`}${tick(L + w + 6, yy + 15, pct(g.share))}`;
 		}).join(''));
 	},
 	'c-dir'(W) {
@@ -211,7 +218,7 @@ const charts = {
 		D.trust.forEach((a, i) => {
 			const yy = (D.trust.length - 1 - i) * (rh + 8), p = a.agree / a.clear; // newest decade on top
 			b += `<text class="lab" x="0" y="${yy + 18}">${a.decade.replace(/-\d\d(\d\d)$/, '–$1')}</text><rect x="${L}" y="${yy}" width="${x(1) - L}" height="${rh}" fill="${PAPER}" stroke="${INK}" stroke-width="2"/>`;
-			b += `<rect x="${L}" y="${yy}" width="${x(p) - L}" height="${rh}" fill="${INK}"${mark(a.decade, [`${a.agree} of ${a.clear} clips agree, from ${a.films} films`, `Median talk left unsure: ${pct(a.uncertain)}`])}/>`;
+			b += `<rect x="${L}" y="${yy}" width="${x(p) - L}" height="${rh}" fill="${DECADE_COLOURS[i]}" stroke="${INK}" stroke-width="2"${mark(a.decade, [`${a.agree} of ${a.clear} clips agree, from ${a.films} films`, `Median talk left unsure: ${pct(a.uncertain)}`])}/>`;
 			b += tick(x(1) + 8, yy + 18, `${a.agree} of ${a.clear} (${Math.round(p * 100)}%)`);
 		});
 		return svg(W, D.trust.length * (rh + 8), b);

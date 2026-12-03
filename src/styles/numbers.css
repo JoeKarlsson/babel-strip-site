@@ -29,7 +29,12 @@
 .recs a { display: flex; flex-direction: column; height: 100%; border: var(--rule); text-decoration: none; background: var(--paper); }
 .recs a:hover .in, .recs a:focus-visible .in { background: var(--e3); }
 .recs a:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
-.recs img, .recs .noimg { display: block; aspect-ratio: 16 / 9; width: 100%; object-fit: cover; border-bottom: var(--rule); background: var(--ink); }
+.recs img, .recs .noimg { display: block; aspect-ratio: 16 / 9; width: 100%; object-fit: cover; border-bottom: 10px solid var(--dc); background: var(--ink); }
+/* a record's film in its decade's colour: a stripe under the still and its year */
+.recs .dec0 { --dc: color-mix(in srgb, var(--e1) 50%, #ffffff); } .recs .dec1 { --dc: var(--e1); }
+.recs .dec2 { --dc: color-mix(in srgb, var(--e2) 50%, #ffffff); } .recs .dec3 { --dc: var(--e2); }
+.recs .dec4 { --dc: color-mix(in srgb, var(--e3) 50%, #ffffff); } .recs .dec5 { --dc: var(--e3); }
+.recs .yr { background: var(--dc); border: 2px solid var(--ink); padding: 0 6px; font-size: 15px; }
 .recs .in { padding: 10px 14px 14px; flex: 1; }
 .recs strong { font-size: 48px; line-height: 1; font-weight: 800; }
 .recs strong small { font-size: 20px; margin-left: 6px; }
