@@ -52,6 +52,13 @@ const description = `All ${t.films} Best Picture nominees from 1970 to 2025, cha
 		<details class="data" data-for="c-cer"><summary>As a table</summary></details>
 		</div></section>
 
+	<section class="box"><h2>The languages</h2><div class="body">
+		<p class="say" id="c-lang-say">Minutes heard across all {t.films}, split by era.</p>
+		<div class="chart" id="c-lang" aria-describedby="c-lang-say" role="img" aria-label={`Minutes heard per language: ${n.languages.slice(0, 5).map((l) => `${l.name} ${Math.round(l.total)}`).join(', ')}, and more.`}></div>
+		<div class="legend"><span><i class="bg-e1"></i>Released 1970–1989</span><span><i class="bg-e2"></i>1990–2009</span><span><i class="bg-e3"></i>2010–2025</span><span>Not English (by ear): heard as another language, which one not named</span></div>
+		<details class="data" data-for="c-lang"><summary>As a table</summary></details>
+		</div></section>
+
 	<section class="box"><h2>IMDb's languages, by minutes heard</h2><div class="body">
 		<p class="say" id="c-imdb-say">Every non-English language IMDb lists for a nominee, sorted by how long you hear it.</p>
 		<div class="legend legend-top"><span><i class="bg-ink"></i>Heard a minute or more</span><span><i></i>Less, or never</span><span>One square per language on one film's list</span></div>
@@ -73,13 +80,6 @@ const description = `All ${t.films} Best Picture nominees from 1970 to 2025, cha
 			<details class="data" data-for="c-pos"><summary>As a table</summary></details>
 		</div></section>
 	</div>
-
-	<section class="box"><h2>The languages</h2><div class="body">
-		<p class="say" id="c-lang-say">Minutes heard across all {t.films}, split by era.</p>
-		<div class="chart" id="c-lang" aria-describedby="c-lang-say" role="img" aria-label={`Minutes heard per language: ${n.languages.slice(0, 5).map((l) => `${l.name} ${Math.round(l.total)}`).join(', ')}, and more.`}></div>
-		<div class="legend"><span><i class="bg-e1"></i>Released 1970–1989</span><span><i class="bg-e2"></i>1990–2009</span><span><i class="bg-e3"></i>2010–2025</span><span>Not English (by ear): heard as another language, which one not named</span></div>
-		<details class="data" data-for="c-lang"><summary>As a table</summary></details>
-		</div></section>
 
 	<section class="box"><h2>Where the minutes are</h2><div class="body">
 		<p class="say" id="conc-say"></p>
