@@ -37,6 +37,8 @@ npm run icons        # the PNG icons from public/favicon.svg
 
 Every push runs the checks in `.github/workflows/site.yml`, and a push to main that passes them deploys the site to GitHub Pages at https://babel.joekarlsson.com.
 
+A layout test that something fits (one row, one line) needs about 5% spare width when it passes on a Mac: Chrome on Linux, which CI and Android phones run, draws the site's font about 5% wider. Before such a change goes to main, run the checks on its branch (`gh workflow run site.yml --ref <branch>`; only main deploys). A failed end-to-end run keeps its traces and snapshots as the `e2e-results` artifact for 7 days.
+
 ## Launch
 
 Only on Joe's go. From the pre-launch reviews (security, agent readiness, web standards, performance), in order:
