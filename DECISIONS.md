@@ -111,3 +111,8 @@ Of six header directions (letterbox film frame, a wordmark built from the 351 st
 
 - Logos (`.mockups/brand/round2.html`): Joe likes 1 (strip cut to the name) and 4 (the strip between the brackets). In 4 the strip no longer lined up with the bracketed name: "I need these things to line up." A strip under a wordmark starts and ends exactly where the wordmark's ink does, checked by measuring the pixels, not the text box.
 - Share cards: Joe likes K2's look (the tinted still full-bleed with one strip). The logo goes bigger and in one colour, never on a white box ("looks terrible"; K3's logo straight on the colour works better). No small text: too much of it, too small, and nobody can tell what the card is. The page's name can stay off the card, since the link preview prints it; the card says what the page shows and why to care, as visually and in as few words as possible. No big numbers without saying what they are ("I hate when you just put like giant random numbers").
+
+## 2026-12-02: the logo is 4, [Babel Strip] with the strip cut to the brackets; share cards need to say what the site is
+
+- Logo: Joe picked 4 from `.mockups/brand/round3.html`: the bracketed name with Babel's strip under it, starting and ending exactly at the brackets' ink. He likes it and its one-colour strip on the cards.
+- Share cards (round 3, R1-R3) aren't there yet: "Each of the director's nominees, minute by minute. What does that mean? That's not clear." The cards don't yet make clear what the site is. Next: iterate on clarity.
