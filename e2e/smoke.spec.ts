@@ -1,5 +1,6 @@
 // The paths a visitor takes, on the built site, on desktop, Pixel and iPhone: no errors, the search works,
 // a film page draws its strip and table, and axe finds no serious or critical accessibility problems.
+import { gzipSync } from 'node:zlib';
 import sharp from 'sharp';
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
@@ -411,7 +412,7 @@ test('the buttons above "Every film" move the same dots into each view and say i
 test("the numbers page's genre bars and director names open their pages", async ({ page, isMobile }) => {
 	test.skip(isMobile, 'on touch screens the first tap shows the tip and the second opens the page');
 	await page.goto('/numbers/');
-	await page.locator('#c-genre rect[data-href="/genres/war/"]').click();
+	await page.locator('#c-genre rect[data-href="/genres/war/"]').first().click();
 	await expect(page).toHaveURL(/\/genres\/war\/$/);
 	await page.goto('/numbers/');
 	// a hovered name is underlined, not outlined: an outline smeared the letters
@@ -473,4 +474,23 @@ test('Back from a film returns the numbers page to the section that was on scree
 	await page.goto('/films/parasite-2019/');
 	await page.goBack();
 	await expect.poll(() => section.evaluate((el) => Math.round(el.getBoundingClientRect().top))).toBe(before);
+});
+
+// CI's Lighthouse caps /numbers/ at 300 KB transferred, and only runs at deploy, after the e2e step: on 2026-12-02 round 4
+// went 10 KB over and blocked every deploy for hours. This adds up the same files, gzipped, so a local run catches it first.
+test('the numbers page weighs under its Lighthouse budget', async ({ page, request }, info) => {
+	test.skip(info.project.name !== 'desktop', 'one measure is enough');
+	const budget = (await import('../lighthouserc.json', { with: { type: 'json' } })).default.ci.assert.assertMatrix
+		.find((m) => m.matchingUrlPattern === '/numbers/$').assertions['resource-summary:total:size'][1].maxNumericValue;
+	await page.setViewportSize({ width: 412, height: 823 }); // Lighthouse's phone
+	await page.goto('/numbers/');
+	await page.waitForLoadState('networkidle');
+	const urls = await page.evaluate(() => [location.href, ...performance.getEntriesByType('resource').map((r) => r.name)]);
+	let total = 0;
+	for (const url of new Set(urls)) {
+		const response = await request.get(url);
+		// Lighthouse counts each response's headers too: about 300 bytes on each of some 40 files
+		total += gzipSync(await response.body()).length + response.headersArray().reduce((sum, { name, value }) => sum + name.length + value.length + 4, 17);
+	}
+	expect(total).toBeLessThan(budget);
 });
