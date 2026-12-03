@@ -2,6 +2,10 @@
 
 Joe's verdicts on the site's design, newest first. Each one stands until he changes it.
 
+## 2026-12-03: every dataviz-reviewer finding gets fixed
+
+- The dataviz-reviewer's first site review (14 findings: what the script count can't see, n on the trust and genre bars, "not detected in the speech" instead of "never heard", strip labels by size, one 3 s threshold for "none", film counts on decades, blue meaning one thing, share-card rows on one time scale, and the smaller ones): "Yeah, fix everything." Earlier verdicts stand: the fixes are captions, labels and counts, not redesigns.
+
 ## 2026-12-03: every other-language moment says what's being said, in its language and in English
 
 - "When a human being is scrolling over it, they want to understand what that scene was about, what it was saying." The strip's caption and the scene cards show the words as spoken (the run's saved transcripts) with English: the film's own subtitle where it has one, else our translation. No new GPU jobs and no paid API ("you want me to spend money on this thing that I didn't even fucking need?").
