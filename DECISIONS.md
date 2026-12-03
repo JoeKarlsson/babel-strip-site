@@ -6,6 +6,7 @@ Joe's verdicts on the site's design, newest first. Each one stands until he chan
 
 - The dataviz-reviewer's first site review (14 findings: what the script count can't see, n on the trust and genre bars, "not detected in the speech" instead of "never heard", strip labels by size, one 3 s threshold for "none", film counts on decades, blue meaning one thing, share-card rows on one time scale, and the smaller ones): "Yeah, fix everything." Earlier verdicts stand: the fixes are captions, labels and counts, not redesigns.
 - Shown Babel's film-page strip before and after, with each window drawn at its true width instead of at least 2 px (the strip goes from looking mostly talk to its real 17%), and purple (#5b2a86) for the fifth language colour in place of brown, so Spanish and Russian don't merge under deuteranopia: "y". Both ship.
+- The reviewer's second pass left four open: chart hover content out of keyboard reach, Babel's Japanese unlabelled on phones, the 3 s rule judged on rounded seconds (eight films count on 2.5 to 2.9 s), and red and green still close for colour-blind readers: "yeah - fix those".
 
 ## 2026-12-03: every other-language moment says what's being said, in its language and in English
 
