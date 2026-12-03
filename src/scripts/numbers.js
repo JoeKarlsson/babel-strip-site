@@ -20,8 +20,8 @@ const eraOf = (y) => y < 1990 ? 0 : y < 2010 ? 1 : 2;
 const sq = Math.sqrt;
 const SHARE_TICKS = [0, 0.01, 0.05, 0.1, 0.25, 0.5, 1];
 const label = (s) => `${Math.round(s * 1000) / 10}%`;
-/** a mark's hover text (title, then lines); a film's mark also names the film, whose card shows instead */
-// slug: the film page a click opens, with the film's hover card; href: any other page a click opens (a genre, a director)
+// a mark's hover text (title, then lines). slug: the film page a click opens, whose card shows instead of the text;
+// href: any other page a click opens (a genre, a director)
 const mark = (title, lines, slug, href) => ` data-tip="${esc(`<b>${esc(title)}</b>${lines.map(esc).join('<br>')}`)}"${slug ? ` data-slug="${slug}" data-line="${esc(lines.join('. '))}"` : ''}${href ? ` data-href="${href}"` : ''}`;
 const svg = (w, h, body) => `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">${body}</svg>`;
 const grid = (x1, x2, y1, y2) => `<line x1="${x1}" x2="${x2}" y1="${y1}" y2="${y2}" stroke="${INK}" stroke-opacity="0.15"/>`;
@@ -85,29 +85,54 @@ const charts = {
 			+ ((narrow ? i === 0 || i === pts.length - 1 : i === 0 || i === 2 || i === pts.length - 1) ? tick(x(c), y(v) - 10, `${Math.round(v * 100)}%`, 'middle') : '')).join('');
 		return svg(W, h, s);
 	},
-	'c-imdb'(W) {
-		// IMDb's languages for all the films by how long you hear them, as one bar; on a phone, one bar per group
-		const total = D.listed.length, groups = [['Never', (s) => s === 0, PAPER], ['Under a minute', (s) => s > 0 && s < 60, '#d4d4d4'], ['A minute or more', (s) => s >= 60, INK]]
-			.map(([name, test, fill]) => ({ name, fill, n: D.listed.filter((l) => test(l.sec)).length }));
-		const tip = (g) => mark(g.name, [`${g.n} of the ${total} languages IMDb lists`]);
-		if (W < 600) return svg(W, groups.length * 58, groups.map((g, i) => `<text class="lab" x="0" y="${i * 58 + 15}">${g.name}: ${g.n}</text><rect x="1" y="${i * 58 + 22}" width="${Math.max(2, g.n / total * (W - 2))}" height="26" fill="${g.fill}" stroke="${INK}" stroke-width="2"${tip(g)}/>`).join(''));
-		let at = 1, b = '';
-		for (const g of groups) {
-			const w = g.n / total * (W - 2);
-			b += `<rect x="${at}" y="1" width="${w}" height="60" fill="${g.fill}" stroke="${INK}" stroke-width="2"${tip(g)}/><text class="lab${g.fill === INK ? ' on-ink' : ''}" x="${at + 12}" y="37" pointer-events="none">${g.name}: ${g.n}</text>`;
-			at += w;
-		}
-		return svg(W, 62, b);
-	},
 	'c-page'(W) {
-		const H = Math.round(Math.min(W, 380)), L = 44, B = 30, T = 24, R = 10;
-		const x = (v) => L + sq(Math.min(v, 0.1)) / sq(0.1) * (W - L - R), y = (v) => H - B - sq(v) * (H - B - T);
-		let b = [0, 0.01, 0.05, 0.1].map((t) => grid(x(t), x(t), T, H - B) + tick(x(t), H - B + 16, label(t), 'middle')).join('');
-		b += SHARE_TICKS.map((t) => grid(L, W - R, y(t), y(t)) + tick(L - 6, y(t) + 4, label(t), 'end')).join('');
-		b += `<polyline fill="none" stroke="${INK}" stroke-width="2" stroke-dasharray="6 5" points="${Array.from({ length: 21 }, (_, i) => `${x(i / 200)},${y(i / 200)}`).join(' ')}"/>`;
-		b += `<text class="lab" x="${W - R}" y="${H - 2}" text-anchor="end">In the script →</text><text class="axis-title" x="0" y="12">On screen ↑</text>`;
-		b += [...D.scripts].sort((a, z) => a.committed - z.committed).map((f) => `<circle cx="${x(f.p)}" cy="${y(f.m)}" r="5" fill="${f.committed ? INK : PAPER}" stroke="${f.committed ? PAPER : INK}" stroke-width="1.5"${mark(`${f.t} (${f.y})`, [`Script ${pct(f.p)}, screen ${pct(f.m)}`], f.slug)}/>`).join('');
+		// a named row per film: an open circle for what the script marks, the film's dot in its era's colour for what you hear
+		const phone = W < 560, L = phone ? 140 : 210, R = W - (phone ? 46 : 64), rh = 30, H = D.scripts.length * rh + 34, max = 0.35;
+		const x = (v) => L + Math.min(v, max) / max * (R - L);
+		let b = [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35].filter((v) => !phone || Math.round(v * 100) % 10 === 0).map((v) => grid(x(v), x(v), 0, H - 28) + tick(x(v), H - 8, label(v), 'middle')).join('');
+		D.scripts.forEach((f, i) => {
+			const y = i * rh + 15, name = phone && f.t.length > 17 ? `${f.t.slice(0, 15).trimEnd()}…` : f.t, tip = mark(`${f.t} (${f.y})`, [`The script marks ${pct(f.p)} as another language`, `You hear ${pct(f.m)}`], f.slug);
+			b += `<text class="lab" x="${L - 14}" y="${y + 5}" text-anchor="end"${tip}>${esc(name)}</text>`;
+			b += `<line x1="${x(f.p)}" x2="${x(f.m)}" y1="${y}" y2="${y}" stroke="${INK}" stroke-width="2"/>`;
+			b += `<circle cx="${x(f.p)}" cy="${y}" r="7" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"${tip}/><circle cx="${x(f.m)}" cy="${y}" r="8" fill="${ERA[eraOf(f.y)]}" stroke="${INK}" stroke-width="2.5"${tip}/>`;
+			b += tick(x(Math.max(f.m, f.p)) + 14, y + 5, pct(f.m));
+		});
 		return svg(W, H, b);
+	},
+	'c-dec'(W) {
+		// each decade's nominees in three bands of how much isn't in English, in the decade's era colour: white, light, full
+		const phone = W < 560, L = phone ? 70 : 96, R = W - (phone ? 66 : 96), bh = 44, gap = 14;
+		let b = '';
+		D.decades.forEach((d, i) => {
+			const y = i * (bh + gap), era = ERA[Math.min(2, i >> 1)], fills = [PAPER, lighten(era), era];
+			let at = L;
+			b += `<text class="lab" x="${L - 12}" y="${y + bh / 2 + 6}" text-anchor="end">${d.d}</text>`;
+			d.bands.forEach((k, band) => {
+				const w = k / d.n * (R - L);
+				b += `<rect x="${at}" y="${y}" width="${w}" height="${bh}" fill="${fills[band]}" stroke="${INK}" stroke-width="2.5"${mark(d.d, [`${k} of ${d.n} films ${['under 1% not in English', '1 to 10% not in English', 'over 10% not in English'][band]}`])}/>`;
+				if (w > 40) b += `<text class="lab" x="${at + w / 2}" y="${y + bh / 2 + 6}" text-anchor="middle" pointer-events="none">${Math.round(k / d.n * 100)}%</text>`;
+				at += w;
+			});
+			b += tick(R + 10, y + bh / 2 + 5, `${d.n} films`);
+		});
+		return svg(W, D.decades.length * (bh + gap), b);
+	},
+	'c-declang'(W) {
+		// a row per language heard for a minute or more in some decade, in the order they first turn up; a square per decade
+		const rows = D.languages.filter((l) => l.code !== 'other:by-ear' && l.decades.some((m) => m >= 1))
+			.sort((a, z) => a.decades.findIndex((m) => m >= 1) - z.decades.findIndex((m) => m >= 1) || z.total - a.total);
+		const phone = W < 560, L = phone ? 100 : 130, cw = (W - L) / DECADES.length, rh = 24, top = 30, max = Math.max(...rows.flatMap((l) => l.decades));
+		let b = DECADES.map((d, i) => `<text class="lab" x="${L + cw * (i + 0.5)}" y="18" text-anchor="middle">${phone ? `’${d.slice(2, 4)}${i === 5 ? '–25' : 's'}` : d}</text>`).join('');
+		rows.forEach((l, r) => {
+			const y = top + r * rh + rh / 2;
+			b += `<text class="lab" x="${L - 10}" y="${y + 5}" text-anchor="end">${esc(l.name)}</text>${grid(L, W, y, y)}`;
+			l.decades.forEach((m, i) => {
+				if (m < 1) return;
+				const s = 7 + 13 * sq(m / max);
+				b += `<rect x="${L + cw * (i + 0.5) - s / 2}" y="${y - s / 2}" width="${s}" height="${s}" fill="${ERA[Math.min(2, i >> 1)]}" stroke="${INK}" stroke-width="2"${mark(`${l.name}, ${DECADES[i]}`, [`Heard for ${mins(m)}`])}/>`;
+			});
+		});
+		return svg(W, top + rows.length * rh + 6, b);
 	},
 	'c-pos'(W) {
 		const H = Math.round(Math.min(W * 0.8, 300)), L = 36, B = 26, T = 24, n = D.position.length, max = 0.08, bw = (W - L) / n;
@@ -197,7 +222,8 @@ const tables = {
 	'c-year': () => [['Film', 'Not in English'], [...D.dots].sort((a, b) => a.y - b.y || a.t.localeCompare(b.t)).map((d) => [film(d.t, d.y, d.slug), num(pct(d.s))])],
 	'c-cer': () => [['Ceremony', 'Nominees', 'Mostly not in English'], D.ceremonies.filter((c) => c.foreign.length).map((c) => [c.c, num(c.n), c.foreign.map((f) => `${film(f.t, c.c - 1, f.slug)}, ${pct(f.s)}${f.won ? ', won' : ''}`).join('; ')])],
 	'c-imdb': () => [['Film', 'Language IMDb lists', 'Heard'], [...D.listed].sort((a, b) => b.sec - a.sec).map((l) => [film(l.t, l.y, l.slug), esc(l.lang), num(l.sec ? mins(l.sec / 60) : 'never')])],
-	'c-page': () => [['Film', 'In the script', 'On screen'], D.scripts.map((f) => [film(f.t, f.y, f.slug), num(pct(f.p)), num(pct(f.m))])],
+	'c-page': () => [['Film', 'In the script', 'In the film'], D.scripts.map((f) => [film(f.t, f.y, f.slug), num(pct(f.p)), num(pct(f.m))])],
+	'c-dec': () => [['Decade', 'Films', 'Under 1%', '1 to 10%', 'Over 10%'], D.decades.map((d) => [d.d, num(d.n), ...d.bands.map((k) => num(`${k} (${Math.round(k / d.n * 100)}%)`))])],
 	'c-pos': () => [['Part of the film', 'Share of its non-English talk'], D.position.map((v, i) => [`${i * 5}–${i * 5 + 5}%`, num(pct(v))])],
 	'c-lang': () => [['Language', ...DECADES, 'Total'], D.languages.map((l) => [esc(l.name), ...l.decades.map((m) => num(m ? mins(m) : '–')), num(mins(l.total))])],
 	'c-conc': () => [['Film', 'Minutes not in English'], D.minutes.map((f) => [film(f.t, f.y, f.slug), num(mins(f.min))])],

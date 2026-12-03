@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { LANG } from '../src/lib/languages.mjs';
-import { heardSentence, imdbCodes, numbersOf, placeStills, positionOf, runsOf, shortName } from '../src/lib/numbers.mjs';
+import { imdbCodes, numbersOf, placeStills, positionOf, runsOf, shortName } from '../src/lib/numbers.mjs';
 
 test('positionOf spreads non-English talk over the runtime and keeps a window that runs past the end', () => {
 	// 100 s film, 4 bins: 10 s of French in the first quarter, 10 s of Korean from 95 s to 105 s (past the end)
@@ -26,6 +26,9 @@ test("the IMDb chart counts the same languages as the paper's H4 (408 listed, 32
 	assert.equal(n.listed.length, 408);
 	assert.equal(n.listed.filter((l) => l.sec < 60).length, 321);
 	assert.ok(Math.abs(n.position.reduce((a, b) => a + b, 0) - 1) < 1e-9, 'position shares sum to 1');
+	// every nominee falls in one band of its decade; the 2020-25 counts match the Nightingale decades chart (60%, 16%, 24% of 58)
+	n.decades.forEach((d) => assert.equal(d.bands.reduce((a, b) => a + b, 0), d.n, d.d));
+	assert.deepEqual(n.decades.at(-1).bands, [35, 9, 14]);
 });
 
 test('placeStills keeps stills in a row apart, on their side of the 2016 line, and finishes on a narrow chart', () => {
@@ -60,9 +63,3 @@ test('every language code in the data, heard or listed by IMDb, has a name, so n
 	assert.deepEqual([...codes].filter((c) => c !== 'en' && !c.startsWith('other:') && !LANG[c]), []);
 });
 
-test("heardSentence says what you hear of IMDb's languages: longest first, then how many are never heard", () => {
-	assert.equal(heardSentence([['Spanish', 1699], ['Japanese', 0], ['German', 0], ['French', 0], ['Norwegian', 0]]), 'Spanish, for 28 minutes. The other four: never.');
-	assert.equal(heardSentence([['Arabic', 3], ['German', 66], ['Hebrew', 0]]), 'German, for 1 minute. Arabic, for 3 seconds. The other one: never.');
-	assert.equal(heardSentence([['Italian', 0], ['Hebrew', 0]]), 'None of them.');
-	assert.equal(heardSentence([['French', 1]]), 'French, for 1 second.');
-});

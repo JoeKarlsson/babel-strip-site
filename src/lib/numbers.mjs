@@ -27,24 +27,7 @@ export const RECRUITING_FROM = 2016;
 const POSITION_BINS = 20;
 const ONE_MINUTE = 60;
 
-const NUMBER_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
-/** How long a language is heard, in words: '8 seconds', '1 minute', '28 minutes' */
-const heardFor = (seconds) => seconds < 60 ? `${seconds} second${seconds === 1 ? '' : 's'}` : `${Math.round(seconds / 60)} minute${Math.round(seconds / 60) === 1 ? '' : 's'}`;
-
-/**
- * What you hear of the languages IMDb lists for a film, as a sentence. heard: [[name, seconds]] in IMDb's order.
- * 'Spanish, for 28 minutes. The other four: never.' or 'None of them.'
- */
-export function heardSentence(heard) {
-	const spoken = heard.filter(([, s]) => s > 0).sort((a, b) => b[1] - a[1]), never = heard.length - spoken.length;
-	if (!spoken.length) return 'None of them.';
-	const said = spoken.map(([name, s]) => `${name}, for ${heardFor(s)}.`).join(' ');
-	return never ? `${said} The other ${NUMBER_WORDS[never] ?? never}: never.` : said;
-}
-
 const otherSeconds = (f) => f.languages.reduce((sum, [, seconds]) => sum + seconds, 0);
-const median = (xs) => { const s = [...xs].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
-const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
 
 /**
  * Where each mostly-foreign nominee's still goes on the ceremony chart. Latest first: a still that would cover another
@@ -112,7 +95,7 @@ export function numbersOf(films, windowsOf, trust) {
 
 	const byLanguage = new Map();
 	for (const f of films) for (const [code, seconds] of f.languages) {
-		const l = byLanguage.get(code) ?? { name: langName(code), decades: DECADES.map(() => 0), total: 0 };
+		const l = byLanguage.get(code) ?? { code, name: langName(code), decades: DECADES.map(() => 0), total: 0 };
 		l.decades[DECADES.indexOf(decadeOf(f.year))] += seconds / 60;
 		l.total += seconds / 60;
 		byLanguage.set(code, l);
@@ -145,16 +128,17 @@ export function numbersOf(films, windowsOf, trust) {
 		// the four films with the most IMDb languages you never hear (more languages listed breaks a tie): IMDb's list against what you hear
 		imdbExamples: [...films].sort((a, b) => unheard(b).length - unheard(a).length || imdbCodes(b.imdbLanguages).length - imdbCodes(a.imdbLanguages).length).slice(0, 4).map((f) => {
 			const heard = Object.fromEntries(f.languages), codes = imdbCodes(f.imdbLanguages).filter((c) => c !== 'en');
-			return { t: f.title, y: f.year, slug: f.slug, listed: codes.map(langName), heard: heardSentence(codes.map((c) => [langName(c), Math.round(heard[c] ?? 0)])) };
+			return { t: f.title, y: f.year, slug: f.slug, listed: codes.map((c) => [langName(c), heard[c] ?? 0]) };
 		}),
-		scripts: films.filter((f) => f.script).map((f) => ({ t: f.title, y: f.year, p: f.script[0], m: f.script[1], committed: otherSeconds(f) >= ONE_MINUTE, slug: f.slug })),
+		// script against screen for the mostly English films with a minute or more of another language: a film made in another
+		// language has its script written in English translation, so its script says nothing
+		scripts: committed.filter((f) => f.script && f.share < 0.5).sort((a, b) => b.script[1] - a.script[1]).map((f) => ({ t: f.title, y: f.year, p: f.script[0], m: f.script[1], slug: f.slug })),
 		position, positionFilms: committed.length,
 		trust: trust.agreement.map((a) => ({ ...a, uncertain: trust.uncertain.find((u) => u.decade === a.decade).share })),
+		// each decade's nominees by how much of their talk isn't in English: under 1%, 1 to 10%, over 10%
 		decades: DECADES.map((d) => {
-			const g = films.filter((f) => decadeOf(f.year) === d), langs = new Map();
-			for (const f of g) for (const [c, s] of f.languages) langs.set(c, (langs.get(c) ?? 0) + s);
-			return { d, n: g.length, median: median(g.map((f) => f.share)), mean: mean(g.map((f) => f.share)), over10: g.filter((f) => f.share > 0.1).length,
-				none: g.filter((f) => f.share === 0).length, top: [...langs].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([c, s]) => [langName(c), Math.round(s / 60)]) };
+			const g = films.filter((f) => decadeOf(f.year) === d);
+			return { d, n: g.length, bands: [g.filter((f) => f.share < 0.01).length, g.filter((f) => f.share >= 0.01 && f.share <= 0.1).length, g.filter((f) => f.share > 0.1).length] };
 		}),
 		languages: [...byLanguage.values()].sort((a, b) => b.total - a.total),
 		minutes: films.map((f) => ({ t: f.title, y: f.year, min: otherSeconds(f) / 60, slug: f.slug })).filter((f) => f.min > 0).sort((a, b) => b.min - a.min),

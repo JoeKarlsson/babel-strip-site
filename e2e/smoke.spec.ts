@@ -390,6 +390,16 @@ test("the numbers page's genre bars and director names open their pages", async 
 	await expect(page).toHaveURL(/\/directors\/ang-lee\/$/);
 });
 
+test("Page vs screen's film names open their films, and the languages by decade say what each square is", async ({ page, isMobile }) => {
+	test.skip(isMobile, 'on touch screens the first tap shows the card and the second opens the page');
+	await page.goto('/numbers/');
+	const square = page.locator('#c-declang rect').first();
+	await square.hover();
+	await expect(page.locator('.tip')).toContainText('Italian, 1970s');
+	await page.locator('#c-page text.lab', { hasText: /^Traffic$/ }).click();
+	await expect(page).toHaveURL(/\/films\/traffic-2000\/$/);
+});
+
 test("a film page's nominees chart names the film and moves its dots between views", async ({ page }) => {
 	await page.goto('/films/parasite-2019/');
 	const chart = page.locator('.among');

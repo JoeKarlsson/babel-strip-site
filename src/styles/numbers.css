@@ -29,7 +29,6 @@ table.dec th, table.dec td { text-align: left; padding: 8px 10px; border-bottom:
 table.dec thead th { font-weight: 800; border-bottom: var(--rule); }
 table.dec .n { text-align: right; }
 /* an SVG, not a styled span: the CSP allows no inline style attributes */
-table.dec .mb { display: inline-block; vertical-align: middle; margin-right: 8px; fill: var(--ink); }
 .muted { color: var(--muted); }
 .recs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; }
 .recs a { display: flex; flex-direction: column; height: 100%; border: var(--rule); text-decoration: none; background: var(--paper); }
@@ -61,30 +60,28 @@ details.data table.dec td:not(.n) { white-space: normal; }
 @media (max-width: 760px) {
   .hc .shot { aspect-ratio: auto; height: 110px; }
   .hc .bars { display: none; }
-  /* the decade table's seven columns don't fit a phone: tighter cells, no mean bars, and a hint that it scrolls */
-  table.dec .mb { display: none; }
   table.dec th, table.dec td { padding: 8px 6px; }
 }
-
-.swipe-hint { margin: 10px 18px 0; }
-@media (min-width: 761px) { .swipe-hint { display: none; } }
 
 .legend i.dot.some { background: var(--e2); }
 .legend i.bg-e1.light { background: color-mix(in srgb, var(--e1) 50%, #ffffff); }
 .legend i.bg-e2.light { background: color-mix(in srgb, var(--e2) 50%, #ffffff); }
 .legend i.bg-e3.light { background: color-mix(in srgb, var(--e3) 50%, #ffffff); }
-/* IMDb's languages vs what you hear: a film per row; on a phone, each film's two answers under its name */
-.vs { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr) minmax(0, 1.6fr); border: var(--rule); margin: 0 0 18px; }
-.vs > * { padding: 10px 14px; border-bottom: 2px solid var(--ink); }
-.vs > :nth-last-child(-n+3) { border-bottom: 0; }
-.vs .h { font-weight: 800; background: var(--ink); color: var(--paper); }
-.vs a { font-weight: 800; }
-.vs .m { display: none; font-weight: 800; }
-@media (max-width: 760px) {
-  .vs { grid-template-columns: 1fr; }
-  .vs .h { display: none; }
-  .vs .m { display: inline; }
-  .vs > div { border-bottom: 0; padding-top: 2px; }
-  .vs > a { padding-bottom: 2px; border-top: var(--rule); border-bottom: 0; }
-  .vs > a:first-of-type { border-top: 0; }
-}
+/* the film's dot on Page vs screen, in its era's colour */
+.legend i.dot.bg-e1 { background: var(--e1); } .legend i.dot.bg-e2 { background: var(--e2); } .legend i.dot.bg-e3 { background: var(--e3); }
+.box h3.subhead { margin: 28px 0 6px; padding-top: 18px; border-top: 2px solid var(--ink); font-size: 20px; }
+/* IMDb's languages vs what you hear: each film's listed languages as chips, marked by how long you hear them; then
+   one square per listed language, in the same three marks */
+.irow { display: grid; grid-template-columns: 240px 1fr; gap: 6px 12px; align-items: center; padding: 12px 0; border-bottom: 2px solid var(--ink); }
+.irow a { font-weight: 800; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.lang { border: 2px solid var(--ink); padding: 2px 10px; font-weight: 800; font-size: 16px; line-height: 26px; white-space: nowrap; }
+.legend .lang { font-size: 14px; line-height: 20px; }
+.lang.heard { background: var(--ink); color: var(--paper); }
+.lang.brief { background: var(--pale); }
+.lang.never { border-style: dashed; color: var(--muted); text-decoration: line-through; text-decoration-thickness: 2px; }
+.waffle { display: flex; flex-wrap: wrap; gap: 3px; }
+.waffle i { width: 14px; height: 14px; border: 2px solid var(--ink); cursor: pointer; }
+.waffle i.heard { background: var(--ink); } .waffle i.brief { background: var(--pale); } .waffle i.never { border-style: dashed; border-color: #6b6b6b; }
+.box .irow + .say { margin-top: 24px; }
+@media (max-width: 760px) { .irow { grid-template-columns: 1fr; } }
