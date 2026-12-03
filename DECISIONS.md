@@ -96,3 +96,8 @@ Of six header directions (letterbox film frame, a wordmark built from the 351 st
 - The first screen teaches how to read one strip before the wall shows 351 of them: one film (Babel, 2006, first) drawn large, a leader label with a colour swatch where each kind of minute appears (English, each other language, no one talking), as many as fit without overlapping, so a phone shows fewer, and a playhead that runs through it while the still's burned-in subtitle changes. Drag along the strip or use the arrow keys to move it; "Read another film" swaps in the next one.
 - The playhead runs by itself on load. This bends the "nothing animates on first paint" motion rule, because Joe asked for movement. It stops as soon as the visitor touches the strip, and doesn't run under reduced motion (the whole film shows, every label on).
 - The site bar loses its boxes: the name with a small strip mark, Films and How it works as plain links, and the search as an underlined field. One row plus the links on a phone, instead of three boxed rows.
+
+## 2026-12-02: every page gets its own share card, in the site's branding
+
+- Joe: "I want them social share cards for every page. I want them to be unique and say what they are, but still like have this type branding." Today only film pages (a bare still) and Numbers have their own; every other page shares the home screenshot.
+- Ten logo ideas and ten share-card systems are mocked up in `.mockups/brand/index.html` for his pick.
