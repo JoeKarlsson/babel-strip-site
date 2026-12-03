@@ -9,6 +9,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { join } from 'node:path';
 import { builderStamp } from '../src/lib/dataset-freshness.mjs';
 import { correct, fold, minuteLanguages, shares, wordsPerMinute } from '../src/lib/data.mjs';
+import { newestFirst } from '../src/lib/format.mjs';
 import { parseCsv, slugify } from '../src/lib/text.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
@@ -83,7 +84,7 @@ for (const id of readdirSync(join(dir, 'films')).filter((n) => /^tt\d+$/.test(n)
 if (mismatches.length) throw new Error(`${mismatches.length} films' shares differ from analysis/shares.csv:\n${mismatches.slice(0, 20).join('\n')}`);
 const slugs = new Set(films.map((f) => f.slug));
 if (slugs.size !== films.length) throw new Error('two films share a URL slug');
-films.sort((a, b) => a.year - b.year || a.title.localeCompare(b.title));
+films.sort(newestFirst);
 // the dataset commit's date is when every page last changed: the sitemap's lastmod
 // how far to trust the labels, for the numbers page: hand labels against the pipeline, and the talk left unsure, by decade
 const confirm = json('analysis/confirm/results.json');

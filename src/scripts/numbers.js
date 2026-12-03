@@ -102,11 +102,11 @@ const charts = {
 		return svg(W, H, b);
 	},
 	'c-dec'(W) {
-		// each decade's nominees in three bands of how much isn't in English, in the decade's era colour: white, light, full
+		// each decade's nominees in three bands (newest decade on top) of how much isn't in English, in the decade's era colour: white, light, full
 		const phone = W < 560, L = phone ? 70 : 96, R = W - (phone ? 66 : 96), bh = 44, gap = 14;
 		let b = '';
 		D.decades.forEach((d, i) => {
-			const y = i * (bh + gap), era = ERA[Math.min(2, i >> 1)], fills = [PAPER, lighten(era), era];
+			const y = (D.decades.length - 1 - i) * (bh + gap), era = ERA[Math.min(2, i >> 1)], fills = [PAPER, lighten(era), era];
 			let at = L;
 			b += `<text class="lab" x="${L - 12}" y="${y + bh / 2 + 6}" text-anchor="end">${d.d}</text>`;
 			d.bands.forEach((k, band) => {
@@ -208,7 +208,7 @@ const charts = {
 		const L = 80, rh = 26, x = (v) => L + v * (W - L - (W < 500 ? 110 : 140));
 		let b = '';
 		D.trust.forEach((a, i) => {
-			const yy = i * (rh + 8), p = a.agree / a.clear;
+			const yy = (D.trust.length - 1 - i) * (rh + 8), p = a.agree / a.clear; // newest decade on top
 			b += `<text class="lab" x="0" y="${yy + 18}">${a.decade.replace(/-\d\d(\d\d)$/, '–$1')}</text><rect x="${L}" y="${yy}" width="${x(1) - L}" height="${rh}" fill="${PAPER}" stroke="${INK}" stroke-width="2"/>`;
 			b += `<rect x="${L}" y="${yy}" width="${x(p) - L}" height="${rh}" fill="${INK}"${mark(a.decade, [`${a.agree} of ${a.clear} clips agree, from ${a.films} films`, `Median talk left unsure: ${pct(a.uncertain)}`])}/>`;
 			b += tick(x(1) + 8, yy + 18, `${a.agree} of ${a.clear} (${Math.round(p * 100)}%)`);
@@ -222,11 +222,11 @@ const charts = {
 const film = (t, y, slug) => `<a href="${filmPath(slug)}">${esc(t)} (${y})</a>`;
 const num = (v) => `<td class="n">${v}</td>`;
 const tables = {
-	'c-year': () => [['Film', 'Not in English'], [...D.dots].sort((a, b) => a.y - b.y || a.t.localeCompare(b.t)).map((d) => [film(d.t, d.y, d.slug), num(pct(d.s))])],
+	'c-year': () => [['Film', 'Not in English'], [...D.dots].sort((a, b) => b.y - a.y || a.t.localeCompare(b.t)).map((d) => [film(d.t, d.y, d.slug), num(pct(d.s))])],
 	'c-cer': () => [['Ceremony', 'Nominees', 'Mostly not in English'], D.ceremonies.filter((c) => c.foreign.length).map((c) => [c.c, num(c.n), c.foreign.map((f) => `${film(f.t, c.c - 1, f.slug)}, ${pct(f.s)}${f.won ? ', won' : ''}`).join('; ')])],
 	'c-imdb': () => [['Film', 'Language IMDb lists', 'Heard'], [...D.listed].sort((a, b) => b.sec - a.sec).map((l) => [film(l.t, l.y, l.slug), esc(l.lang), num(l.sec ? mins(l.sec / 60) : 'never')])],
 	'c-page': () => [['Film', 'In the script', 'In the film'], D.scripts.map((f) => [film(f.t, f.y, f.slug), num(pct(f.p)), num(pct(f.m))])],
-	'c-dec': () => [['Decade', 'Films', 'Under 1%', '1 to 10%', 'Over 10%'], D.decades.map((d) => [d.d, num(d.n), ...d.bands.map((k) => num(`${k} (${Math.round(k / d.n * 100)}%)`))])],
+	'c-dec': () => [['Decade', 'Films', 'Under 1%', '1 to 10%', 'Over 10%'], D.decades.toReversed().map((d) => [d.d, num(d.n), ...d.bands.map((k) => num(`${k} (${Math.round(k / d.n * 100)}%)`))])],
 	'c-pos': () => [['Part of the film', 'Share of its non-English talk'], D.position.map((v, i) => [`${i * 5}–${i * 5 + 5}%`, num(pct(v))])],
 	'c-lang': () => [['Language', ...DECADES, 'Total'], D.languages.map((l) => [esc(l.name), ...l.decades.map((m) => num(m ? mins(m) : '–')), num(mins(l.total))])],
 	'c-conc': () => [['Film', 'Minutes not in English'], D.minutes.map((f) => [film(f.t, f.y, f.slug), num(mins(f.min))])],

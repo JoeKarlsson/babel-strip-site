@@ -3,7 +3,7 @@
 // scripts/render-share-cards.mjs screenshots them to dist/share/ after the build.
 import { films } from './film-index.mjs';
 import { directors, genres, languages, years } from './groups.mjs';
-import { eraOf } from './format.mjs';
+import { eraOf, newestFirst } from './format.mjs';
 import { langName } from './languages.mjs';
 import { othersOf } from './film.mjs';
 
@@ -42,11 +42,11 @@ function groupRows(group) {
 	}));
 }
 
-// Rows of named groups, each its films' strips end to end, oldest first
-const groupedRows = (groups) => groups.map((g) => ({ minutes: [...g.films].sort((a, b) => a.year - b.year).flatMap((f) => f.minutes), name: g.name }));
-// A list of films as groups by decade, leaving out decades with none
-const decadesOf = (list) => ['197', '198', '199', '200', '201', '202']
-	.map((d, i) => ({ name: i === 5 ? '2020–25' : `${1970 + i * 10}s`, films: list.filter((f) => String(f.year).startsWith(d)) })).filter((g) => g.films.length);
+// Rows of named groups, each its films' strips end to end, newest first
+const groupedRows = (groups) => groups.map((g) => ({ minutes: [...g.films].sort(newestFirst).flatMap((f) => f.minutes), name: g.name }));
+// A list of films as groups by decade, newest first, leaving out decades with none
+const decadesOf = (list) => ['202', '201', '200', '199', '198', '197']
+	.map((d, i) => ({ name: i === 0 ? '2020–25' : `${2020 - i * 10}s`, films: list.filter((f) => String(f.year).startsWith(d)) })).filter((g) => g.films.length);
 // An index card's rows: its biggest groups, most nominees first
 const biggest = (groups) => groupedRows([...groups].sort((a, b) => b.films.length - a.films.length).slice(0, INDEX_ROWS));
 

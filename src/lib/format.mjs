@@ -21,6 +21,8 @@ export const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (ch) => ({ 
 export const ERAS = [[1970, 1989, 'e1'], [1990, 2009, 'e2'], [2010, 2025, 'e3']];
 export const eraOf = (year) => ERAS.find(([first, last]) => year >= first && year <= last);
 /** The decades the charts group by, the last one cut at the data's end */
+/** Films newest first, the order of every list on the site (DECISIONS.md, 2026-12-02); a year's films by title */
+export const newestFirst = (a, b) => b.year - a.year || a.title.localeCompare(b.title);
 export const DECADES = ['1970s', '1980s', '1990s', '2000s', '2010s', '2020–25'];
 export const decadeOf = (year) => year >= 2020 ? '2020–25' : `${Math.floor(year / 10) * 10}s`;
 

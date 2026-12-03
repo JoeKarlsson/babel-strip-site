@@ -6,16 +6,16 @@ import { pct } from '../../lib/format.mjs';
 import { collectionPage, filmItems } from '../../lib/structured-data.mjs';
 
 export function getStaticPaths() {
-	return years.map((year, i) => ({ params: { year: year.name }, props: { year, prev: years[i - 1], next: years[i + 1] } }));
+	return years.map((year, i) => ({ params: { year: year.name }, props: { year, older: years[i + 1], newer: years[i - 1] } }));
 }
-const { year: y, prev, next } = Astro.props;
+const { year: y, older, newer } = Astro.props;
 const winner = y.films.find((f) => f.won);
 const names = new Set(y.films.flatMap(directorNames));
 const more = [
 	{ heading: 'Its directors', links: directors.filter((d) => names.has(d.name)).map((d) => ({ href: directorPath(d.slug), label: d.name })) },
 	{ heading: 'Its genres', links: genres.filter((g) => g.films.some((f) => f.year === +y.name)).map((g) => ({ href: genrePath(g.slug), label: g.name, note: String(g.films.filter((f) => f.year === +y.name).length) })) },
 ];
-const nav = [prev && { href: yearPath(prev.name), label: `← ${prev.name}` }, next && { href: yearPath(next.name), label: `${next.name} →` }];
+const nav = [older && { href: yearPath(older.name), label: `← ${older.name}` }, newer && { href: yearPath(newer.name), label: `${newer.name} →` }];
 const title = `The ${y.name} nominees`;
 const description = `The ${y.films.length} films from ${y.name} nominated for Best Picture: ${pct(y.share)} of their dialogue isn't in English.`;
 ---

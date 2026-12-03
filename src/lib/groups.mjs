@@ -2,6 +2,7 @@
 // heard in them, each group with its own URL.
 import { films } from './film-index.mjs';
 import { othersOf } from './film.mjs';
+import { newestFirst } from './format.mjs';
 import { langName, ownName } from './languages.mjs';
 import { slugify } from './text.mjs';
 
@@ -22,7 +23,7 @@ function groupBy(keysOf) {
 	const groups = new Map();
 	for (const f of films) for (const key of keysOf(f)) groups.set(key, [...(groups.get(key) ?? []), f]);
 	return [...groups].filter(([, group]) => group.length >= MIN_GROUP_FILMS)
-		.map(([name, group]) => ({ name, slug: slugify(name), films: group.sort((a, b) => a.year - b.year || a.title.localeCompare(b.title)), share: groupShare(group) }));
+		.map(([name, group]) => ({ name, slug: slugify(name), films: group.sort(newestFirst), share: groupShare(group) }));
 }
 
 export const directorNames = (film) => film.director.split(', ').filter(Boolean);
@@ -31,8 +32,8 @@ export const directorNames = (film) => film.director.split(', ').filter(Boolean)
 export const genres = groupBy((f) => f.genres).sort((a, b) => b.share - a.share);
 /** Directors, most nominees first */
 export const directors = groupBy(directorNames).sort((a, b) => b.films.length - a.films.length || a.name.localeCompare(b.name));
-/** Years, oldest first: every year has five or more nominees */
-export const years = groupBy((f) => [String(f.year)]).sort((a, b) => +a.name - +b.name);
+/** Years, newest first: every year has five or more nominees */
+export const years = groupBy((f) => [String(f.year)]).sort((a, b) => +b.name - +a.name);
 
 // Codes for speech that isn't one language: heard as not English without a name, or no model could name it
 const NOT_A_LANGUAGE = new Set(['other:by-ear', 'other:unknown']);
@@ -48,7 +49,7 @@ export const languages = (() => {
 	for (const f of films) for (const [code] of othersOf(f)) if (!NOT_A_LANGUAGE.has(code)) byCode.set(code, [...(byCode.get(code) ?? []), f]);
 	return [...byCode].map(([code, group]) => ({
 		code, name: langName(code), own: ownName(code), slug: slugify(langName(code)),
-		films: group.sort((a, b) => a.year - b.year || a.title.localeCompare(b.title)),
+		films: group.sort(newestFirst),
 		seconds: group.reduce((sum, f) => sum + secondsOf(f, code), 0),
 		share: groupShare(group),
 	})).sort((a, b) => b.films.length - a.films.length || b.seconds - a.seconds);

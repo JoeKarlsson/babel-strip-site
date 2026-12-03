@@ -159,16 +159,17 @@ function hourMarks(container, x, length) {
 }
 
 function renderWall() {
+	const eras = ERAS.toReversed(); // newest era on top
 	stage.innerHTML = `<div class="wall"><div class="axis"><div>Era</div><div class="ticks"></div></div>
-		${ERAS.map(([first, last, band], i) => `<div class="era"><div class="lab">${first}–${String(last).slice(2)}<span>${films.filter((f) => f.year >= first && f.year <= last).length} films</span><i class="bg-${band}"></i></div><div class="cell"><canvas data-era="${i}" aria-hidden="true"></canvas><div class="pop"><span class="pt"></span><canvas></canvas></div></div></div>`).join('')}</div>
+		${eras.map(([first, last, band], i) => `<div class="era"><div class="lab">${first}–${String(last).slice(2)}<span>${films.filter((f) => f.year >= first && f.year <= last).length} films</span><i class="bg-${band}"></i></div><div class="cell"><canvas data-era="${i}" aria-hidden="true"></canvas><div class="pop"><span class="pt"></span><canvas></canvas></div></div></div>`).join('')}</div>
 		`;
 	hourMarks(stage.querySelector('.ticks'), (m) => (m / MAXMIN) * 100 + '%', MAXMIN);
 	const ROW = 5, POP = 40;
-	const groups = ERAS.map(([first, last]) => films.filter((f) => f.year >= first && f.year <= last));
+	const groups = eras.map(([first, last]) => films.filter((f) => f.year >= first && f.year <= last));
 	const canvases = [...stage.querySelectorAll('canvas[data-era]')];
 	const draw = () => canvases.forEach((c, i) => {
 		const w = c.clientWidth, group = groups[i], mw = w / MAXMIN, ctx = fit(c, w, group.length * ROW);
-		ctx.fillStyle = css('--' + ERAS[i][2]); ctx.fillRect(0, 0, w, group.length * ROW);
+		ctx.fillStyle = css('--' + eras[i][2]); ctx.fillRect(0, 0, w, group.length * ROW);
 		group.forEach((f, r) => [...f.minutes].forEach((ch, m) => { if (ch === '.') return; ctx.fillStyle = minuteColor(ch); ctx.fillRect(m * mw, r * ROW, mw + 0.35, ROW - 1); }));
 	});
 	// the wall's 351 strips are the page's heaviest drawing: done once it nears the screen, not during load

@@ -54,10 +54,12 @@ export function everyFilm(films, { size, me = null, attrs = () => '' }) {
 			const groups = keys.map((name) => films.map((f, j) => [f, j]).filter(([f]) => key(f) === name).sort((a, b) => a[0].s - b[0].s));
 			if (phone) {
 				// on a phone the groups stack as bands, a name and count over the group's dots wrapping across the width; the
-				// chart takes the bands' height
-				const per = Math.floor((W - 24) / step);
+				// chart takes the bands' height; decades newest on top, like every list on the site
+				const per = Math.floor((W - 24) / step), order = keys.map((_, i) => i);
+				if (k === 'decade') order.reverse();
 				let y = 20, labels = '';
-				keys.forEach((name, i) => {
+				order.forEach((i) => {
+					const name = keys[i];
 					labels += `<text class="lab" x="12" y="${y}">${esc(name)}</text>${tick(W - 12, y, count(groups[i]), 'end')}`;
 					y += 14;
 					groups[i].forEach(([, j], n) => { pos[j] = [16 + (n % per) * step, y + Math.floor(n / per) * step]; });

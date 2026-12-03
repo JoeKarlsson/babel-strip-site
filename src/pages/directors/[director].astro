@@ -20,5 +20,5 @@ const description = `${d.name}'s ${d.films.length} Best Picture nominees, minute
 ---
 
 <Base title={title} description={description} card={`directors/${d.slug}`} nav="films" structuredData={collectionPage(Astro.site, directorPath(d.slug), title, description, filmItems(d.films))}>
-	<GroupPage kind="directors" group={d} heading={d.name} line={`Nominated from ${d.films[0].year} to ${d.films.at(-1).year}${wins ? `; ${wins === 1 ? 'one' : wins} won` : ''}.`} more={more} />
+	<GroupPage kind="directors" group={d} heading={d.name} line={`Nominated from ${d.films.at(-1).year} to ${d.films[0].year}${wins ? `; ${wins === 1 ? 'one' : wins} won` : ''}.`} more={more} />
 </Base>

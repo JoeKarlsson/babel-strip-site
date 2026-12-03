@@ -94,7 +94,7 @@ const description = `All ${t.films} Best Picture nominees from 1970 to 2025, cha
 	<section class="box"><h2 id="by-decade">By decade</h2><div class="body">
 		<p class="say" id="c-dec-say">In every decade most nominees are almost all English. The share with more than a tenth is highest in {topDecade.d}.</p>
 		<div class="legend legend-top"><span><i class="bg-white"></i>Under 1% not in English</span><span><i class="bg-e1 light"></i><i class="bg-e2 light"></i><i class="bg-e3 light"></i>1 to 10%</span><span><i class="bg-e1"></i><i class="bg-e2"></i><i class="bg-e3"></i>Over 10%, in each era's colour</span></div>
-		<div class="chart" id="c-dec" aria-describedby="c-dec-say" role="img" aria-label={`Nominees by how much of their talk isn't in English, per decade: ${n.decades.map((d) => `${d.d}, ${d.bands.map((k, i) => `${Math.round(k / d.n * 100)}% ${BANDS[i]}`).join(', ')}`).join('; ')}.`}></div>
+		<div class="chart" id="c-dec" aria-describedby="c-dec-say" role="img" aria-label={`Nominees by how much of their talk isn't in English, per decade: ${n.decades.toReversed().map((d) => `${d.d}, ${d.bands.map((k, i) => `${Math.round(k / d.n * 100)}% ${BANDS[i]}`).join(', ')}`).join('; ')}.`}></div>
 		<div class="data sr-only" data-for="c-dec"></div>
 		<h3 class="subhead">The languages each decade heard</h3>
 		<p class="say" id="c-declang-say">Languages heard for a minute or more: {decadeLanguages.map((k, i) => `${k} in ${i === 5 ? '' : 'the '}${DECADES[i]}`).join(', ')}.</p>
@@ -140,7 +140,7 @@ const description = `All ${t.films} Best Picture nominees from 1970 to 2025, cha
 	<section class="box"><h2>How far to trust these</h2><div class="body">
 		<p class="say">I listened to random clips from each decade. The bar is how often the measurement agreed with my ear.</p>
 		<div class="legend legend-top"><span><i class="bg-ink"></i>Agreed with my ear</span><span><i></i>Disagreed</span></div>
-		<div class="chart" id="c-trust" role="img" aria-label={`Agreement with hand labels by decade: ${n.trust.map((a) => `${a.decade} ${a.agree} of ${a.clear}`).join(', ')}.`}></div>
+		<div class="chart" id="c-trust" role="img" aria-label={`Agreement with hand labels by decade: ${n.trust.toReversed().map((a) => `${a.decade} ${a.agree} of ${a.clear}`).join(', ')}.`}></div>
 		<p class="src"><a href="/how-it-works/">How it works</a></p>
 	</div></section>
 	<div class="tip" aria-hidden="true" slot="after-main"></div>
