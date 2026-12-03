@@ -380,6 +380,16 @@ test('the buttons above "Every film" move the same dots into each view and say i
 	expect(await dots.count()).toBe(count);
 });
 
+test("the numbers page's genre bars and director names open their pages", async ({ page, isMobile }) => {
+	test.skip(isMobile, 'on touch screens the first tap shows the tip and the second opens the page');
+	await page.goto('/numbers/');
+	await page.locator('#c-genre rect[data-href="/genres/war/"]').click();
+	await expect(page).toHaveURL(/\/genres\/war\/$/);
+	await page.goto('/numbers/');
+	await page.locator('#c-dir text[data-href="/directors/ang-lee/"]').click();
+	await expect(page).toHaveURL(/\/directors\/ang-lee\/$/);
+});
+
 test("a film page's nominees chart names the film and moves its dots between views", async ({ page }) => {
 	await page.goto('/films/parasite-2019/');
 	const chart = page.locator('.among');

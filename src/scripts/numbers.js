@@ -21,7 +21,8 @@ const sq = Math.sqrt;
 const SHARE_TICKS = [0, 0.01, 0.05, 0.1, 0.25, 0.5, 1];
 const label = (s) => `${Math.round(s * 1000) / 10}%`;
 /** a mark's hover text (title, then lines); a film's mark also names the film, whose card shows instead */
-const mark = (title, lines, slug) => ` data-tip="${esc(`<b>${esc(title)}</b>${lines.map(esc).join('<br>')}`)}"${slug ? ` data-slug="${slug}" data-line="${esc(lines.join('. '))}"` : ''}`;
+// slug: the film page a click opens, with the film's hover card; href: any other page a click opens (a genre, a director)
+const mark = (title, lines, slug, href) => ` data-tip="${esc(`<b>${esc(title)}</b>${lines.map(esc).join('<br>')}`)}"${slug ? ` data-slug="${slug}" data-line="${esc(lines.join('. '))}"` : ''}${href ? ` data-href="${href}"` : ''}`;
 const svg = (w, h, body) => `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">${body}</svg>`;
 const grid = (x1, x2, y1, y2) => `<line x1="${x1}" x2="${x2}" y1="${y1}" y2="${y2}" stroke="${INK}" stroke-opacity="0.15"/>`;
 const tick = (x, y, text, anchor = 'start') => `<text class="tick" x="${x}" y="${y}" text-anchor="${anchor}">${text}</text>`;
@@ -160,7 +161,8 @@ const charts = {
 		const L = 110, rh = 20, max = D.genres[0].share;
 		return svg(W, D.genres.length * (rh + 6), D.genres.map((g, i) => {
 			const yy = i * (rh + 6), w = g.share / max * (W - L - 60);
-			return `<text class="lab" x="0" y="${yy + 15}">${esc(g.name)}</text><rect x="${L}" y="${yy}" width="${Math.max(w, 2)}" height="${rh}" fill="${INK}"${mark(g.name, [`${g.n} films`, `${pct(g.share)} not in English`, `${g.oneMinute} with a minute or more`])}/>${tick(L + w + 6, yy + 15, pct(g.share))}`;
+			const tip = mark(g.name, [`${g.n} films`, `${pct(g.share)} not in English`, `${g.oneMinute} with a minute or more`], null, g.path);
+			return `<text class="lab" x="0" y="${yy + 15}"${tip}>${esc(g.name)}</text><rect x="${L}" y="${yy}" width="${Math.max(w, 2)}" height="${rh}" fill="${INK}"${tip}/>${tick(L + w + 6, yy + 15, pct(g.share))}`;
 		}).join(''));
 	},
 	'c-dir'(W) {
@@ -169,7 +171,7 @@ const charts = {
 		b += `<text class="axis-title" x="${W - 10}" y="${H - 4}" text-anchor="end">${W < 300 ? 'Not in English →' : "Share of the film's talk not in English →"}</text>`;
 		D.directors.forEach((d, i) => {
 			const yy = i * rh + 11, name = shortName(d.name, keep);
-			b += `<text x="0" y="${yy + 5}" class="lab">${esc(name)}</text>${grid(L, W - 10, yy, yy)}`;
+			b += `<text x="0" y="${yy + 5}" class="lab"${mark(d.name, [`${d.n} nominees`, `${pct(d.share)} not in English`], null, d.path)}>${esc(name)}</text>${grid(L, W - 10, yy, yy)}`;
 			b += d.films.map((f) => `<circle cx="${x(f.s)}" cy="${yy}" r="6" fill="${ERA[eraOf(f.y)]}" stroke="${INK}" stroke-width="2"${mark(`${f.t} (${f.y})`, [d.name, `${pct(f.s)} not in English`], f.slug)}/>`).join('');
 		});
 		return svg(W, H, b);
@@ -292,7 +294,8 @@ function nearestMark(e) {
 document.addEventListener('click', (e) => {
 	const el = e.target.closest?.('[data-tip]') ?? nearestMark(e);
 	if (!el) return hide();
-	if (el.dataset.slug && (shown === el || matchMedia('(hover: hover)').matches)) location.href = filmPath(el.dataset.slug);
+	const to = el.dataset.slug ? filmPath(el.dataset.slug) : el.dataset.href;
+	if (to && (shown === el || matchMedia('(hover: hover)').matches)) location.href = to;
 	else show(el, e.clientX, e.clientY);
 });
 addEventListener('scroll', () => { if (!matchMedia('(hover: hover)').matches) hide(); }, { passive: true });
