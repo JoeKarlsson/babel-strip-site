@@ -85,9 +85,10 @@ export function runsOf(minutes) {
  * trust: films.json's hand-label agreement and uncertain share by decade.
  */
 export function numbersOf(films, windowsOf, trust) {
-	const listed = films.flatMap((f) => {
+	// a listed language names its film by its place in dots, which the page already carries, rather than repeating it 408 times
+	const listed = films.flatMap((f, i) => {
 		const heard = Object.fromEntries(f.languages);
-		return imdbCodes(f.imdbLanguages).filter((c) => c !== 'en').map((code) => ({ t: f.title, y: f.year, lang: langName(code), sec: heard[code] ?? 0, slug: f.slug }));
+		return imdbCodes(f.imdbLanguages).filter((c) => c !== 'en').map((code) => ({ i, lang: langName(code), sec: heard[code] ?? 0 }));
 	});
 	const committed = films.filter((f) => otherSeconds(f) >= ONE_MINUTE);
 	const position = new Array(POSITION_BINS).fill(0);

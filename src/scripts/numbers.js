@@ -224,7 +224,7 @@ const num = (v) => `<td class="n">${v}</td>`;
 const tables = {
 	'c-year': () => [['Film', 'Not in English'], [...D.dots].sort((a, b) => b.y - a.y || a.t.localeCompare(b.t)).map((d) => [film(d.t, d.y, d.slug), num(pct(d.s))])],
 	'c-cer': () => [['Ceremony', 'Nominees', 'Mostly not in English'], D.ceremonies.filter((c) => c.foreign.length).map((c) => [c.c, num(c.n), c.foreign.map((f) => `${film(f.t, c.c - 1, f.slug)}, ${pct(f.s)}${f.won ? ', won' : ''}`).join('; ')])],
-	'c-imdb': () => [['Film', 'Language IMDb lists', 'Heard'], [...D.listed].sort((a, b) => b.sec - a.sec).map((l) => [film(l.t, l.y, l.slug), esc(l.lang), num(l.sec ? mins(l.sec / 60) : 'never')])],
+	'c-imdb': () => [['Film', 'Language IMDb lists', 'Heard'], D.listed.toSorted((a, b) => b.sec - a.sec).map((l) => [film(D.dots[l.i].t, D.dots[l.i].y, D.dots[l.i].slug), esc(l.lang), num(l.sec ? mins(l.sec / 60) : 'never')])],
 	'c-page': () => [['Film', 'In the script', 'In the film'], D.scripts.map((f) => [film(f.t, f.y, f.slug), num(pct(f.p)), num(pct(f.m))])],
 	'c-dec': () => [['Decade', 'Films', 'Under 1%', '1 to 10%', 'Over 10%'], D.decades.toReversed().map((d) => [d.d, num(d.n), ...d.bands.map((k) => num(`${k} (${Math.round(k / d.n * 100)}%)`))])],
 	'c-pos': () => [['Part of the film', 'Share of its non-English talk'], D.position.map((v, i) => [`${i * 5}–${i * 5 + 5}%`, num(pct(v))])],
@@ -250,6 +250,12 @@ addEventListener('pagehide', () => {
 	const boxes = [...document.querySelectorAll('main .box')], i = boxes.findIndex((b) => b.getBoundingClientRect().bottom > 0);
 	if (i >= 0) sessionStorage.setItem(SCROLL_KEY, JSON.stringify({ i, top: boxes[i].getBoundingClientRect().top }));
 });
+// IMDb's languages, one square each, heard ones first; drawn here from the data rather than shipped as 408 elements of HTML
+const heardFor = (sec) => sec >= 60 ? `heard for ${Math.round(sec / 60)} min` : sec > 0 ? `heard for ${sec} seconds` : 'never heard';
+const heardKind = (sec) => sec >= 60 ? 'heard' : sec > 0 ? 'brief' : 'never';
+const KIND_ORDER = { heard: 0, brief: 1, never: 2 };
+document.getElementById('c-imdb').innerHTML = D.listed.toSorted((a, b) => KIND_ORDER[heardKind(a.sec)] - KIND_ORDER[heardKind(b.sec)])
+	.map(({ i, lang, sec }) => `<i class="${heardKind(sec)}"${mark(`${lang} in ${D.dots[i].t} (${D.dots[i].y})`, [`${lang}: ${heardFor(sec)}`], D.dots[i].slug)}></i>`).join('');
 const cameBack = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
 (async () => {
 	for (const [id, draw] of Object.entries(charts)) {

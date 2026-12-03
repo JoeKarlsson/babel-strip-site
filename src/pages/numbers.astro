@@ -11,8 +11,9 @@ import { website } from '../lib/structured-data.mjs';
 
 const windowsOf = (id) => JSON.parse(readFileSync(join(process.cwd(), 'src/data/generated/films', `${id}.json`), 'utf8')).windows;
 // genres and directors come grouped as on their own pages; the charts want each film's share and the films with a minute or more
+// (only the director chart draws each film, so a genre drops its film list: the page weighs under Lighthouse's 300 KB budget)
 const chartGroup = (g) => ({ name: g.name, n: g.films.length, share: g.share, oneMinute: g.films.filter((f) => f.languages.reduce((s, [, v]) => s + v, 0) >= 60).length, films: g.films.map((f) => ({ t: f.title, y: f.year, s: f.share, slug: f.slug })) });
-const n = { ...numbersOf(films, windowsOf, trust), genres: genres.map((g) => ({ ...chartGroup(g), path: genrePath(g.slug) })), directors: [...directors].sort((a, b) => b.share - a.share).map((d) => ({ ...chartGroup(d), path: directorPath(d.slug) })) };
+const n = { ...numbersOf(films, windowsOf, trust), genres: genres.map((g) => ({ ...chartGroup(g), films: undefined, path: genrePath(g.slug) })), directors: [...directors].sort((a, b) => b.share - a.share).map((d) => ({ ...chartGroup(d), path: directorPath(d.slug) })) };
 // a language with its own page opens it from the charts, as a genre's bar opens the genre's
 for (const l of n.languages) { const page = languageOf(l.code); if (page) l.path = languagePath(page.slug); }
 const t = n.totals;
@@ -25,7 +26,6 @@ const decadeLanguages = n.decades.map((d, i) => n.languages.filter((l) => l.code
 const heardFor = (sec) => sec >= 60 ? `heard for ${Math.round(sec / 60)} min` : sec > 0 ? `heard for ${sec} seconds` : 'never heard';
 const filmTip = ([name, sec]) => `<b>${escapeHtml(name)}</b>${heardFor(sec).replace(/^./, (c) => c.toUpperCase())}`;
 const heardKind = (sec) => sec >= 60 ? 'heard' : sec > 0 ? 'brief' : 'never';
-const KIND_ORDER = { heard: 0, brief: 1, never: 2 };
 const byId = new Map(films.map((f) => [f.id, f]));
 const description = `All ${t.films} Best Picture nominees from 1970 to 2025, charted: ${Math.round(t.otherHours)} of ${Math.round(t.hours)} hours of talk aren't in English, by year, ceremony, language, genre and director.`;
 ---
@@ -133,7 +133,6 @@ const description = `All ${t.films} Best Picture nominees from 1970 to 2025, cha
 		))}
 		<p class="say" id="c-imdb-say">Every language IMDb lists for the {t.films} films, one square each:</p>
 		<div class="waffle" id="c-imdb" aria-describedby="c-imdb-say" role="img" aria-label={`${n.listed.length} languages IMDb lists: ${n.listed.filter((l) => l.sec >= 60).length} heard for a minute or more, ${n.listed.filter((l) => l.sec > 0 && l.sec < 60).length} for seconds, ${n.listed.filter((l) => l.sec === 0).length} never.`}>
-			{[...n.listed].sort((a, b) => KIND_ORDER[heardKind(a.sec)] - KIND_ORDER[heardKind(b.sec)]).map((l) => <i class={heardKind(l.sec)} data-tip={filmTip([`${l.lang} in ${l.t} (${l.y})`, l.sec])} data-slug={l.slug} data-line={`${l.lang}: ${heardFor(l.sec)}`} />)}
 		</div>
 		<p class="src">Languages listed: each film's IMDb page. Heard: measured from each film's audio.</p>
 		<div class="data sr-only" data-for="c-imdb"></div>
