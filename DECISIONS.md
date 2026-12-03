@@ -136,3 +136,8 @@ Of six header directions (letterbox film frame, a wordmark built from the 351 st
 - The "Drag the bar, or use the arrow keys, then check." line under Guess first goes: Joe: "That thing fucking sucks."
 - Joe wants more links to film pages wherever the site names a film.
 - The numbers page is too wordy ("nominees not in English 21 best pictures were mostly in another language each sits in a ceremony that nominated... you're adding too much on here, overexplaining everything"), and so is its languages section. He'd like the data to transform and animate between views at the press of a button (on the nominees and on the numbers page), and the languages shown by era or decade, so a rise like Korean's, or Portuguese overtaking Italian, shows. Thinking out loud; mockups first.
+
+## 2026-12-02: numbers page, round 1 verdicts
+
+- Languages: keep the live chart, every language stacked across the eras, all visible at once. No Play button, and none of round 1's race, grid or small-line versions.
+- Wording: one plain sentence per chart is fine ("21 Best Picture nominees were mostly in another language."), and saying where the data comes from is fine.
