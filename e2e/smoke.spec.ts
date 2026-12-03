@@ -137,10 +137,13 @@ test('a long film title wraps instead of pushing the page sideways at 320 px', a
 });
 
 test("the first screen's strip moves by keyboard, and its labels show once the playhead has passed them", async ({ page }) => {
+	// the playhead holds at minute 0 until the clock runs, so Home changes nothing, as on a slow phone
+	await page.clock.install();
 	await page.goto('/');
 	const track = page.getByRole('slider', { name: 'Minute of Babel' });
 	await track.focus();
 	await page.keyboard.press('Home');
+	await page.clock.runFor(1000);
 	await expect(track).toHaveValue('0');
 	await expect(page.locator('.hero .labs span:not(.off)')).toHaveCount(1);
 	await page.keyboard.press('End');

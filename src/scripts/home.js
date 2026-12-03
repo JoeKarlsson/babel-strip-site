@@ -91,6 +91,8 @@ const filmsWith = (ch) => films.filter((f) => f.minutes.includes(ch)).length;
 	track.addEventListener('pointerdown', fromPointer);
 	// the keyboard and screen readers move the strip through its native range input; the pointer works on the canvas
 	range.addEventListener('input', () => { stop(); at(+range.value); });
+	// a key that leaves the value where it is (Home at minute 0) fires no input, but it's still the visitor taking over
+	range.addEventListener('keydown', stop);
 	hero.querySelector('[data-next-film]').addEventListener('click', () => load(reel[++shown % reel.length]));
 	watchSize(track, () => { draw(); annotate(); at(m); });
 	play();
