@@ -226,6 +226,20 @@ test("a film page's language opens that language's page, listing every film with
 	await expect(page.locator('.fcards .small').first()).toContainText('min of Italian');
 });
 
+test("a language that never fills a whole minute lights nothing on its wall, not every language", async ({ page }) => {
+	await page.goto('/languages/corsican/');
+	await expect(page.locator('.gwall-note')).toContainText('never fills a whole minute');
+	await page.locator('.fcards canvas').first().scrollIntoViewIfNeeded();
+	// the card strip: no pixel in the ink colour, which marks the page's language
+	const inked = () => page.locator('.fcards canvas').first().evaluate((c: HTMLCanvasElement) => {
+		if (c.width === 300) return null;
+		const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
+		for (let i = 0; i < d.length; i += 4) if (d[i] < 40 && d[i + 1] < 40 && d[i + 2] < 40 && d[i + 3] > 200) return true;
+		return false;
+	});
+	await expect.poll(inked).toBe(false);
+});
+
 test("a film page's See all opens its year's page", async ({ page }) => {
 	await page.goto('/films/forrest-gump-1994/');
 	await page.locator('.seeall').click();

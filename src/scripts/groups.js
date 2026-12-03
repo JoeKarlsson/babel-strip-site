@@ -6,9 +6,11 @@ import { drawCards, nearest, pointAtFilms, SHARE_TICKS, shareScale, tickLabel } 
 import { eraOf } from '../lib/format.mjs';
 
 const index = await loadFilmIndex();
-// a language's page lights only that language, on the wall and the cards
+// a language's page lights only that language, on the wall and the cards. A language that never fills a whole minute
+// has no minute character; it gets one no minute has, so nothing lights instead of everything
+const NO_MINUTE = '-';
 const pageLanguage = document.querySelector('.gwall')?.dataset.lang;
-if (pageLanguage) spotlight.char = Object.keys(index.chars).find((ch) => index.chars[ch] === pageLanguage) ?? null;
+if (pageLanguage) spotlight.char = Object.keys(index.chars).find((ch) => index.chars[ch] === pageLanguage) ?? NO_MINUTE;
 drawCards(index);
 
 // ---------- a group's wall ----------

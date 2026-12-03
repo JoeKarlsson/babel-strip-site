@@ -28,7 +28,7 @@ const density = group.films.length <= 24 ? 'rows-l' : group.films.length <= 80 ?
 	{nav && <p class="ynav">{nav[0] ? <a href={nav[0].href} rel="prev">{nav[0].label}</a> : <span></span>}{nav[1] && <a href={nav[1].href} rel="next">{nav[1].label}</a>}</p>}
 </div>
 <div class={`gwall ${density}`} data-lang={lang?.code} aria-hidden="true"><canvas></canvas>{group.films.map((f) => <i data-id={f.id}></i>)}</div>
-<p class="small gwall-note">One row per film, on one time scale{lang && `, only ${lang.name} in black`}.<span class="say-mouse"> Point at a row.</span></p>
+<p class="small gwall-note">One row per film, on one time scale{lang && (group.films.some((f) => f.minutes.includes(lang.code)) ? `, only ${lang.name} in black` : `. ${lang.name} never fills a whole minute, so no row shows it`)}.<span class="say-mouse"> Point at a row.</span></p>
 <StripKey lang={lang} />
 <div class="sortby" role="group" aria-label="Sort the films"><span>Sort</span><button type="button" data-sort="year" aria-pressed="true">Oldest first</button><button type="button" data-sort="share" aria-pressed="false">{lang ? `Most ${lang.name}` : 'Most not in English'}</button></div>
 <FilmCards films={group.films} lang={lang} />
