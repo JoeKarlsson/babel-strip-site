@@ -435,8 +435,8 @@ test("the numbers page's language bars and names open their language's page", as
 test("the browse row is one line on a 390 px phone", async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto('/languages/');
-	// measured in the site's font, not the fallback CI shows until it arrives (f718b16: Linux's fallback is another width)
-	await page.evaluate(() => document.fonts.load('700 15px "Bricolage Grotesque"'));
+	// measured in the site's font, which can arrive after the page has loaded
+	await page.evaluate(() => document.fonts.load('700 14px "Bricolage Grotesque"'));
 	const tops = await page.locator('.gnav a').evaluateAll((links) => new Set(links.map((a) => Math.round(a.getBoundingClientRect().top))).size);
 	expect(tops).toBe(1);
 });
