@@ -249,11 +249,11 @@ test("a film page's See all opens its year's page", async ({ page }) => {
 test("a group's sort puts the most talk not in English first, and back", async ({ page }) => {
 	await page.goto('/genres/war/');
 	const first = () => page.locator('.fcards b').first().textContent();
-	expect(await first()).toBe('M*A*S*H');
+	expect(await first()).toBe('The Zone of Interest');
 	await page.locator('[data-sort=share]').click();
 	expect(await first()).toBe('All Quiet on the Western Front');
 	await page.locator('[data-sort=year]').click();
-	expect(await first()).toBe('M*A*S*H');
+	expect(await first()).toBe('The Zone of Interest');
 });
 
 test("pointing at a group's wall names the film in that row, and a click opens it", async ({ page, isMobile }) => {
@@ -261,11 +261,13 @@ test("pointing at a group's wall names the film in that row, and a click opens i
 	await page.goto('/genres/war/');
 	const wall = page.locator('.gwall');
 	await wall.scrollIntoViewIfNeeded();
-	// the first row is M*A*S*H, oldest first
+	// the wall listens for the pointer once the film index has loaded, the same moment it draws; a hover before that is lost
+	await expect.poll(() => wall.locator('canvas').evaluate((c: HTMLCanvasElement) => c.width !== 300)).toBe(true);
+	// the first row is The Zone of Interest, newest first
 	await wall.hover({ position: { x: 100, y: 8 } });
-	await expect(page.locator('.tip')).toContainText('M*A*S*H');
+	await expect(page.locator('.tip')).toContainText('The Zone of Interest');
 	await wall.click({ position: { x: 100, y: 8 } });
-	await expect(page).toHaveURL(/\/films\/m-a-s-h-1970\/$/);
+	await expect(page).toHaveURL(/\/films\/the-zone-of-interest-2023\/$/);
 });
 
 test("pointing at a dot on an index page's ruler names its film, and a click opens it", async ({ page, isMobile }) => {
@@ -273,11 +275,11 @@ test("pointing at a dot on an index page's ruler names its film, and a click ope
 	await page.goto('/years/');
 	const ruler = page.locator('.rrows canvas').first();
 	await expect.poll(() => ruler.evaluate((c: HTMLCanvasElement) => c.width !== 300)).toBe(true);
-	// 1970's films with no other language sit at 0%, the ruler's left end
+	// the top row is 2025, newest first: its films with no other language sit at 0%, the ruler's left end
 	await ruler.hover({ position: { x: 9, y: 18 } });
-	await expect(page.locator('.tip')).toContainText('1970');
+	await expect(page.locator('.tip')).toContainText('2025');
 	await ruler.click({ position: { x: 9, y: 18 } });
-	await expect(page).toHaveURL(/\/films\/[^/]+-1970\/$/);
+	await expect(page).toHaveURL(/\/films\/[^/]+-2025\/$/);
 });
 
 test('an index page draws a ruler for every group', async ({ page }) => {
@@ -355,7 +357,7 @@ test("every numbers chart has a table of its figures for screen readers, hidden 
 	}
 	await expect(page.getByRole('table', { name: 'Page vs screen, as a table' })).toBeAttached();
 	if (isMobile) return;
-	await page.locator('#c-year [data-slug]').first().hover();
+	await page.locator('#c-year [data-slug]').last().hover(); // the last dot is drawn on top, so no other covers it
 	await expect(page.locator('.hc')).toBeVisible();
 	await page.keyboard.press('Escape');
 	await expect(page.locator('.hc')).toBeHidden();
