@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { LANG } from '../src/lib/languages.mjs';
 import { imdbCodes, numbersOf, placeStills, positionOf, runsOf, shortName } from '../src/lib/numbers.mjs';
 
 test('positionOf spreads non-English talk over the runtime and keeps a window that runs past the end', () => {
@@ -51,4 +52,10 @@ test('shortName cuts given names to initials past the limit, keeps particles and
 	assert.equal(shortName('Ang Lee', 15), 'Ang Lee');
 	assert.equal(shortName('Андрей Арсеньевич Тарковский', 15), 'А. А. Тарковский');
 	assert.equal(shortName('Élodie Ñúñez-Martín', 15), 'É. Ñúñez-Martín');
+});
+
+test('every language code in the data, heard or listed by IMDb, has a name, so no page shows a bare code', () => {
+	const { films } = JSON.parse(readFileSync(new URL('../src/data/generated/films.json', import.meta.url)));
+	const codes = new Set(films.flatMap((f) => [...imdbCodes(f.imdbLanguages), ...f.languages.map(([code]) => code)]));
+	assert.deepEqual([...codes].filter((c) => c !== 'en' && !c.startsWith('other:') && !LANG[c]), []);
 });
