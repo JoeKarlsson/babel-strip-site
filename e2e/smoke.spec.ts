@@ -222,7 +222,8 @@ test("a film page's language opens that language's page, listing every film with
 	await page.locator('.lrow[data-code=it] .lpage').click();
 	await expect(page).toHaveURL(/\/languages\/italian\/$/);
 	await expect(page.locator('h1')).toContainText('Italian');
-	await expect(page.locator('.fcards a')).toHaveCount(29);
+	// 27 with 3 s or more of Italian, judged on unrounded seconds (CODA's 2.5 s doesn't count)
+	await expect(page.locator('.fcards a')).toHaveCount(27);
 	await page.locator('[data-sort=share]').click();
 	await expect(page.locator('.fcards b').first()).toHaveText('Life Is Beautiful');
 	await expect(page.locator('.fcards .small').first()).toContainText('min of Italian');
@@ -346,18 +347,25 @@ test("hovering along a film's strip doesn't shift the page as captions change", 
 	expect(await page.evaluate(() => window.__shifts.reduce((a, b) => a + b, 0))).toBeLessThanOrEqual(0.02);
 });
 
-test("every numbers chart has a table of its figures for screen readers, hidden and out of the Tab order, and Esc closes the hover card", async ({ page, isMobile }) => {
+test("every numbers chart has a table of its figures for screen readers, hidden; only genre and director names take Tab, and their table shows with the focus; Esc closes the hover card", async ({ page, isMobile }) => {
 	await page.goto('/numbers/');
 	const holders = page.locator('.data[data-for]');
 	const count = await holders.count();
 	expect(count).toBeGreaterThan(5);
+	const keyboard = ['c-genre', 'c-dir'];
 	for (let i = 0; i < count; i++) {
 		const holder = holders.nth(i);
 		await expect(holder.locator('table tbody tr').first()).toBeAttached();
 		expect(await holder.evaluate((el) => el.getBoundingClientRect().width)).toBeLessThanOrEqual(1);
-		expect(await holder.locator('a:not([tabindex="-1"])').count()).toBe(0);
+		const tabbable = await holder.locator('a:not([tabindex="-1"])').count();
+		if (keyboard.includes(await holder.getAttribute('data-for'))) expect(tabbable).toBeGreaterThan(0); else expect(tabbable).toBe(0);
 	}
 	await expect(page.getByRole('table', { name: 'Page vs screen, as a table' })).toBeAttached();
+	await expect(page.getByRole('table', { name: 'How far to trust these, as a table' })).toBeAttached();
+	// a genre's name takes the focus and its table comes into view, so the keyboard never lands on an invisible link
+	const genres = page.locator('.data[data-for="c-genre"]');
+	await genres.locator('th a').first().focus();
+	expect(await genres.evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThan(100);
 	if (isMobile) return;
 	await page.locator('#c-year [data-slug]').last().hover(); // the last dot is drawn on top, so no other covers it
 	await expect(page.locator('.hc')).toBeVisible();
