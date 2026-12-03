@@ -10,6 +10,11 @@ Joe's verdicts on the site's design, newest first. Each one stands until he chan
 
 - Offered a 30-second cutoff for which films count under a language (to drop noise like CODA's 3 s of Italian), after checking it would also drop real lines (Amadeus's and Titanic's Italian) and 21 of the 47 language pages: "That's fine, you can skip it." A film counts under every language its film page lists (3 s or more); each card says how much.
 
+## 2026-12-02: every film page shows its scenes' stills and a frame a minute
+
+- Asked for images from the scenes on the "longest scenes in another language" cards of every film page: each card shows a still from inside its scene.
+- Offered the frame-a-minute scrubbing for all 351 films, not only the 25 pilot films (about 240 MB in the repo): "Yeah, fix everything."
+
 ## 2026-12-02: every list newest first
 
 - "On all the pages, can we go from most recent to least recent? So I want like 1970 at the bottom." Every list of films, years, eras and decades runs 2025 first: Every film, Years, each group page and its default sort ("Newest first"), the home wall, share-card rows and the numbers page's decade rows. Charts with time running left to right keep 1970 on the left, and a year page's arrows stay older left, newer right.

@@ -1,10 +1,10 @@
 // Builds the film-page media that only exist on the machine that measured the films, not in the public dataset:
-// one saved frame per minute for the 25 films whose frames were kept, and one line a minute of each film's own English
-// subtitles for what's spoken in another language, where its subtitle track covers it. Joe approved both as short excerpts
-// (DECISIONS.md, 2026-12-01). The output is committed, since CI can't reach the media:
-//   public/frames/<imdb>/<minute>.webp     src/data/captions/<imdb>.json     src/data/media.json (what exists)
-// and, for every film, a still from each of its longest scenes in another language (Joe, 2026-12-02: images from those
-// scenes on all the film pages): public/scenes/<imdb>/<second>.webp
+// one saved frame per minute of every film, a still from each of its longest scenes in another language, and one line a
+// minute of each film's own English subtitles for what's spoken in another language, where its subtitle track covers it.
+// Joe approved them as short excerpts (DECISIONS.md, 2026-12-01 and 2026-12-02). The output is committed, since CI can't
+// reach the media:
+//   public/frames/<imdb>/<minute>.webp     public/scenes/<imdb>/<second>.webp
+//   src/data/captions/<imdb>.json          src/data/media.json (what exists)
 //
 // Usage: BABEL_MEDIA_DIR=../babel-strip/media/kept npm run media    (after npm run data)
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -19,8 +19,6 @@ if (!MEDIA || !existsSync(MEDIA)) throw new Error('Set BABEL_MEDIA_DIR to the me
 
 // the measuring run saved a frame a minute for its first films, then one every 10 seconds
 const FRAME_INTERVALS = [10, 60];
-// the pilot films whose frame a minute Joe approved for the strip's scrubbing (DECISIONS.md, 2026-12-01)
-const PILOT_FRAMES = new Set(['tt0068646', 'tt0071562', 'tt0072684', 'tt0077928', 'tt0077416', 'tt0082971', 'tt0099348', 'tt0099674', 'tt0253474', 'tt0335266', 'tt0449467', 'tt1010048', 'tt0361748', 'tt0887912', 'tt1193138', 'tt1024648', 'tt5726616', 'tt1825683', 'tt6155172', 'tt1950186', 'tt10633456', 'tt3581652', 'tt6710474', 'tt14444726', 'tt13238346']);
 // scene cards show at most about 430 px wide; twice that covers a Retina screen
 const SCENE_WIDTH = 860;
 // a subtitle track has to cover this share of a film's other-language windows to be its captions; below it, the
@@ -52,7 +50,7 @@ for (const f of films) {
 	const names = existsSync(frameDir) ? readdirSync(frameDir).filter((n) => n.endsWith('.jpg')).sort() : [];
 	const every = FRAME_INTERVALS.find((s) => Math.abs(names.length * s - f.duration) / f.duration <= 0.05);
 	if (names.length && !every) throw new Error(`${f.id} ${f.title}: ${names.length} frames don't fit its ${f.duration} s at one every ${FRAME_INTERVALS.join(' or ')} s`);
-	if (names.length && PILOT_FRAMES.has(f.id)) {
+	if (names.length) {
 		const out = join(ROOT, 'public/frames', f.id), minutes = Math.ceil(f.duration / 60);
 		mkdirSync(out);
 		// the frame from the middle of each minute, so it shows that minute's block on the strip
