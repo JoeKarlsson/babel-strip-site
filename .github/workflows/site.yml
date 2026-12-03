@@ -3,10 +3,13 @@ name: Site
 # Builds and tests the site on every change; a push to main that passes every check deploys it to GitHub Pages.
 # One job builds dist/; the browser tests, each Lighthouse page and the link check then run side by side on that
 # same build, so a run takes as long as its slowest check rather than the sum of them.
+# A change to only the decisions log or the mockups skips CI: neither is part of the built site.
 on:
   push:
     branches: [main]
+    paths-ignore: [DECISIONS.md, '.mockups/**']
   pull_request:
+    paths-ignore: [DECISIONS.md, '.mockups/**']
   workflow_dispatch:
 
 permissions:
