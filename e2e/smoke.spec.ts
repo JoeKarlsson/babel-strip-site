@@ -422,6 +422,23 @@ test("the numbers page's genre bars and director names open their pages", async 
 	await expect(page).toHaveURL(/\/directors\/ang-lee\/$/);
 });
 
+test("the numbers page's language bars and names open their language's page", async ({ page, isMobile }) => {
+	test.skip(isMobile, 'on touch screens the first tap shows the tip and the second opens the page');
+	await page.goto('/numbers/');
+	await page.locator('#c-lang rect[data-href="/languages/italian/"]').first().click();
+	await expect(page).toHaveURL(/\/languages\/italian\/$/);
+	await page.goto('/numbers/');
+	await page.locator('#c-declang text[data-href="/languages/korean/"]').click();
+	await expect(page).toHaveURL(/\/languages\/korean\/$/);
+});
+
+test("the browse row is one line on a 390 px phone", async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto('/languages/');
+	const tops = await page.locator('.gnav a').evaluateAll((links) => new Set(links.map((a) => Math.round(a.getBoundingClientRect().top))).size);
+	expect(tops).toBe(1);
+});
+
 test("Page vs screen's film names open their films, and the languages by decade say what each square is", async ({ page, isMobile }) => {
 	test.skip(isMobile, 'on touch screens the first tap shows the card and the second opens the page');
 	await page.goto('/numbers/');

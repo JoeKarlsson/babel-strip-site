@@ -23,7 +23,7 @@ const sq = Math.sqrt;
 const SHARE_TICKS = [0, 0.01, 0.05, 0.1, 0.25, 0.5, 1];
 const label = (s) => `${Math.round(s * 1000) / 10}%`;
 // a mark's hover text (title, then lines). slug: the film page a click opens, whose card shows instead of the text;
-// href: any other page a click opens (a genre, a director)
+// href: any other page a click opens (a genre, a director, a language)
 const mark = (title, lines, slug, href) => ` data-tip="${esc(`<b>${esc(title)}</b>${lines.map(esc).join('<br>')}`)}"${slug ? ` data-slug="${slug}" data-line="${esc(lines.join('. '))}"` : ''}${href ? ` data-href="${href}"` : ''}`;
 const svg = (w, h, body) => `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">${body}</svg>`;
 const grid = (x1, x2, y1, y2) => `<line x1="${x1}" x2="${x2}" y1="${y1}" y2="${y2}" stroke="${INK}" stroke-opacity="0.15"/>`;
@@ -129,10 +129,10 @@ const charts = {
 		let b = DECADES.map((d, i) => `<text class="lab" x="${L + cw * (i + 0.5)}" y="18" text-anchor="middle">${phone ? `’${d.slice(2, 4)}${i === 5 ? '–25' : 's'}` : d}</text>`).join('');
 		rows.forEach((l, r) => {
 			const y = top + r * rh + rh / 2;
-			b += `<text class="lab" x="${L - 10}" y="${y + 5}" text-anchor="end">${esc(l.name)}</text>${grid(L, W, y, y)}`;
+			b += `<text class="lab" x="${L - 10}" y="${y + 5}" text-anchor="end"${mark(l.name, [`Heard for ${mins(l.total)} in all`], null, l.path)}>${esc(l.name)}</text>${grid(L, W, y, y)}`;
 			l.decades.forEach((m, i) => {
 				if (m < 1) return;
-				b += `<rect x="${L + cw * (i + 0.5) - s / 2}" y="${y - s / 2}" width="${s}" height="${s}" fill="${tint(ERA[Math.min(2, i >> 1)], 0.25 + 0.75 * Math.log(m) / Math.log(max))}" stroke="${INK}" stroke-width="2"${mark(`${l.name}, ${DECADES[i]}`, [`Heard for ${mins(m)}`])}/>`;
+				b += `<rect x="${L + cw * (i + 0.5) - s / 2}" y="${y - s / 2}" width="${s}" height="${s}" fill="${tint(ERA[Math.min(2, i >> 1)], 0.25 + 0.75 * Math.log(m) / Math.log(max))}" stroke="${INK}" stroke-width="2"${mark(`${l.name}, ${DECADES[i]}`, [`Heard for ${mins(m)}`], null, l.path)}/>`;
 			});
 		});
 		return svg(W, top + rows.length * rh + 6, b);
@@ -155,13 +155,13 @@ const charts = {
 		let b = '';
 		rows.forEach((l, r) => {
 			const yy = r * (rh + 6);
-			b += `<text class="lab" x="0" y="${yy + 17}">${esc(W < 400 && l.name.startsWith('Not English') ? 'By ear' : l.name)}</text>`;
+			b += `<text class="lab" x="0" y="${yy + 17}"${l.path ? mark(l.name, [`Heard for ${mins(l.total)} in all`], null, l.path) : ''}>${esc(W < 400 && l.name.startsWith('Not English') ? 'By ear' : l.name)}</text>`;
 			let at = L;
 			l.decades.forEach((m, i) => {
 				// under half a minute in a decade would draw as a sliver of outline, not a colour; the total still counts it
 				if (m < 0.5) return;
 				const w = Math.max(2, x(m));
-				b += `<rect x="${at}" y="${yy}" width="${w}" height="${rh}" fill="${DECADE_COLOURS[i]}" stroke="${INK}" stroke-width="2"${mark(l.name, [DECADES[i], mins(m)])}/>`;
+				b += `<rect x="${at}" y="${yy}" width="${w}" height="${rh}" fill="${DECADE_COLOURS[i]}" stroke="${INK}" stroke-width="2"${mark(l.name, [DECADES[i], mins(m)], null, l.path)}/>`;
 				at += w + 2;
 			});
 			b += tick(at + 6, yy + 17, mins(l.total));
@@ -228,7 +228,7 @@ const tables = {
 	'c-page': () => [['Film', 'In the script', 'In the film'], D.scripts.map((f) => [film(f.t, f.y, f.slug), num(pct(f.p)), num(pct(f.m))])],
 	'c-dec': () => [['Decade', 'Films', 'Under 1%', '1 to 10%', 'Over 10%'], D.decades.toReversed().map((d) => [d.d, num(d.n), ...d.bands.map((k) => num(`${k} (${Math.round(k / d.n * 100)}%)`))])],
 	'c-pos': () => [['Part of the film', 'Share of its non-English talk'], D.position.map((v, i) => [`${i * 5}–${i * 5 + 5}%`, num(pct(v))])],
-	'c-lang': () => [['Language', ...DECADES, 'Total'], D.languages.map((l) => [esc(l.name), ...l.decades.map((m) => num(m ? mins(m) : '–')), num(mins(l.total))])],
+	'c-lang': () => [['Language', ...DECADES, 'Total'], D.languages.map((l) => [l.path ? `<a href="${l.path}">${esc(l.name)}</a>` : esc(l.name), ...l.decades.map((m) => num(m ? mins(m) : '–')), num(mins(l.total))])],
 	'c-conc': () => [['Film', 'Minutes not in English'], D.minutes.map((f) => [film(f.t, f.y, f.slug), num(mins(f.min))])],
 	'c-genre': () => [['Genre', 'Films', 'Not in English'], D.genres.map((g) => [`<a href="${g.path}">${esc(g.name)}</a>`, num(g.n), num(pct(g.share))])],
 	'c-dir': () => [['Director', 'Not in English', 'Films'], D.directors.map((d) => [`<a href="${d.path}">${esc(d.name)}</a>`, num(pct(d.share)), d.films.map((f) => `${film(f.t, f.y, f.slug)}, ${pct(f.s)}`).join('; ')])],

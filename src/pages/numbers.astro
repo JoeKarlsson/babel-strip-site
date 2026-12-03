@@ -5,7 +5,7 @@ import Base from '../layouts/Base.astro';
 import '../styles/numbers.css';
 import { films, jsonForScriptElement, trust } from '../lib/film-index.mjs';
 import { DECADES, escapeHtml, filmPath, pct, stillSrcset, stillUrl } from '../lib/format.mjs';
-import { directorPath, directors, genrePath, genres } from '../lib/groups.mjs';
+import { directorPath, directors, genrePath, genres, languageOf, languagePath } from '../lib/groups.mjs';
 import { numbersOf } from '../lib/numbers.mjs';
 import { website } from '../lib/structured-data.mjs';
 
@@ -13,6 +13,8 @@ const windowsOf = (id) => JSON.parse(readFileSync(join(process.cwd(), 'src/data/
 // genres and directors come grouped as on their own pages; the charts want each film's share and the films with a minute or more
 const chartGroup = (g) => ({ name: g.name, n: g.films.length, share: g.share, oneMinute: g.films.filter((f) => f.languages.reduce((s, [, v]) => s + v, 0) >= 60).length, films: g.films.map((f) => ({ t: f.title, y: f.year, s: f.share, slug: f.slug })) });
 const n = { ...numbersOf(films, windowsOf, trust), genres: genres.map((g) => ({ ...chartGroup(g), path: genrePath(g.slug) })), directors: [...directors].sort((a, b) => b.share - a.share).map((d) => ({ ...chartGroup(d), path: directorPath(d.slug) })) };
+// a language with its own page opens it from the charts, as a genre's bar opens the genre's
+for (const l of n.languages) { const page = languageOf(l.code); if (page) l.path = languagePath(page.slug); }
 const t = n.totals;
 const scriptsMore = n.scripts.filter((f) => f.m > f.p).length;
 const BANDS = ['under 1% not in English', '1 to 10%', 'over 10%'];
