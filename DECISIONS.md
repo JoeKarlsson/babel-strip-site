@@ -121,3 +121,7 @@ Of six header directions (letterbox film frame, a wordmark built from the 351 st
 
 - Of round 4 (`.mockups/brand/round4.html`), Joe likes C1 most: the headline is the question the page answers ("How much of this film is in English?"). It's "enticing and kind of explains what's going on a little bit, but still encourages people to click through." The cold read had recommended C5 (name, finding and a key); Joe prefers the question.
 - C1's layout is off: a big empty gap under the question on the film card, and empty space left of the strips on the director and year cards. Next: C1's question with a layout that fills the card.
+
+## 2026-12-02: share cards: Q2, a question that names the page
+
+- Joe picked Q2 (`.mockups/brand/round5.html`): logo 4 in one colour on the page's still, tinted in its era colour; the question names the page ("How much of Inglourious Basterds is in English?"); under it the strip, or one strip per film on a director, genre or year page, at full width with each language in its own colour on a film; a one-line key and "Start → end" along the bottom.
