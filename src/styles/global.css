@@ -125,6 +125,11 @@ h2.sec { font-weight: 800; font-size: clamp(28px, 3vw, 40px); margin: 44px 0 6px
 .film-key { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin: 10px 0 0; font-size: 17px; font-weight: 600; }
 .film-key i { display: inline-block; width: 22px; height: 14px; border: 2px solid var(--ink); vertical-align: -2px; margin-right: 6px; }
 .film-key .small { font-weight: 400; }
+/* a film's key names each of its languages in a fixed-width cell, so its rows don't change when the web font swaps in
+   (wrapped as flowing text, six languages re-wrapped on the swap: Lighthouse CLS 0.055 on The Godfather Part II) */
+.strip-sec .film-key { display: grid; grid-template-columns: repeat(auto-fill, 160px); }
+.strip-sec .film-key > span { display: flex; align-items: baseline; }
+.strip-sec .film-key > span > i { flex: none; }
 .lrow .nmb { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font: inherit; }
 .lrow button.nmb:hover, .lrow button.nmb:focus-visible { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .lrow button.nmb:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
