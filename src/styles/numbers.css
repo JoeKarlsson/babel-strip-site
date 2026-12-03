@@ -56,6 +56,8 @@
 }
 
 .legend i.dot.some { background: var(--pale); }
+/* a chart's hidden table shows while the keyboard is in it, so a focused link is never invisible */
+.data.sr-only:focus-within { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; margin-top: 12px; }
 .legend i.bg-e1.light { background: color-mix(in srgb, var(--e1) 50%, #ffffff); }
 .legend i.bg-e2.light { background: color-mix(in srgb, var(--e2) 50%, #ffffff); }
 .legend i.bg-e3.light { background: color-mix(in srgb, var(--e3) 50%, #ffffff); }
@@ -72,7 +74,7 @@
 .legend .lang { font-size: 14px; line-height: 20px; }
 .lang.heard { background: var(--ink); color: var(--paper); }
 .lang.brief { background: var(--pale); }
-.lang.never { border-style: dashed; color: var(--muted); text-decoration: line-through; text-decoration-thickness: 2px; }
+.lang.never { border-style: dashed; color: var(--muted); }
 .waffle { display: flex; flex-wrap: wrap; gap: 3px; }
 .waffle i { width: 14px; height: 14px; border: 2px solid var(--ink); cursor: pointer; }
 .waffle i.heard { background: var(--ink); } .waffle i.brief { background: var(--pale); } .waffle i.never { border-style: dashed; border-color: #6b6b6b; }

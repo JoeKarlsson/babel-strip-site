@@ -86,10 +86,12 @@ function paint() {
 	ctx.fillStyle = css('--' + eraOf(year)[2]); ctx.fillRect(0, 0, w, h);
 	const hatch = hatchPattern(ctx);
 	for (const [a, b, code] of windows) {
-		ctx.fillStyle = (shown() && code !== shown()) || code === 'en' ? '#ffffff' : code === 'uncertain' ? hatch : colorOf[code] || '#111111';
-		// English and unclear talk at their true width; another language at least 1 px, so even a few seconds of it stay
-		// visible. A 2 px floor on every window made a phone's strip look three times as talky as the film is
-		ctx.fillRect(a * pxPerSec, 0, Math.max((b - a) * pxPerSec, code === 'en' || code === 'uncertain' ? 0 : 1), h);
+		// a language under MIN_LANGUAGE_SECONDS has no colour of its own; drawing it in the first language's would misname it
+		if (code !== 'en' && code !== 'uncertain' && !colorOf[code]) continue;
+		ctx.fillStyle = (shown() && code !== shown()) || code === 'en' ? '#ffffff' : code === 'uncertain' ? hatch : colorOf[code];
+		// every window at its true width: any minimum, even 1 px for other languages only, inflated them on a phone
+		// (Babel drew 78% other-language against a true 55%)
+		ctx.fillRect(a * pxPerSec, 0, (b - a) * pxPerSec, h);
 	}
 	paintTalk(hatch);
 	at(cur);

@@ -68,10 +68,10 @@ for (const id of readdirSync(join(dir, 'films')).filter((n) => /^tt\d+$/.test(n)
 		runtime: Number(det.runtime_min) || null, director: det.director || '', genres: (det.genres || '').split(',').map((x) => x.trim()).filter(Boolean), imdbLanguages: (det.imdb_languages || '').split(',').map((x) => x.trim()).filter(Boolean),
 		setIn: (det.narrative_countries || '').split(';').map((x) => x.trim()).filter(Boolean), backdrop: tmdb[id]?.backdrop ?? null,
 		share: s.nonEnglish ?? 0, low: s.low ?? 0, high: s.high ?? 0, speech: Math.round(s.speech), duration: Math.round(strip.duration),
-		languages: Object.entries(s.seconds).filter(([l]) => l !== 'en' && l !== 'uncertain').sort((a, b) => b[1] - a[1]).map(([l, v]) => [l, Math.round(v)]),
+		languages: Object.entries(s.seconds).filter(([l]) => l !== 'en' && l !== 'uncertain').sort((a, b) => b[1] - a[1]).map(([l, v]) => [l, Math.round(v * 10) / 10]),
 		english: Math.round(s.seconds.en ?? 0), unclear: Math.round(s.seconds.uncertain ?? 0),
 		settled: Object.fromEntries(Object.entries(settled).map(([k, v]) => [k, Math.round(v)])),
-		script: script ? [Math.round(script.planned_share * 10000) / 10000, Math.round(script.measured_share * 10000) / 10000] : null,
+		script: script ? [Math.round(script.planned_share * 10000) / 10000, Math.round(script.measured_share * 10000) / 10000, Math.round(script.planned_share_prose * 10000) / 10000] : null,
 		minutes: minuteLanguages(segs, strip.duration),
 	};
 	films.push(film);

@@ -47,7 +47,7 @@ export function everyFilm(films, { size, me = null, attrs = () => '' }) {
 				films.forEach((f, j) => { pos[j] = [xOf(f.y + 0.5 + jitter(f.id) * 0.7), yOf(f.s)]; });
 				const guides = [0, 0.25, 1].map((s) => `<line x1="${L}" x2="${W - R}" y1="${yOf(s)}" y2="${yOf(s)}" stroke="${INK}" stroke-opacity="${s ? 0.15 : 1}" stroke-width="${s ? 1 : 2}"/>`).join('');
 				const labels = (phone ? [1970, 1990, 2010] : [1970, 1980, 1990, 2000, 2010, 2020]).map((y) => tick(xOf(y), H - 8, y, 'middle')).join('')
-					+ [[0, '0%'], [0.25, '25%'], [1, '100%']].map(([s, t]) => tick(L - 8, yOf(s) + 4, t, 'end')).join('') + `<text class="axis-title" x="${L}" y="16">Not in English, stretched near 0% ↑</text>`;
+					+ [[0, '0%'], [0.25, '25%'], [1, '100%']].map(([s, t]) => tick(L - 8, yOf(s) + 4, t, 'end')).join('') + `<text class="axis-title" x="${L}" y="16">${W < 400 ? 'Not in English (stretched) ↑' : 'Not in English, stretched near 0% ↑'}</text>`;
 				return { pos, guides, labels, h: H };
 			}
 			const { key, keys } = GROUPS[k];

@@ -127,8 +127,8 @@ const charts = {
 			.sort((a, z) => a.decades.findIndex((m) => m >= 1) - z.decades.findIndex((m) => m >= 1) || z.total - a.total);
 		// one size of square, shaded from a quarter of its era's colour (a minute) to full (the most minutes) on a log scale,
 		// since the minutes run from 1 to over 100
-		const phone = W < 560, L = phone ? 100 : 130, cw = (W - L) / DECADES.length, rh = 24, top = 44, max = Math.max(...rows.flatMap((l) => l.decades)), s = 16;
-		let b = DECADES.map((d, i) => `<text class="lab" x="${L + cw * (i + 0.5)}" y="16" text-anchor="middle">${phone ? `’${d.slice(2, 4)}s` : d}</text>${tick(L + cw * (i + 0.5), 32, phone ? D.decades[i].n : `${D.decades[i].n} films`, 'middle')}`).join('');
+		const phone = W < 560, tiny = W < 300, L = tiny ? 84 : phone ? 100 : 130, cw = (W - L) / DECADES.length, rh = 24, top = 44, max = Math.max(...rows.flatMap((l) => l.decades)), s = 16;
+		let b = DECADES.map((d, i) => `<text class="${tiny ? 'tick' : 'lab'}" x="${L + cw * (i + 0.5)}" y="16" text-anchor="middle">${tiny ? `${d.slice(2, 4)}s` : phone ? `’${d.slice(2, 4)}s` : d}</text>${tick(L + cw * (i + 0.5), 32, phone ? D.decades[i].n : `${D.decades[i].n} films`, 'middle')}`).join('');
 		rows.forEach((l, r) => {
 			const y = top + r * rh + rh / 2;
 			b += `<text class="lab" x="${L - 10}" y="${y + 5}" text-anchor="end"${mark(l.name, [`Heard for ${mins(l.total)} in all`], null, l.path)}>${esc(l.name)}</text>${grid(L, W, y, y)}`;
@@ -194,7 +194,7 @@ const charts = {
 		return svg(W, H, b);
 	},
 	'c-genre'(W) {
-		const L = 140, rh = 20, max = D.genres[0].share;
+		const L = W < 500 ? 118 : 140, rh = 20, max = D.genres[0].share;
 		return svg(W, D.genres.length * (rh + 6), D.genres.map((g, i) => {
 			const yy = i * (rh + 6), w = g.share / max * (W - L - 60);
 			const tip = mark(g.name, [`${g.n} films`, `${pct(g.share)} not in English`, `${g.oneMinute} with a minute or more`], null, g.path);
@@ -202,7 +202,7 @@ const charts = {
 			let at = L, bar = '';
 			g.byDecade.forEach((s, d) => {
 				const piece = s / max * (W - L - 60);
-				if (piece > 0) bar += `<rect x="${at}" y="${yy}" width="${piece}" height="${rh}" fill="${DECADE_COLOURS[d]}" stroke="${INK}" stroke-width="1.5"${mark(`${g.name}, ${DECADES[d]}`, [`${s / g.share < 0.005 ? 'Under 1%' : `${Math.round(s / g.share * 100)}%`} of its minutes not in English`, `Biggest: ${g.topByDecade[d][0]} (${g.topByDecade[d][1]}), ${mins(g.topByDecade[d][2])}`, `${pct(g.share)} of the genre's talk in all`], null, g.path)}/>`;
+				if (piece > 0) bar += `<rect x="${at}" y="${yy}" width="${piece}" height="${rh}" fill="${DECADE_COLOURS[d]}" stroke="${INK}" stroke-width="1.5"${mark(`${g.name}, ${DECADES[d]}`, [`${s / g.share < 0.005 ? 'Under 1%' : `${Math.round(s / g.share * 100)}%`} of ${g.name}'s minutes not in English are from the ${DECADES[d]}`, `Biggest: ${g.topByDecade[d][0]} (${g.topByDecade[d][1]}), ${mins(g.topByDecade[d][2])}`, `${pct(g.share)} of the genre's talk in all`], null, g.path)}/>`;
 				at += piece;
 			});
 			return `<text class="lab" x="0" y="${yy + 15}"${tip}>${esc(g.name)} <tspan class="tick">(${g.n})</tspan></text>${bar || `<rect x="${L}" y="${yy}" width="2" height="${rh}" fill="${INK}"${tip}/>`}${tick(L + w + 6, yy + 15, pct(g.share))}`;
@@ -211,7 +211,7 @@ const charts = {
 	'c-dir'(W) {
 		const L = W < 500 ? 130 : 180, rh = 22, x = (s) => L + sq(s) * (W - L - 10), H = D.directors.length * rh + 44, keep = L < 180 ? 15 : 24;
 		let b = SHARE_TICKS.filter((s) => W >= 500 || ![0.01, 0.05, ...(W < 300 ? [0.25, 0.5] : [])].includes(s)).map((s) => grid(x(s), x(s), 0, H - 42) + tick(x(s), H - 26, label(s), s === 1 ? 'end' : 'middle')).join('');
-		b += `<text class="axis-title" x="${W - 10}" y="${H - 4}" text-anchor="end">${W < 300 ? 'Not in English →' : W < 500 ? 'Not in English, stretched near 0% →' : "Share of the film's talk not in English, stretched near 0% →"}</text>`;
+		b += `<text class="axis-title" x="${W - 10}" y="${H - 4}" text-anchor="end">${W < 300 ? 'Not in English (stretched) →' : W < 500 ? 'Not in English, stretched near 0% →' : "Share of the film's talk not in English, stretched near 0% →"}</text>`;
 		D.directors.forEach((d, i) => {
 			const yy = i * rh + 11, name = shortName(d.name, keep);
 			b += `<text x="0" y="${yy + 5}" class="lab"${mark(d.name, [`${d.n} nominees`, `${pct(d.share)} not in English`], null, d.path)}>${esc(name)}</text>${grid(L, W - 10, yy, yy)}`;
@@ -233,7 +233,9 @@ const charts = {
 };
 
 // Each chart's numbers as a table for screen readers (WCAG 1.1.1), hidden from sight; Joe didn't want tables on the page
-// (DECISIONS.md, 2026-12-02). Their links leave the Tab order: a sighted keyboard user would land on links they can't see.
+// (DECISIONS.md, 2026-12-02). Most links leave the Tab order, but the genre and director names keep it, since a hover is
+// the only other way to their pages; their table shows while it has the focus (numbers.css), so the keyboard sees where it is.
+const KEYBOARD_TABLES = new Set(['c-genre', 'c-dir']);
 const film = (t, y, slug) => `<a href="${filmPath(slug)}">${esc(t)} (${y})</a>`;
 const num = (v) => `<td class="n">${v}</td>`;
 const tables = {
@@ -246,12 +248,13 @@ const tables = {
 	'c-lang': () => [['Language', ...DECADES, 'Total'], D.languages.map((l) => [l.path ? `<a href="${l.path}">${esc(l.name)}</a>` : esc(l.name), ...l.decades.map((m) => num(m ? mins(m) : '–')), num(mins(l.total))])],
 	'c-conc': () => [['Film', 'Minutes not in English'], D.minutes.map((f) => [film(f.t, f.y, f.slug), num(mins(f.min))])],
 	'c-genre': () => [['Genre', 'Films', 'Not in English'], D.genres.map((g) => [`<a href="${g.path}">${esc(g.name)}</a>`, num(g.n), num(pct(g.share))])],
+	'c-trust': () => [['Decade', 'Clips agreeing', 'Films', 'Talk left unsure (median)'], D.trust.toReversed().map((a) => [a.decade, num(`${a.agree} of ${a.clear}`), num(a.films), num(pct(a.uncertain))])],
 	'c-dir': () => [['Director', 'Not in English', 'Films'], D.directors.map((d) => [`<a href="${d.path}">${esc(d.name)}</a>`, num(pct(d.share)), d.films.map((f) => `${film(f.t, f.y, f.slug)}, ${pct(f.s)}`).join('; ')])],
 };
 function addTable(holder) {
 	const [head, rows] = tables[holder.dataset.for]();
 	holder.innerHTML = `<table><caption>${esc(holder.closest('.box').querySelector('h2').textContent)}, as a table</caption><thead><tr>${head.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(([first, ...rest]) => `<tr><th scope="row">${first}</th>${rest.map((c) => c.startsWith('<td') ? c : `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-	for (const a of holder.querySelectorAll('a')) a.tabIndex = -1;
+	for (const a of holder.querySelectorAll('a')) if (!(KEYBOARD_TABLES.has(holder.dataset.for) && a.closest('th'))) a.tabIndex = -1;
 }
 
 // each chart draws in a task of its own, one after another right after load: all twelve in one task blocked a phone's
@@ -266,7 +269,7 @@ addEventListener('pagehide', () => {
 	if (i >= 0) sessionStorage.setItem(SCROLL_KEY, JSON.stringify({ i, top: boxes[i].getBoundingClientRect().top }));
 });
 // IMDb's languages, one square each, heard ones first; drawn here from the data rather than shipped as 408 elements of HTML
-const heardFor = (sec) => sec >= 60 ? `heard for ${Math.round(sec / 60)} min` : sec > 0 ? `heard for ${sec} seconds` : 'not detected in the speech';
+const heardFor = (sec) => sec >= 60 ? `heard for ${Math.round(sec / 60)} min` : sec > 0 ? `heard for ${Math.round(sec)} seconds` : 'not detected in the speech';
 const heardKind = (sec) => sec >= 60 ? 'heard' : sec > 0 ? 'brief' : 'never';
 const KIND_ORDER = { heard: 0, brief: 1, never: 2 };
 document.getElementById('c-imdb').innerHTML = D.listed.toSorted((a, b) => KIND_ORDER[heardKind(a.sec)] - KIND_ORDER[heardKind(b.sec)])

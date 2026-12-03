@@ -31,6 +31,13 @@ test("the IMDb chart counts the same languages as the paper's H4 (408 listed, 32
 	assert.deepEqual(n.decades.at(-1).bands, [35, 9, 14]);
 });
 
+test('a listed language heard for under 3 seconds counts as not detected, as on its film page', () => {
+	const film = { id: 'tt1', title: 'A', year: 2000, slug: 'a', share: 0, speech: 100, minutes: [], genres: ['Drama'], won: false, imdbLanguages: ['English', 'Italian'], languages: [['it', 2]] };
+	const n = numbersOf([film], () => [], { agreement: [], uncertain: [] });
+	assert.deepEqual(n.listed.map((l) => l.sec), [0]);
+	assert.equal(n.records[4].big, 1);
+});
+
 test('placeStills keeps stills in a row apart, on their side of the 2016 line, and finishes on a narrow chart', () => {
 	// 56 ceremonies; the last eight carry 12 stills, as the data does
 	const ceremonies = Array.from({ length: 56 }, (_, i) => ({ c: 1971 + i, foreign: i >= 48 ? Array(i % 2 ? 2 : 1).fill({}) : i === 2 ? [{}] : [] }));

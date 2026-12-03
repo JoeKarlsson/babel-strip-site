@@ -4,7 +4,7 @@ import WHISPER from '../data/whisper-languages.json' with { type: 'json' };
 import { NOT_LANGUAGES } from './data.mjs';
 import { langName } from './languages.mjs';
 import { DECADES, decadeOf } from './format.mjs';
-import { hasOtherLanguage } from './film.mjs';
+import { hasOtherLanguage, MIN_LANGUAGE_SECONDS } from './film.mjs';
 
 // IMDb's language names to codes the way the paper's H4 does (babel-strip-data scripts/sanity.py language_codes):
 // Whisper's names (whisper-languages.json, from transformers 5.24.1), plus IMDb's spellings where Whisper's differ.
@@ -87,8 +87,9 @@ export function runsOf(minutes) {
  */
 export function numbersOf(films, windowsOf, trust) {
 	// a listed language names its film by its place in dots, which the page already carries, rather than repeating it 408 times
+	const heardOf = (f) => Object.fromEntries(f.languages.filter(([, seconds]) => seconds >= MIN_LANGUAGE_SECONDS));
 	const listed = films.flatMap((f, i) => {
-		const heard = Object.fromEntries(f.languages);
+		const heard = heardOf(f);
 		return imdbCodes(f.imdbLanguages).filter((c) => c !== 'en').map((code) => ({ i, lang: langName(code), sec: heard[code] ?? 0 }));
 	});
 	const committed = films.filter((f) => otherSeconds(f) >= ONE_MINUTE);
@@ -109,7 +110,7 @@ export function numbersOf(films, windowsOf, trust) {
 	const mostlyEnglish = films.filter((f) => f.share < 0.5);
 	const withRuns = films.map((f) => ({ f, ...runsOf(f.minutes), languages: f.languages.filter(([, s]) => s >= ONE_MINUTE) }));
 	const most = (list, score) => list.reduce((best, x) => score(x) > score(best) ? x : best);
-	const unheard = (f) => imdbCodes(f.imdbLanguages).filter((c) => c !== 'en' && !f.languages.some(([code, s]) => code === c && s > 0));
+	const unheard = (f) => imdbCodes(f.imdbLanguages).filter((c) => c !== 'en' && !heardOf(f)[c]);
 	const card = (f, big, unit, label, extra = '') => ({ id: f.id, t: f.title, y: f.year, slug: f.slug, backdrop: f.backdrop, big, unit, label, extra });
 	const manyLanguages = most(withRuns, (x) => x.languages.length);
 	const switching = most(withRuns, (x) => x.switches);
@@ -129,12 +130,12 @@ export function numbersOf(films, windowsOf, trust) {
 		listed,
 		// the four films with the most IMDb languages not detected in the speech (more languages listed breaks a tie): IMDb's list against what you hear
 		imdbExamples: [...films].sort((a, b) => unheard(b).length - unheard(a).length || imdbCodes(b.imdbLanguages).length - imdbCodes(a.imdbLanguages).length).slice(0, 4).map((f) => {
-			const heard = Object.fromEntries(f.languages), codes = imdbCodes(f.imdbLanguages).filter((c) => c !== 'en');
+			const heard = heardOf(f), codes = imdbCodes(f.imdbLanguages).filter((c) => c !== 'en');
 			return { t: f.title, y: f.year, slug: f.slug, listed: codes.map((c) => [langName(c), heard[c] ?? 0]) };
 		}),
 		// script against screen for the mostly English films with a minute or more of another language: a film made in another
 		// language has its script written in English translation, so its script says nothing
-		scripts: committed.filter((f) => f.script && f.share < 0.5).sort((a, b) => b.script[1] - a.script[1]).map((f) => ({ t: f.title, y: f.year, p: f.script[0], m: f.script[1], slug: f.slug })),
+		scripts: committed.filter((f) => f.script && f.share < 0.5).sort((a, b) => b.script[1] - a.script[1]).map((f) => ({ t: f.title, y: f.year, p: f.script[0], m: f.script[1], prose: f.script[2], slug: f.slug })),
 		position, positionFilms: committed.length,
 		trust: trust.agreement.map((a) => ({ ...a, uncertain: trust.uncertain.find((u) => u.decade === a.decade).share })),
 		// each decade's nominees by how much of their talk isn't in English: under 1%, 1 to 10%, over 10%

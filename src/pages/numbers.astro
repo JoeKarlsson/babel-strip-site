@@ -36,12 +36,14 @@ const n = { ...numbersOf(films, windowsOf, trust), genres: genres.map((g) => ({ 
 for (const l of n.languages) { const page = languageOf(l.code); if (page) l.path = languagePath(page.slug); }
 const t = n.totals;
 const scriptsMore = n.scripts.filter((f) => f.m > f.p).length;
+// the same count with the script's notes in the action too ("She answers in German.")
+const scriptsMoreProse = n.scripts.filter((f) => f.m > f.prose).length;
 const BANDS = ['under 1% not in English', '1 to 10%', 'over 10%'];
 const topDecade = n.decades.reduce((best, d) => d.bands[2] / d.n > best.bands[2] / best.n ? d : best);
 // languages heard for a minute or more in each decade; 'by ear' is unnamed talk, not a language
 const decadeLanguages = n.decades.map((d, i) => n.languages.filter((l) => l.code !== 'other:by-ear' && l.decades[i] >= 1).length);
 // a mark's hover text as numbers.js's tips take it: HTML, with the name escaped (Astro escapes the attribute itself)
-const heardFor = (sec) => sec >= 60 ? `heard for ${Math.round(sec / 60)} min` : sec > 0 ? `heard for ${sec} seconds` : 'not detected in the speech';
+const heardFor = (sec) => sec >= 60 ? `heard for ${Math.round(sec / 60)} min` : sec > 0 ? `heard for ${Math.round(sec)} seconds` : 'not detected in the speech';
 const filmTip = ([name, sec]) => `<b>${escapeHtml(name)}</b>${heardFor(sec).replace(/^./, (c) => c.toUpperCase())}`;
 const heardKind = (sec) => sec >= 60 ? 'heard' : sec > 0 ? 'brief' : 'never';
 const trustTotal = n.trust.reduce((sum, a) => ({ clear: sum.clear + a.clear, otherHeard: sum.otherHeard + a.otherHeard, otherCaught: sum.otherCaught + a.otherCaught }), { clear: 0, otherHeard: 0, otherCaught: 0 });
@@ -96,7 +98,7 @@ const description = `All ${t.films} Best Picture nominees from 1970 to 2025, cha
 		<p class="say" id="c-page-say">In {scriptsMore} of {n.scripts.length} English-language films with a minute or more of another language, you hear more of it than the script marks line by line.</p>
 		<div class="legend legend-top"><span><i class="dot open"></i>What the script marks as another language</span><span><i class="dot"></i>What you hear in the film, its dot coloured by release year:</span><span><i class="dot bg-e1"></i>1970–1989</span><span><i class="dot bg-e2"></i>1990–2009</span><span><i class="dot bg-e3"></i>2010–2025</span></div>
 		<div class="chart" id="c-page" aria-describedby="c-page-say" role="img" aria-label={`Each of ${n.scripts.length} films: the share of its dialogue the script marks as another language, against the share you hear in the film.`}></div>
-		<p class="src">The script's share counts only lines the screenplay marks, like "(in Italian)". Scripts often write a scene in another language in English, with a single note, which this misses. Scripts lined up with each film's subtitles; the film measured from its audio. Films made in another language are left out: their scripts are written in English translation.</p>
+		<p class="src">The script's share counts only lines the screenplay marks, like "(in Italian)". Scripts often write a scene in another language in English, with a single note, which this misses; counting notes in the action too, such as "She answers in German", you still hear more in {scriptsMoreProse} of the {n.scripts.length}. Scripts from the <a href="https://github.com/JoeKarlsson/bechdel-test">Bechdel Script Test</a> collection, lined up with each film's subtitles; the film measured from its audio. Films made in another language are left out: their scripts are written in English translation.</p>
 		<div class="data sr-only" data-for="c-page"></div>
 	</div></section>
 
@@ -126,7 +128,7 @@ const description = `All ${t.films} Best Picture nominees from 1970 to 2025, cha
 
 	<div class="grid2">
 		<section class="box"><h2>By genre</h2><div class="body">
-			<p class="say" id="c-genre-say">Share of each genre's talk not in English, with its number of films. A film counts in each of its genres.{swing && ` Small genres swing on one film: ${swing.name} is mostly ${swing.top.title}.`}</p>
+			<p class="say" id="c-genre-say">Share of each genre's talk not in English, with its number of films. A film counts in each of its genres.{swing && ` Small genres swing on one film: ${swing.top.title} alone is ${Math.round(swing.part * 100)}% of ${swing.name}'s minutes not in English.`}</p>
 			<div class="legend legend-top"><span>Each bar split by the decade its minutes come from:</span>{DECADE_KEY.map(([colour, decade]) => <span><i class={colour}></i>{decade}</span>)}</div>
 			<div class="chart" id="c-genre" aria-describedby="c-genre-say" role="img" aria-label={`Share of talk not in English by genre, from ${n.genres[0].name} (${pct(n.genres[0].share)}) down.`}></div>
 			<div class="data sr-only" data-for="c-genre"></div>
@@ -161,10 +163,11 @@ const description = `All ${t.films} Best Picture nominees from 1970 to 2025, cha
 		</div></section>
 
 	<section class="box"><h2>How far to trust these</h2><div class="body">
-		<p class="say">I listened to random clips from each decade. The bar is how often the measurement agreed with my ear on English or not. {trustTotal.otherHeard} of the {trustTotal.clear} clips were in another language by ear, and the measurement caught {trustTotal.otherCaught} of them. {twoFilmDecades > 1 && `${twoFilmDecades} decades rest on clips from two films or fewer.`}</p>
+		<p class="say">I listened to random clips from each decade. The bar is how often the measurement agreed with my ear on English or not. {trustTotal.otherHeard} of the {trustTotal.clear} clips were in another language by ear, and the measurement caught {trustTotal.otherCaught} of them. {twoFilmDecades > 1 && `${twoFilmDecades} decades rest on clips from two films or fewer.`} In every decade the measurement left under {pct(Math.max(...n.trust.map((a) => a.uncertain)))} of the talk unsure.</p>
 		<div class="legend legend-top"><span>Agreed with my ear, in each decade's colour:</span>{DECADE_KEY.map(([colour, decade]) => <span><i class={colour}></i>{decade}</span>)}<span><i class="bg-white"></i>Disagreed</span></div>
 		<div class="chart" id="c-trust" role="img" aria-label={`Agreement with hand labels by decade: ${n.trust.toReversed().map((a) => `${a.decade} ${a.agree} of ${a.clear}`).join(', ')}.`}></div>
 		<p class="src"><a href="/how-it-works/">How it works</a></p>
+		<div class="data sr-only" data-for="c-trust"></div>
 	</div></section>
 	<div class="tip" aria-hidden="true" slot="after-main"></div>
 	<div class="hc" aria-hidden="true" slot="after-main"></div>

@@ -72,7 +72,7 @@ const noneCount = films.filter((g) => !hasOtherLanguage(g)).length;
 // IMDb's list against what we heard
 const listed = f.imdbLanguages;
 const heard = new Map([['English', f.english], ...others.map(([code, s]) => [langName(code), s])]);
-const imdbGroups = [['Listed and heard', listed.filter((n) => heard.has(n))], ['Heard, not listed', [...heard.keys()].filter((n) => !listed.includes(n))], ['Listed, not heard', listed.filter((n) => !heard.has(n))]].filter(([, names]) => names.length);
+const imdbGroups = [['Listed and heard', listed.filter((n) => heard.has(n))], ['Heard, not listed', [...heard.keys()].filter((n) => !listed.includes(n))], ['Listed, not detected in the speech', listed.filter((n) => !heard.has(n))]].filter(([, names]) => names.length);
 const unheardListed = listed.some((n) => !heard.has(n));
 
 const script = f.script && { planned: f.script[0], measured: f.script[1] };
@@ -106,7 +106,7 @@ const description = `${f.title} (${f.year}): ${say} Its language minute by minut
 			<div class="stripwrap"><div class="labels"></div><canvas class="strip" aria-hidden="true"></canvas><input type="range" class="range" min="0" max={Math.round(total)} step="10" value={Math.round(start)} aria-label="Moment in the film" aria-valuetext={`${hms(start)}, ${plainCaption(startCaption)}`} /><div class="playhead"></div></div>
 			<div class="hours"></div>
 			<div class="talkwrap"><p class="lane-title">How much is said <span>words spoken each minute</span></p><canvas class="talk" aria-hidden="true"></canvas><i class="talkhead"></i></div>
-			<p class="film-key"><span><i class="bg-white"></i>English</span><span><i class="hatch"></i>Unclear</span><span><i class="bg-band"></i>No one talking</span></p>
+			<p class="film-key">{others.map(([code]) => <span><i class={fill(code)}></i>{langName(code)}</span>)}<span><i class="bg-white"></i>English</span><span><i class="hatch"></i>Unclear</span><span><i class="bg-band"></i>No one talking</span></p>
 			<p class="hint"><span class="say-mouse">Move along</span><span class="say-touch">Touch</span> the strip to see what's spoken at each moment; the still shows it. <span class="say-mouse">Click</span><span class="say-touch">Tap</span> a language to light it up.</p>
 		</div>
 	</section>
@@ -149,7 +149,7 @@ const description = `${f.title} (${f.year}): ${say} Its language minute by minut
 		)}
 		<section class="mod">
 			<h2>Among the nominees</h2>
-			<p class="lead">{hasOtherLanguage(f) ? `${f.title} is number ${place} of the 351 nominees for how much of its dialogue isn't in English.` : `${f.title} is one of the ${noneCount} nominees with no other language at all.`}</p>
+			<p class="lead">{hasOtherLanguage(f) ? `${f.title} is number ${place} of the 351 nominees for how much of its dialogue isn't in English.` : `${f.title} is one of the ${noneCount} nominees with no other language for 3 seconds or more.`}</p>
 			<div class="views" role="group" aria-label="Arrange the nominees">
 				<button type="button" data-view="year" aria-pressed="true">By year</button><button type="button" data-view="decade" aria-pressed="false">By decade</button><button type="button" data-view="genre" aria-pressed="false">By genre</button><button type="button" data-view="won" aria-pressed="false">Winners</button>
 			</div>
@@ -164,7 +164,7 @@ const description = `${f.title} (${f.year}): ${say} Its language minute by minut
 					<div><h3>{heading}</h3><ul class="chips">{names.map((n) => <li>{n}{heard.has(n) && <> <span class="small">{dur(heard.get(n))}</span></>}</li>)}</ul></div>
 				))}
 			</div>
-			{unheardListed && <p class="note">A listed language can go unheard when it sounds like one that was heard (Sicilian like Italian), when it appears only in writing, or when it's signed.</p>}
+			{unheardListed && <p class="note">A listed language can go undetected when it sounds like one that was heard (Sicilian like Italian), when it's only sung, when it appears only in writing, or when it's signed.</p>}
 		</section>
 		{script && (
 			<section class="mod">

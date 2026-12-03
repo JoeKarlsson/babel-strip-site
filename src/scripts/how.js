@@ -49,7 +49,7 @@ function draw(canvas, s, [a, b]) {
 		// the whole track as one bar: nothing is known about it yet, so drawing the speech here would give step 2 away
 		const h = H * 0.2;
 		ctx.fillStyle = SPEECH; ctx.fillRect(X(a), mid - h, X(b) - X(a), h * 2);
-		ctx.fillStyle = INK; ctx.font = '800 15px "Bricolage Grotesque"'; ctx.fillText('The whole dialogue channel, nothing named yet', pad, mid - h - 10);
+		ctx.fillStyle = INK; ctx.font = '800 15px "Bricolage Grotesque"'; ctx.fillText(w < 500 ? 'Nothing named yet' : 'The whole dialogue channel, nothing named yet', pad, mid - h - 10);
 	} else if (s === 1 || s === 2) {
 		const top = mid - 40, h = 80;
 		inView.forEach(([s0, e0, label]) => {
