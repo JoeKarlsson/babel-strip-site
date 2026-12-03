@@ -23,12 +23,6 @@
 .legend i.dot.open { background: var(--paper); }
 .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 32px; }
 @media (max-width: 1000px) { .grid2 { grid-template-columns: 1fr; } }
-.tablewrap { overflow-x: auto; }
-table.dec { border-collapse: collapse; width: 100%; font-size: 16px; font-variant-numeric: tabular-nums; }
-table.dec th, table.dec td { text-align: left; padding: 8px 10px; border-bottom: 2px solid var(--ink); vertical-align: middle; white-space: nowrap; }
-table.dec thead th { font-weight: 800; border-bottom: var(--rule); }
-table.dec .n { text-align: right; }
-/* an SVG, not a styled span: the CSP allows no inline style attributes */
 .muted { color: var(--muted); }
 .recs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; }
 .recs a { display: flex; flex-direction: column; height: 100%; border: var(--rule); text-decoration: none; background: var(--paper); }
@@ -50,23 +44,17 @@ table.dec .n { text-align: right; }
 .chart text.on-ink { fill: var(--paper); }
 
 /* each chart's numbers as a table, closed until asked for */
-details.data { margin-top: 14px; }
-details.data summary { cursor: pointer; font-weight: 700; width: fit-content; }
-details.data summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
-details.data .tablewrap { max-height: 60vh; overflow: auto; margin-top: 10px; }
-details.data table.dec td:not(.n) { white-space: normal; }
-
 /* on a phone the card spans the screen; kept short so it fits above or below the mark that was tapped */
 @media (max-width: 760px) {
   .hc .shot { aspect-ratio: auto; height: 110px; }
   .hc .bars { display: none; }
-  table.dec th, table.dec td { padding: 8px 6px; }
 }
 
 .legend i.dot.some { background: var(--e2); }
 .legend i.bg-e1.light { background: color-mix(in srgb, var(--e1) 50%, #ffffff); }
 .legend i.bg-e2.light { background: color-mix(in srgb, var(--e2) 50%, #ffffff); }
 .legend i.bg-e3.light { background: color-mix(in srgb, var(--e3) 50%, #ffffff); }
+.legend i.bg-e3.faint { background: color-mix(in srgb, var(--e3) 25%, #ffffff); }
 /* the film's dot on Page vs screen, in its era's colour */
 .legend i.dot.bg-e1 { background: var(--e1); } .legend i.dot.bg-e2 { background: var(--e2); } .legend i.dot.bg-e3 { background: var(--e3); }
 .box h3.subhead { margin: 28px 0 6px; padding-top: 18px; border-top: 2px solid var(--ink); font-size: 20px; }

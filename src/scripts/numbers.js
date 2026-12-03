@@ -12,8 +12,10 @@ import { awardsHtml } from '../lib/awards.mjs';
 const D = JSON.parse(document.getElementById('numbers-data').textContent);
 const INK = css('--ink'), PAPER = css('--paper'), ERA = [css('--e1'), css('--e2'), css('--e3')];
 const mins = (m) => m < 1 ? `${Math.round(m * 60)} s` : `${Math.round(m)} min`;
+/** hex mixed with white: k 1 is the colour itself, 0.5 halfway to white */
+const tint = (hex, k) => `#${[1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * k + 255 * (1 - k)).toString(16).padStart(2, '0')).join('')}`;
+const lighten = (hex) => tint(hex, 0.5);
 // each decade in its era's colour: light for the era's first decade, full for its second
-const lighten = (hex) => `#${[1, 3, 5].map((i) => Math.round((parseInt(hex.slice(i, i + 2), 16) + 255) / 2).toString(16).padStart(2, '0')).join('')}`;
 const DECADE_COLOURS = ERA.flatMap((c) => [lighten(c), c]);
 const eraOf = (y) => y < 1990 ? 0 : y < 2010 ? 1 : 2;
 // most shares sit near 0, so share axes are square-root
@@ -121,15 +123,16 @@ const charts = {
 		// a row per language heard for a minute or more in some decade, in the order they first turn up; a square per decade
 		const rows = D.languages.filter((l) => l.code !== 'other:by-ear' && l.decades.some((m) => m >= 1))
 			.sort((a, z) => a.decades.findIndex((m) => m >= 1) - z.decades.findIndex((m) => m >= 1) || z.total - a.total);
-		const phone = W < 560, L = phone ? 100 : 130, cw = (W - L) / DECADES.length, rh = 24, top = 30, max = Math.max(...rows.flatMap((l) => l.decades));
+		// one size of square, shaded from a quarter of its era's colour (a minute) to full (the most minutes) on a log scale,
+		// since the minutes run from 1 to over 100
+		const phone = W < 560, L = phone ? 100 : 130, cw = (W - L) / DECADES.length, rh = 24, top = 30, max = Math.max(...rows.flatMap((l) => l.decades)), s = 16;
 		let b = DECADES.map((d, i) => `<text class="lab" x="${L + cw * (i + 0.5)}" y="18" text-anchor="middle">${phone ? `’${d.slice(2, 4)}${i === 5 ? '–25' : 's'}` : d}</text>`).join('');
 		rows.forEach((l, r) => {
 			const y = top + r * rh + rh / 2;
 			b += `<text class="lab" x="${L - 10}" y="${y + 5}" text-anchor="end">${esc(l.name)}</text>${grid(L, W, y, y)}`;
 			l.decades.forEach((m, i) => {
 				if (m < 1) return;
-				const s = 7 + 13 * sq(m / max);
-				b += `<rect x="${L + cw * (i + 0.5) - s / 2}" y="${y - s / 2}" width="${s}" height="${s}" fill="${ERA[Math.min(2, i >> 1)]}" stroke="${INK}" stroke-width="2"${mark(`${l.name}, ${DECADES[i]}`, [`Heard for ${mins(m)}`])}/>`;
+				b += `<rect x="${L + cw * (i + 0.5) - s / 2}" y="${y - s / 2}" width="${s}" height="${s}" fill="${tint(ERA[Math.min(2, i >> 1)], 0.25 + 0.75 * Math.log(m) / Math.log(max))}" stroke="${INK}" stroke-width="2"${mark(`${l.name}, ${DECADES[i]}`, [`Heard for ${mins(m)}`])}/>`;
 			});
 		});
 		return svg(W, top + rows.length * rh + 6, b);
@@ -214,8 +217,8 @@ const charts = {
 	},
 };
 
-// Each chart's numbers as a table, built when its "As a table" opens, so keyboard and screen-reader readers get what
-// the marks and hover cards show (WCAG 1.1.1) without 1,300 extra Tab stops or a heavier page
+// Each chart's numbers as a table for screen readers (WCAG 1.1.1), hidden from sight; Joe didn't want tables on the page
+// (DECISIONS.md, 2026-12-02). Their links leave the Tab order: a sighted keyboard user would land on links they can't see.
 const film = (t, y, slug) => `<a href="${filmPath(slug)}">${esc(t)} (${y})</a>`;
 const num = (v) => `<td class="n">${v}</td>`;
 const tables = {
@@ -230,12 +233,10 @@ const tables = {
 	'c-genre': () => [['Genre', 'Films', 'Not in English'], D.genres.map((g) => [`<a href="${g.path}">${esc(g.name)}</a>`, num(g.n), num(pct(g.share))])],
 	'c-dir': () => [['Director', 'Not in English', 'Films'], D.directors.map((d) => [`<a href="${d.path}">${esc(d.name)}</a>`, num(pct(d.share)), d.films.map((f) => `${film(f.t, f.y, f.slug)}, ${pct(f.s)}`).join('; ')])],
 };
-for (const details of document.querySelectorAll('details.data')) {
-	details.addEventListener('toggle', () => {
-		if (!details.open || details.querySelector('table')) return;
-		const [head, rows] = tables[details.dataset.for]();
-		details.insertAdjacentHTML('beforeend', `<div class="tablewrap" tabindex="0" role="region" aria-label="${esc(details.closest('.box').querySelector('h2').textContent)}, as a table"><table class="dec"><thead><tr>${head.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(([first, ...rest]) => `<tr><th scope="row">${first}</th>${rest.map((c) => c.startsWith('<td') ? c : `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
-	});
+function addTable(holder) {
+	const [head, rows] = tables[holder.dataset.for]();
+	holder.innerHTML = `<table><caption>${esc(holder.closest('.box').querySelector('h2').textContent)}, as a table</caption><thead><tr>${head.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(([first, ...rest]) => `<tr><th scope="row">${first}</th>${rest.map((c) => c.startsWith('<td') ? c : `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+	for (const a of holder.querySelectorAll('a')) a.tabIndex = -1;
 }
 
 // each chart draws in a task of its own, one after another right after load: all twelve in one task blocked a phone's
@@ -259,6 +260,11 @@ const cameBack = performance.getEntriesByType('navigation')[0]?.type === 'back_f
 	const saved = cameBack && JSON.parse(sessionStorage.getItem(SCROLL_KEY) ?? 'null');
 	const box = saved && document.querySelectorAll('main .box')[saved.i];
 	if (box) scrollTo({ top: box.getBoundingClientRect().top + scrollY - saved.top, behavior: 'instant' });
+	// the tables take no room on screen, so they come after the charts, one task each
+	for (const holder of document.querySelectorAll('.data[data-for]')) {
+		await new Promise((resolve) => setTimeout(resolve));
+		addTable(holder);
+	}
 })();
 
 // A film's mark shows the film's card (its still, awards, strip and languages, with what this chart says about it);

@@ -317,17 +317,18 @@ test("hovering along a film's strip doesn't shift the page as captions change", 
 	expect(await page.evaluate(() => window.__shifts.reduce((a, b) => a + b, 0))).toBeLessThanOrEqual(0.02);
 });
 
-test("every numbers chart opens as a table of its figures, and Esc closes the hover card", async ({ page, isMobile }) => {
+test("every numbers chart has a table of its figures for screen readers, hidden and out of the Tab order, and Esc closes the hover card", async ({ page, isMobile }) => {
 	await page.goto('/numbers/');
-	const folds = page.locator('details.data');
-	const count = await folds.count();
+	const holders = page.locator('.data[data-for]');
+	const count = await holders.count();
 	expect(count).toBeGreaterThan(5);
 	for (let i = 0; i < count; i++) {
-		const fold = folds.nth(i);
-		await fold.locator('summary').click();
-		await expect(fold.locator('table tbody tr').first()).toBeVisible();
-		await expect(fold.locator('.tablewrap')).toHaveAttribute('tabindex', '0');
+		const holder = holders.nth(i);
+		await expect(holder.locator('table tbody tr').first()).toBeAttached();
+		expect(await holder.evaluate((el) => el.getBoundingClientRect().width)).toBeLessThanOrEqual(1);
+		expect(await holder.locator('a:not([tabindex="-1"])').count()).toBe(0);
 	}
+	await expect(page.getByRole('table', { name: 'Page vs screen, as a table' })).toBeAttached();
 	if (isMobile) return;
 	await page.locator('#c-year [data-slug]').first().hover();
 	await expect(page.locator('.hc')).toBeVisible();
