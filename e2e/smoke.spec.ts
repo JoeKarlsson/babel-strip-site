@@ -59,6 +59,10 @@ test('a missed film URL offers the film it meant', async ({ page }) => {
 	expect(response?.status()).toBe(404);
 	await expect(page.locator('[data-closest] a')).toHaveText('Parasite (2019)');
 	await expect(page.locator('[data-closest] a')).toHaveAttribute('href', '/films/parasite-2019/');
+	// The six winners, two per era, each with its strip drawn
+	await expect(page.locator('.lost .fcards li')).toHaveCount(6);
+	await expect(page.locator('.lost .fcards a[href="/films/parasite-2019/"]')).toBeVisible();
+	await expect.poll(() => page.locator('.lost .fcards canvas').evaluateAll((cs) => cs.filter((c) => c.width > 0).length)).toBe(6);
 	// The 404 the server answered with is the only error a visitor's browser reports
 	expect(errors.filter((e) => !e.includes('404'))).toEqual([]);
 });

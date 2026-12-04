@@ -291,7 +291,7 @@ footer .reel canvas { display: block; width: 100%; border: 2px solid var(--paper
   header.site { position: relative; }
   html { scroll-padding-top: 16px; }
   footer .fcols > div > a { padding: 10px 0; margin: 0; }
-  .lost a { display: inline-block; padding: 10px 0; }
+  .lost p a { display: inline-block; padding: 10px 0; }
   .lrow .nmb { min-height: 44px; }
   header.site { gap: 0 16px; padding-block: 8px 4px; }
   .mark svg { height: 28px; }
@@ -334,6 +334,11 @@ footer .reel canvas { display: block; width: 100%; border: 2px solid var(--paper
 .lost { padding: 36px 0 24px; }
 .lost h1 { font-weight: 800; font-size: clamp(56px, 10vw, 150px); line-height: 0.9; margin: 0 0 18px; overflow-wrap: break-word; min-width: 0; }
 .lost p { font-size: clamp(20px, 1.9vw, 26px); max-width: 34ch; margin: 0 0 18px; font-weight: 600; }
+.lost h2 { font-size: clamp(22px, 2vw, 28px); font-weight: 800; margin: 40px 0 4px; }
+.lost .why { margin: 0 0 4px; max-width: none; font-size: 17px; font-weight: 400; }
+.lost .more404 { margin-top: 28px; }
+@media (min-width: 761px) { .lost .fcards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { .lost .fcards { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 main:focus { outline: none; }
 /* the film page's strip leaves room above it for the language labels and their leader lines */
 .strip-sec .stripwrap { padding-top: 128px; }

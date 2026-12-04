@@ -1,10 +1,13 @@
-// Offers the film whose page the visitor probably meant
+// Offers the film whose page the visitor probably meant, and draws the winners' strips under it
 import { findClosestFilm } from '../lib/closest-film.mjs';
 import { filmPath } from '../lib/format.mjs';
+import { drawCards } from './charts.js';
 import { loadFilmIndex } from './film-index.js';
 
 const line = document.querySelector('[data-closest]');
-const { films } = await loadFilmIndex();
+const index = await loadFilmIndex();
+const { films } = index;
+drawCards(index);
 const film = findClosestFilm(location.pathname, films);
 if (film) {
 	const link = line.querySelector('a');

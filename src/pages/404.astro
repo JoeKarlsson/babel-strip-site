@@ -1,13 +1,19 @@
 ---
 import Base from '../layouts/Base.astro';
+import FilmCards from '../components/FilmCards.astro';
+import { films } from '../lib/film-index.mjs';
+import { notFoundFilms } from '../lib/not-found-films.mjs';
 ---
 
 <Base card="404" title="No film here" description="That page isn't on Babel Strip." noindex notFound>
-	<section class="lost">
+	<section class="lost lost404">
 		<h1>No film here</h1>
 		<p data-closest hidden>Looking for <a href="/films/"></a>?</p>
-		<p>That page isn't on the site. Find a film by its title or year in the box above, or start from every film.</p>
-		<p><a href="/">All 351 films</a> · <a href="/how-it-works/">How it works</a></p>
+		<p>That page isn't on the site. Search for a film above, or start with a Best Picture winner that switches languages more than most.</p>
+		<h2>Best Picture winners with the most talk not in English</h2>
+		<p class="why">Two from each era, so you see all three strip colours.</p>
+		<FilmCards films={notFoundFilms(films)} />
+		<p class="more404"><a href="/">All 351 films</a> · <a href="/how-it-works/">How it works</a></p>
 	</section>
 	<script>
 		import '../scripts/not-found.js';
