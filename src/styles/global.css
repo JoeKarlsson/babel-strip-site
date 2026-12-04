@@ -281,6 +281,11 @@ footer p { margin: 0; color: #d9d9d9; line-height: 1.45; }
 footer .reel { margin-top: 32px; border-top: 3px solid var(--paper); padding-top: 18px; }
 footer .reel p { margin-bottom: 8px; }
 footer .reel canvas { display: block; width: 100%; border: 2px solid var(--paper); cursor: pointer; }
+/* a finger needs 44 px; a link inside the About sentence is inline text and keeps its line */
+@media (max-width: 760px), (pointer: coarse) {
+  footer .fcols > div > a, footer .reel a { display: flex; align-items: center; min-height: 44px; margin: 0; }
+  footer .reel a { display: inline-flex; }
+}
 @media (prefers-reduced-motion: reduce) { .fcards a { transition: none; } .fcards a:hover, .fcards a:focus-visible { transform: none; } }
 /* Windows High Contrast would paint every swatch and bar the same system colour, erasing what they encode */
 @media (forced-colors: active) { .film-key i, .key i, .hero .labs i, .sw, .flab i, .bars .t i, .lsort .seg, .yb i, .saxis b, .scards .len, .gbar i, .rbar i, .era .lab i { forced-color-adjust: none; } }
@@ -290,7 +295,6 @@ footer .reel canvas { display: block; width: 100%; border: 2px solid var(--paper
   /* three stacked rows would cover a quarter of a phone's screen and the focused control under them */
   header.site { position: relative; }
   html { scroll-padding-top: 16px; }
-  footer .fcols > div > a { padding: 10px 0; margin: 0; }
   .lost p a { display: inline-block; padding: 10px 0; }
   .lrow .nmb { min-height: 44px; }
   header.site { gap: 0 16px; padding-block: 8px 4px; }

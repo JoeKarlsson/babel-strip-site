@@ -162,6 +162,17 @@ test("the first screen's strip moves by keyboard, and its labels show once the p
 	expect(await filmLink!.getAttribute('href')).toBe('/films/inglourious-basterds-2009/');
 });
 
+test('every footer link is a 44 px tap target on a phone', async ({ page, isMobile }) => {
+	test.skip(!isMobile, 'touch sizes');
+	await page.goto('/privacy/');
+	// a link inside the About sentence is inline text, which the target-size rule leaves alone
+	const heights = await page.locator('footer a').evaluateAll((links) => links
+		.filter((a) => !a.closest('.fcols p'))
+		.map((a) => [a.textContent, a.getBoundingClientRect().height]));
+	expect(heights.length).toBeGreaterThan(8);
+	expect(heights.filter(([, h]) => (h as number) < 44)).toEqual([]);
+});
+
 test('clicking a film on the wall opens its film page', async ({ page, isMobile }) => {
 	test.skip(isMobile, 'on touch screens the first tap lifts the row and the second opens the page');
 	await page.goto('/');
