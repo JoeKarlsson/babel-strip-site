@@ -280,6 +280,7 @@ footer .fcols > div > a { display: block; margin: 0 0 6px; font-weight: 600; }
 footer p { margin: 0; color: #d9d9d9; line-height: 1.45; }
 footer .reel { margin-top: 32px; border-top: 3px solid var(--paper); padding-top: 18px; }
 footer .reel p { margin-bottom: 8px; }
+footer .reel a { display: inline-flex; align-items: center; min-height: 24px; }
 footer .reel canvas { display: block; width: 100%; border: 2px solid var(--paper); cursor: pointer; }
 /* a finger needs 44 px; a link inside the About sentence is inline text and keeps its line */
 @media (max-width: 760px), (pointer: coarse) {
