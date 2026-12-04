@@ -16,7 +16,7 @@ export function sayLanguage(code, withOwnName = true) {
 	// a listener heard another language without being able to name it
 	if (code === 'other:by-ear') return '[speaking another language]';
 	const name = langName(code), own = ownName(code);
-	return `[speaking ${name}]${withOwnName && own !== name ? `<small lang="${code}">${own}</small>` : ''}`;
+	return `[speaking ${escapeHtml(name)}]${withOwnName && own !== name ? `<small lang="${escapeHtml(code)}">${escapeHtml(own)}</small>` : ''}`;
 }
 
 /** A burned-in caption's HTML as plain text for a screen reader: each part split by a comma, entities read as text */
@@ -25,4 +25,4 @@ export const plainCaption = (html) => html.replace(/<\/?small[^>]*>/g, ', ').rep
 	.split(', ').map((part) => part.trim()).filter(Boolean).join(', ');
 
 /** A line from the film's own English subtitles, with what was said in that language over it and the language under it */
-export const sayLine = (code, text, original) => `${original ? `<small class="orig" lang="${code}">${escapeHtml(original)}</small>` : ''}${escapeHtml(text)}<small>in ${langName(code)}</small>`;
+export const sayLine = (code, text, original) => `${original ? `<small class="orig" lang="${escapeHtml(code)}">${escapeHtml(original)}</small>` : ''}${escapeHtml(text)}<small>in ${escapeHtml(langName(code))}</small>`;

@@ -1,7 +1,7 @@
 // A film page: the strip of every stretch of talking, to the second, that drives the still's caption; the languages
 // that light up and step through their scenes; where it sits among all 351; the script against the screen; the other
 // nominees' strips.
-import { dur, eraOf, hms, pct } from '../lib/format.mjs';
+import { dur, eraOf, escapeHtml as esc, hms, pct } from '../lib/format.mjs';
 import { minuteLanguages } from '../lib/data.mjs';
 import { LANG_COLORS, stretchesOf } from '../lib/film.mjs';
 import { langName, plainCaption, sayLanguage, sayLine } from '../lib/languages.mjs';
@@ -49,7 +49,7 @@ function showFrame(minute) {
 	frameWanted = minute;
 	if (frameLoading || minute === frameShown) return;
 	frameLoading = true; frameShown = minute;
-	still.src = `/frames/${page.id}/${minute}.webp`;
+	still.src = `/frames/${encodeURIComponent(page.id)}/${minute}.webp`;
 	// a frame that fails to load rejects here and reaches the error reporter (analytics.js) as an unhandled rejection
 	still.decode().finally(() => { frameLoading = false; if (frameWanted !== frameShown) showFrame(frameWanted); });
 }
@@ -123,7 +123,7 @@ function layout() {
 	labels.replaceChildren(...firsts.map(([code, sec, seconds]) => {
 		const el = document.createElement('button');
 		el.type = 'button'; el.className = 'flab'; el.dataset.step = code;
-		el.innerHTML = `<span class="t"><b>${when(sec)}</b><span class="n"><i class="${fillClass(code)}"></i>${code === 'en' ? 'English' : langName(code)}${seconds < 60 ? ` · ${dur(seconds)}` : ''}</span></span>`;
+		el.innerHTML = `<span class="t"><b>${when(sec)}</b><span class="n"><i class="${fillClass(code)}"></i>${code === 'en' ? 'English' : esc(langName(code))}${seconds < 60 ? ` · ${dur(seconds)}` : ''}</span></span>`;
 		return el;
 	}));
 	standLabels([...labels.children].map((el, k) => [el, c.clientLeft + firsts[k][1] * pxPerSec - 1, firsts[k][2]]).sort((p, q) => q[2] - p[2]), w, [40, 84, 128]);

@@ -24,7 +24,7 @@ const SHARE_TICKS = [0, 0.01, 0.05, 0.1, 0.25, 0.5, 1];
 const label = (s) => `${Math.round(s * 1000) / 10}%`;
 // a mark's hover text (title, then lines). slug: the film page a click opens, whose card shows instead of the text;
 // href: any other page a click opens (a genre, a director, a language)
-const mark = (title, lines, slug, href) => ` data-tip="${esc(`<b>${esc(title)}</b>${lines.map(esc).join('<br>')}`)}"${slug ? ` data-slug="${slug}" data-line="${esc(lines.join('. '))}"` : ''}${href ? ` data-href="${href}"` : ''}`;
+const mark = (title, lines, slug, href) => ` data-tip="${esc(`<b>${esc(title)}</b>${lines.map(esc).join('<br>')}`)}"${slug ? ` data-slug="${esc(slug)}" data-line="${esc(lines.join('. '))}"` : ''}${href ? ` data-href="${esc(href)}"` : ''}`;
 const svg = (w, h, body) => `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">${body}</svg>`;
 const grid = (x1, x2, y1, y2) => `<line x1="${x1}" x2="${x2}" y1="${y1}" y2="${y2}" stroke="${INK}" stroke-opacity="0.15"/>`;
 const tick = (x, y, text, anchor = 'start') => `<text class="tick" x="${x}" y="${y}" text-anchor="${anchor}">${text}</text>`;

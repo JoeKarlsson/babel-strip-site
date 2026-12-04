@@ -18,7 +18,8 @@ export function parseSrt(text) {
 }
 
 /** A cue that only describes sound, "(SPEAKING ARABIC)" or "[announcer speaking Japanese]", isn't a translation */
-export const soundOnly = (text) => /^(-?\s*[([][^)\]]*[)\]]\s*)+$/.test(text);
+// one \s* between bracket groups (not one on each side) keeps the match linear: no catastrophic backtracking
+export const soundOnly = (text) => /^(?:\s*(?:-\s*)?[([][^)\]]*[)\]])+\s*$/.test(text);
 
 // phrases Whisper writes into quiet or unclear clips, learned from subtitled video: credits and sign-offs, not dialogue
 const WHISPER_FILLER = /subt[ií]tul|sottotitol|untertitel|amara\.org|subscri|abonn|thank(s| you) for watching|grazie per la visione|gracias por ver|merci d'avoir regard|ご視聴|字幕/i;

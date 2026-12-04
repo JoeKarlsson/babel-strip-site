@@ -39,3 +39,10 @@ test('transcriptAgreement: a file at the right shift says what Whisper heard, on
 	assert.deepEqual(transcriptAgreement(right, heard), { checked: 2, share: 1 });
 	assert.deepEqual(transcriptAgreement(wrong, heard), { checked: 2, share: 0 });
 });
+
+test('soundOnly answers fast on a long run of brackets that never closes the line (CodeQL js/redos)', () => {
+	const start = performance.now();
+	assert.equal(soundOnly(`()${' ()'.repeat(40)} x`), false);
+	assert.ok(performance.now() - start < 50, 'took too long: catastrophic backtracking');
+	assert.equal(soundOnly(' - (MAN SHOUTING) [door slams] '), true);
+});
