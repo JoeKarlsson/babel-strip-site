@@ -52,7 +52,7 @@ In the repo, one commit:
 
 In Cloudflare (the joekarlsson.com zone), before DNS points at Pages:
 - [x] Security > Bots: Bot Fight Mode, "Block AI bots" and AI Crawl Control don't block search or AI crawlers, and Managed robots.txt is off, so it doesn't add Disallow lines to ours.
-- [x] The zone's HSTS setting sends `Strict-Transport-Security` (with `includeSubDomains`) and `X-Content-Type-Options: nosniff` on every proxied host; the Response Header Transform Rule "babel.joekarlsson.com security headers" adds `Referrer-Policy: strict-origin-when-cross-origin` and `Content-Security-Policy: frame-ancestors 'none'` (a meta CSP can't carry `frame-ancestors`).
+- [x] The zone's HSTS setting sends `Strict-Transport-Security` (with `includeSubDomains`) and `X-Content-Type-Options: nosniff` on every proxied host; the Response Header Transform Rule "babel.joekarlsson.com security headers" adds `Referrer-Policy: strict-origin-when-cross-origin` and `Content-Security-Policy: frame-ancestors 'self' https://www.joekarlsson.com https://joekarlsson.com` (a meta CSP can't carry `frame-ancestors`), so only the project page at joekarlsson.com/work/babel-strip/ can embed the site (2026-12-04; it was `'none'`).
 - [x] `babel.joekarlsson.com` is a proxied CNAME to Pages, with Always Use HTTPS on.
 - [x] GitHub Pages sends `max-age=600` on every file and can't be configured, so two more Response Header Transform Rules set caching: "babel.joekarlsson.com security headers" also sets `Cache-Control: no-cache` (HTML and unhashed files revalidate; Cloudflare strips the HTML ETag, so they revalidate on Last-Modified), and "babel.joekarlsson.com /_astro/ immutable cache", ordered after it, sets `public, max-age=31536000, immutable` on `/_astro/`.
 
