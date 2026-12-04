@@ -261,6 +261,8 @@ button:active:not(:disabled) { scale: 0.97; }
 .hero .ph::after { content: ''; position: absolute; top: -8px; left: -6px; border: 7px solid transparent; border-top-color: var(--ink); }
 .hero .foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; margin-top: 14px; font-size: 17px; }
 .hero .foot .btns { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+/* same row as the 48px button, so a 44px target costs no space */
+.hero .foot .to-wall { display: inline-flex; align-items: center; min-height: 44px; }
 .hero [data-next-film] { background: var(--e3); }
 .box.guess { margin: 48px 0 0; }
 .controls { border: var(--rule); border-bottom: 0; padding: 14px 16px; display: grid; gap: 12px; }
