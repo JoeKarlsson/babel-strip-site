@@ -10,7 +10,10 @@
    size-adjust is Bricolage's width over Arial's on the site's own text at phone sizes, measured in Chromium (Bricolage widens as it gets smaller: 1.04 at 19 px regular, 0.98 to 1.02 bold from 44 px down to 17 px) */
 @font-face { font-family: 'Bricolage Fallback'; font-weight: 400 500; size-adjust: 104.5%; src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans'); }
 @font-face { font-family: 'Bricolage Fallback'; font-weight: 600 800; size-adjust: 99%; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('LiberationSans-Bold'); }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 18px/1.5 'Bricolage Grotesque', 'Bricolage Fallback', system-ui, sans-serif; font-size-adjust: from-font; }
+/* Android has no Arial: Roboto the same way (1.04 to 1.05 regular, 1.04 to 1.09 bold from 44 px down to 22 px) */
+@font-face { font-family: 'Bricolage Fallback Android'; font-weight: 400 500; size-adjust: 105%; src: local('Roboto'), local('Roboto-Regular'); }
+@font-face { font-family: 'Bricolage Fallback Android'; font-weight: 600 800; size-adjust: 106%; src: local('Roboto Bold'), local('Roboto-Bold'); }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 18px/1.5 'Bricolage Grotesque', 'Bricolage Fallback', 'Bricolage Fallback Android', system-ui, sans-serif; font-size-adjust: from-font; }
 a { color: inherit; }
 img { display: block; max-width: 100%; height: auto; }
 
