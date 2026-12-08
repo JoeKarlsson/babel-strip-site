@@ -128,7 +128,7 @@ The site's focus ring is `outline: 3px solid var(--ink); outline-offset: 2px` ("
 
 **Distinctive pieces**
 
-- **The strip:** a canvas, one block per minute; white English, ink (or a language colour on film pages) other languages, era colour no one talking, grey after the end, hatch uncertain. A 1 px `--edge` line wherever white meets the era colour or the grey; white talk-lane bars get a 1 px `--edge` outline; the hover card's close-up separates minutes with `--edge` hairlines. 2 px ink border. Playhead 3 px paper with 2 px ink outline.
+- **The strip:** a canvas, one block per minute; white English, ink (or a language colour on film pages) other languages, era colour no one talking, grey after the end, hatch uncertain. A 1 px `--edge` line wherever white at least 4 px wide (`MIN_EDGED_PX` in `src/scripts/strip.js`) meets the era colour or the grey; white talk-lane bars at least 4 px wide get a 1 px `--edge` outline; thinner white is left unedged so it stays white; the hover card's close-up separates minutes with `--edge` hairlines. 2 px ink border. Playhead 3 px paper with 2 px ink outline.
 - **The wall:** all 351 films as 5 px canvas rows in three era sections, each with an ink label column (150 px). A hovered row pops out as a taller copy with a 3 px rule and 6 px shadow.
 - **Award chips (`.award`):** paper chip, 2 px rule, 15px 800 text with an 18 px icon; short form 13px on cards.
 - **Tooltip (`.tip`):** ink box, paper 15px text, max 340 px, optional 220 px still.
@@ -162,7 +162,7 @@ From `DECISIONS.md`, newest first:
 - **Don't** use tables for data on the numbers page; every chart has a key for every mark and colour, and its figures sit in a hidden table for screen readers (2026-12-01, 2026-12-02).
 - **Do** keep the darker language colours, each at least 3:1 against every era colour (2026-12-01).
 - **Do** keep a film page's strip inside its era-coloured band, labels standing straight above where each language is first heard (2026-12-01).
-- **Do** keep English white, with a thin dark `--edge` line wherever it meets the era colour or the grey, so it clears 3:1 (2026-12-08).
+- **Do** keep English white, with a thin dark `--edge` line wherever white at least 4 px wide meets the era colour or the grey, so it clears 3:1; thinner white stays unedged (2026-12-08).
 - **Do** keep English one white in every era (2026-11-30).
 - **Don't** reuse Bechdel Script Test's or the blog post's look; the code is reused, not the palette (2026-11-30).
 - **Don't** use white text in black boxes as a caption style; burned-in subtitles on real stills are the caption look (2026-11-30).
@@ -182,6 +182,6 @@ Patterns the code avoids on purpose: rounded corners, blurred shadows, gradients
 - Pressed (`:active`) states are styled only on `button` (scale); links and cards have none.
 - Disabled is styled only on `button` (opacity 0.35); inputs have no disabled state.
 - The hover card (`.hc`) and chart tooltips are pointer-only; their content reaches keyboard and screen-reader users through the hidden data tables, not the cards themselves.
-- White against the era colours (2.49:1 orange, 2.28:1 blue, 1.27:1 lime) and the grey (1.48:1) is separated by the `--edge` line on the strips (2026-12-08). Not edged: the wall's 1 px gaps between rows (era colour above and below each row), the dimmed rows on group walls, and the speech windows How it works draws on its orange band before they become minutes.
+- White against the era colours (2.49:1 orange, 2.28:1 blue, 1.27:1 lime) and the grey (1.48:1) is separated by the `--edge` line on the strips (2026-12-08). Not edged: white under 4 px wide (most single minutes on phones, and the film page strip's short windows, which stay faint on lime), the wall's 1 px gaps between rows (era colour above and below each row), the dimmed rows on group walls, and the speech windows How it works draws on its orange band before they become minutes.
 - Share cards (`src/pages/share-cards/[...card].astro`) have their own scoped styles (58px question, 3 px text outlines in #111) and are only summarised here.
 - Canvas drawing colours are duplicated as literals in scripts (`src/scripts/site.js`, `how.js`, `groups.js`, `strip.js`) rather than read from the CSS variables; a palette change has to touch both.

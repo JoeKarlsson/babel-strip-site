@@ -7,7 +7,7 @@ import { LANG_COLORS, stretchesOf } from '../lib/film.mjs';
 import { langName, plainCaption, sayLanguage, sayLine } from '../lib/languages.mjs';
 import { loadFilmIndex } from './film-index.js';
 import { setWidths } from './widths.js';
-import { css, fit, nearScreen, prefersReducedMotion, standLabels, watchSize } from './strip.js';
+import { css, fit, MIN_EDGED_PX, nearScreen, prefersReducedMotion, standLabels, watchSize } from './strip.js';
 import { drawCards, filmTip, nearest, pointAtFilms, SHARE_TICKS, shareScale, tickLabel } from './charts.js';
 import { everyFilm, viewButtons } from './every-film.js';
 
@@ -94,15 +94,17 @@ function paint() {
 		// (Babel drew 78% other-language against a true 55%)
 		ctx.fillRect(a * pxPerSec, 0, (b - a) * pxPerSec, h);
 	}
-	// a dark line where a white window meets the era colour, which white is under 3:1 against (DECISIONS.md, 2026-12-08)
+	// a dark line where a white window wide enough to stay white meets the era colour, which white is under 3:1 against
+	// (DECISIONS.md, 2026-12-08)
 	ctx.fillStyle = css('--edge');
+	const edged = (win) => white(win[2]) && (win[1] - win[0]) * pxPerSec >= MIN_EDGED_PX;
 	const edge = (sec) => ctx.fillRect(sec * pxPerSec - 0.5, 0, 1, h);
 	let reach = 0, last = null;
 	for (const win of drawn) {
-		if (win[0] - reach > 0.05) { if (last && white(last[2])) edge(reach); if (white(win[2])) edge(win[0]); }
+		if (win[0] - reach > 0.05) { if (last && edged(last)) edge(reach); if (edged(win)) edge(win[0]); }
 		if (win[1] >= reach) { reach = win[1]; last = win; }
 	}
-	if (last && white(last[2]) && total - reach > 0.05) edge(reach);
+	if (last && edged(last) && total - reach > 0.05) edge(reach);
 	paintTalk(hatch);
 	at(cur);
 }
@@ -116,7 +118,7 @@ function paintTalk(hatch) {
 		ctx.fillStyle = !code ? hatch : (shown() && code !== shown()) || code === 'en' ? '#ffffff' : colorOf[code] || '#111111';
 		ctx.fillRect(m * mw, h - bh, Math.max(mw - 0.5, 1), bh);
 		// a white bar stands on the era colour, so it gets a dark outline (DECISIONS.md, 2026-12-08)
-		if (code && ((shown() && code !== shown()) || code === 'en')) { ctx.strokeStyle = css('--edge'); ctx.lineWidth = 1; ctx.strokeRect(m * mw + 0.5, h - bh + 0.5, Math.max(mw - 0.5, 1) - 1, bh - 1); }
+		if (code && mw - 0.5 >= MIN_EDGED_PX && ((shown() && code !== shown()) || code === 'en')) { ctx.strokeStyle = css('--edge'); ctx.lineWidth = 1; ctx.strokeRect(m * mw + 0.5, h - bh + 0.5, Math.max(mw - 0.5, 1) - 1, bh - 1); }
 	});
 }
 /** '1:24' under an hour, '2:02:23' after */

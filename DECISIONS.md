@@ -5,6 +5,7 @@ Joe's verdicts on the site's design, newest first. Each one stands until he chan
 ## 2026-12-08: English keeps its white, with a thin dark edge
 
 - 2026-12-08: English stays white on the strips with a thin dark edge so it clears 3:1 against every era colour. Joe: 'Yeah, you can fix both those issues'
+- 2026-12-08: Edged everywhere, the film page's strip read dark grey, since its thin windows were mostly edge. Option B: only white at least 4 px wide gets the edge (the talk-lane bars, the wall's longer runs, the share cards); thinner white stays as it was. Joe: 'Babel: b'
 
 ## 2026-12-03: no e2e run before every push; film pages stop shifting when the font loads
 

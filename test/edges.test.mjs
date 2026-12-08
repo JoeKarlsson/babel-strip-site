@@ -18,6 +18,12 @@ test('English gets an edge only where it meets bare ground', () => {
 	assert.deepEqual(edges('.x.'), []);
 });
 
+test('white too thin to stay white gets no edge', () => {
+	const xs = [], ctx = { fillRect: (x) => xs.push(x + 0.5) };
+	edgeWhite(ctx, 3, (i) => i === 1, (i) => i !== 1, 3, 0, 5);
+	assert.deepEqual(xs, []);
+});
+
 test('English at the film\'s end gets an edge only when grey follows', () => {
 	assert.deepEqual(edges('.e'), [10]);
 	assert.deepEqual(edges('.e', true), [10, 20]);

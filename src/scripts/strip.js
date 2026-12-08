@@ -34,14 +34,26 @@ export function fit(canvas, w, h) {
 const TINT = '--paper';
 export const minuteColor = (ch) => ch === 'e' ? css(TINT) : spotlight.char && ch !== spotlight.char ? css(TINT) : css('--ink');
 
+/** Narrower white than this stays unedged: two 1 px edges would leave it reading as dark grey (DECISIONS.md, 2026-12-08) */
+export const MIN_EDGED_PX = 4;
+
 /**
- * A 1 px dark line wherever a white minute meets bare ground, the era colour or the grey past a film's end: white is under
- * 3:1 against both (DECISIONS.md, 2026-12-08). Dark grey, not ink, so it never reads as a moment of another language.
- * Minutes 0 to n - 1 start at x0, mw wide; bare(n) says what follows the last.
+ * A 1 px dark line wherever a run of white minutes at least MIN_EDGED_PX wide meets bare ground, the era colour or the grey
+ * past a film's end: white is under 3:1 against both (DECISIONS.md, 2026-12-08). Dark grey, not ink, so it never reads as a
+ * moment of another language. Minutes 0 to n - 1 start at x0, mw wide; bare(n) says what follows the last.
  */
 export function edgeWhite(ctx, n, white, bare, mw, top, h, x0 = 0) {
 	ctx.fillStyle = css('--edge');
-	for (let i = 1; i <= n; i++) if ((white(i - 1) && bare(i)) || (bare(i - 1) && white(i))) ctx.fillRect(x0 + i * mw - 0.5, top, 1, h);
+	for (let s = 0; s < n; s++) {
+		if (!white(s)) continue;
+		let e = s;
+		while (e < n && white(e)) e++;
+		if ((e - s) * mw >= MIN_EDGED_PX) {
+			if (s > 0 && bare(s - 1)) ctx.fillRect(x0 + s * mw - 0.5, top, 1, h);
+			if (bare(e)) ctx.fillRect(x0 + e * mw - 0.5, top, 1, h);
+		}
+		s = e;
+	}
 }
 
 /** A film's strip, `scaleTo` minutes wide (the longest film, to compare films; its own length otherwise) */
