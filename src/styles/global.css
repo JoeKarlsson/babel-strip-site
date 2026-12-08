@@ -438,8 +438,8 @@ footer .reel canvas { height: 40px; }
   .rrows .pc { font-size: 16px; }
   .fcards.capped > li:nth-child(n + 25) { display: none; } /* CAPPED_CARDS in scripts/groups.js */
   .more-cards { margin: 16px 0 0; width: 100%; min-height: 44px; }
-  /* a finger's 44 px on the group pages' controls */
-  .links a, .sortby button, .ynav a, .browse h3 a { min-height: 44px; display: inline-flex; align-items: center; }
+  /* a finger's 44 px on the group pages' controls, the browse nav and the chart's arrange buttons */
+  .links a, .sortby button, .ynav a, .browse h3 a, .gnav a, .views button { min-height: 44px; display: inline-flex; align-items: center; }
 }
 
 /* prize marks: Best Picture and Cannes's top prize */
