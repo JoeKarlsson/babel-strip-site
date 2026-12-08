@@ -65,22 +65,33 @@ The `[Babel Strip]` wordmark is an SVG drawn by `src/lib/wordmark.mjs` from trac
 
 - **Gutter and width:** `--gutter: max(32px, calc((100vw - 1600px) / 2))`, so content is at most 1600 px wide and centred; 16 px gutter under 760 px. `main` pads by the gutter (`src/styles/global.css`).
 - **Measures:** prose 36em, ledes 34ch, group lines 46ch, the sorted-language strip and key 1100 px.
-- **Site bar:** sticky, one row: wordmark, three links (Films, Numbers, How it works), and the search, which shrinks (`flex: 1 1 200px`, max 360 px) before it wraps. Under 760 px it stops being sticky and the links drop to their own row.
-- **Grids:** film cards `repeat(auto-fill, minmax(220px, 1fr))` (two columns under 760 px); scene cards five across, minimum 160 px; numbers tiles minimum 160 px with 3 px ink gaps; footer columns minimum 210 px; the 404's cards 3 across from 761 px and 6 across from 1280 px.
-- **Film page:** the era-coloured `.film-top` band runs edge to edge, title and still side by side (1.1fr / 1fr), strip full width under them. On a phone the strip comes before the still.
-- **Breakpoints:** 760 px is the one main breakpoint (`max-width: 760px`); also 480 px (browse row tightens), 637.98 px (How it works canvas height), 1000 px (numbers two-column grid), 1280 px (404 grid), `(hover: none)` / `(hover: hover)` for mouse-or-touch wording, and `(pointer: coarse)` for 44 px footer links.
-- **Touch targets:** 44 px minimum on links and controls on phones and coarse pointers (`min-height: 44px` throughout).
-- **Phone:** one column everywhere; the wall drops its era label column; hover cards span the screen minus 32 px and hide their language bars.
-- **2560 px:** content stops at 1600 px and centres; the gutters grow.
+- **Site bar:** sticky, one row: wordmark, three links (Films, Numbers, How it works), and the search, which shrinks (`flex: 1 1 200px`, max 360 px) before it wraps.
+- **Grids:** film cards `repeat(auto-fill, minmax(220px, 1fr))`; scene cards five across, minimum 160 px; numbers tiles minimum 160 px with 3 px ink gaps; footer columns minimum 210 px.
+- **Film page:** the era-coloured `.film-top` band runs edge to edge, title and still side by side (1.1fr / 1fr), strip full width under them.
 - **Reserved heights:** every canvas has its drawn height set in CSS before its script draws it (the wall's `.stage` 1805 px, 1987 px on a phone; strips 114 px / 68 px; talk lane 76 px / 48 px) so nothing shifts.
 
-## 5. Shapes and depth
+## 5. Responsive behavior
+
+- **Breakpoints** (all `max-width` unless noted):
+  - **760 px**, the main one (`src/styles/global.css:302`): the site bar stops being sticky and its links drop to their own row, the wordmark goes from 33 to 28 px, the gutter drops to 16 px (`:315`), film cards go two across (`:334`), the film page's title and still stack with the strip above the still, the wall drops its era label column, hover cards span the screen minus 32 px and hide their language bars (`src/styles/numbers.css:53`). Group pages show only the first 24 film cards behind a "more" button (`global.css:435`, `src/scripts/groups.js:64`); How it works stacks its sticky graphic above the steps (`src/styles/how.css:25`); the numbers page's income rows go one column (`numbers.css:82`).
+  - **759.98 px**: strip canvases 68 px tall, talk lane 48 px (`global.css:367`); the scripts draw to match with `innerWidth < 760` (`src/scripts/film.js:84`, `:113`, `src/scripts/home.js:53`, `:65`).
+  - **637.98 px**: How it works canvas 230 px tall (`how.css:32`).
+  - **480 px**: the browse row tightens to 14 px type (`global.css:381`).
+  - **1000 px**: the numbers page's two-column chart grid goes to one column (`numbers.css:26`).
+  - **Min 761 px / min 1280 px**: the 404's film cards go 3 across, then 6 (`global.css:353`, `:354`).
+  - `(hover: none)` / `(hover: hover)` swap "Tap" and "Click" wording (`global.css:245`, `src/scripts/film.js:180`).
+- **Phone (390 px) and 320 px:** one column everywhere; no page scrolls sideways at either width (home, a film page, Films, Numbers and How it works checked headless at 320 and 390 px on 2026-12-08). The only content past the right edge is the numbers page's screen-reader tables, clipped by `.sr-only`.
+- **Wide (2560 px):** `--gutter: max(32px, calc((100vw - 1600px) / 2))` (`global.css:48`) stops content at 1600 px and centres it; the paper-coloured gutters grow, and the film page's era band still runs edge to edge.
+- **Touch:** 44 px minimum height on the site bar's links and search (`global.css:24`, `:28`, `:34`), group-page links, sort buttons, the browse nav and the chart's arrange buttons under 760 px (`:442`), and footer links under 760 px or on `(pointer: coarse)` (`:294`). On a coarse pointer a first tap on a numbers chart mark shows its card and a second tap opens the film (`src/scripts/numbers.js:339`, `:354`); scrolling hides the card on touch (`:357`).
+- **Canvas scaling:** `fit()` sizes every strip canvas to its CSS width times `devicePixelRatio` and draws in CSS pixels (`src/scripts/strip.js:22`); heights come from the breakpoints above, so canvases never letterbox.
+
+## 6. Shapes and depth
 
 - **Corners:** square everywhere. The only round things are legend dots (`border-radius: 50%` in `src/styles/numbers.css`).
 - **Borders:** `--rule: 3px solid var(--ink)` on boxes, cards, the wall, the search's bottom edge and section tops; 2 px ink on strips, swatches, chips and small buttons.
 - **Shadows:** hard, unblurred ink offsets, only on what floats or lifts: search results 8 px, hover card 10 px, the film still 10 px, the lifted wall row 6 px, a hovered film card 8 px, How it works' graphic 10 px (6 px on a phone), its button 6 px in orange. Each carries a `design-ok` comment.
 
-## 6. Components
+## 7. Components
 
 The site's focus ring is `outline: 3px solid var(--ink); outline-offset: 2px` ("Site ring" below), in paper on the ink footer. "Default ring" means no rule in the CSS, so the browser's own focus outline shows.
 
@@ -134,7 +145,7 @@ The site's focus ring is `outline: 3px solid var(--ink); outline-offset: 2px` ("
 - **Tooltip (`.tip`):** ink box, paper 15px text, max 340 px, optional 220 px still.
 - **Language chips (`.lang`, numbers page):** heard = ink fill, brief = pale fill, never = dashed border in muted text.
 
-## 7. Motion
+## 8. Motion
 
 - **Film card lift:** `transform` and `box-shadow` 150 ms ease-out (`.fcards a`). Removed under `prefers-reduced-motion`.
 - **Home hero labels:** `opacity 0.2s ease-out` as the playhead reaches each one.
@@ -144,7 +155,7 @@ The site's focus ring is `outline: 3px solid var(--ink); outline-offset: 2px` ("
 - **Button press:** `scale: 0.97`, no transition. Full-width rows and text-like buttons don't scale.
 - **Never animated:** page load layout, the site bar, the wall's rows, menus (the search results show and hide at once).
 
-## 8. Do's and don'ts
+## 9. Do's and don'ts
 
 From `DECISIONS.md`, newest first:
 
@@ -170,13 +181,13 @@ From `DECISIONS.md`, newest first:
 
 Patterns the code avoids on purpose: rounded corners, blurred shadows, gradients, dark mode, inline `style` attributes in HTML (the CSP blocks them, so fills are classes like `.bg-e1` and `.c3`), and layout shifts (every canvas reserves its height; the subtitle is pinned by `translate`, not `bottom`).
 
-## 9. Example prompts
+## 10. Example prompts
 
 1. "Add a chart box to the numbers page: a `.box` with a 3 px ink rule and an ink header bar (22px, 800, paper text), one plain `p.say` sentence in 600 weight, a `.legend` naming every mark and colour with 22×12 px swatches bordered 2 px ink, decade colours from `--e1`/`--e2`/`--e3` (50% white mix for each era's first decade), and the figures in a `.data.sr-only` table. Reserve the chart's height in CSS before the script draws it."
 2. "Add a new film-card list to a group page: reuse `.fcards` (auto-fill, min 220px, 20px gap, two columns under 760px), each card a 3 px ruled link with a 16:9 still, a 19px title, a 15px muted year line and its 16px strip canvas, lifting 3px with an 8px hard ink shadow on hover and focus-visible over 150ms ease-out, no lift under reduced motion. List it newest first."
 3. "Add a toggle row above a chart: buttons in Bricolage 800 at 16px, 2px ink border, 5px 12px padding, `aria-pressed` with the pressed one in ink fill and paper text, hover ink fill, 44px tall under 760px. Lime `#c5f53d` stays the only highlight; don't use orange or blue for UI state."
 
-## 10. Known gaps
+## 11. Known gaps
 
 - Body text links (in prose and notes) still get the browser's default focus ring; every button, the site bar, browse headings, footer links and How it works' `.button` use the site ring.
 - Pressed (`:active`) states are styled only on `button` (scale); links and cards have none.
@@ -184,4 +195,5 @@ Patterns the code avoids on purpose: rounded corners, blurred shadows, gradients
 - The hover card (`.hc`) and chart tooltips are pointer-only; their content reaches keyboard and screen-reader users through the hidden data tables, not the cards themselves.
 - White against the era colours (2.49:1 orange, 2.28:1 blue, 1.27:1 lime) and the grey (1.48:1) is separated by the `--edge` line on the strips (2026-12-08). Not edged: white under 4 px wide (most single minutes on phones, and the film page strip's short windows, which stay faint on lime), the wall's 1 px gaps between rows (era colour above and below each row), the dimmed rows on group walls, and the speech windows How it works draws on its orange band before they become minutes.
 - Share cards (`src/pages/share-cards/[...card].astro`) have their own scoped styles (58px question, 3 px text outlines in #111) and are only summarised here.
+- The film strip's language labels (`.flab`, `global.css:179`) are 40 px tall buttons on a phone, under 44 px; they sit absolutely positioned on the strip, so growing them moves the strip's layout and waits for a design call. Inline links inside sentences (a film's year and genres, the numbers page's film lists) are text-height by design.
 - Canvas drawing colours are duplicated as literals in scripts (`src/scripts/site.js`, `how.js`, `groups.js`, `strip.js`) rather than read from the CSS variables; a palette change has to touch both.
