@@ -81,31 +81,31 @@ The `[Babel Strip]` wordmark is an SVG drawn by `src/lib/wordmark.mjs` from trac
 
 ## 6. Components
 
-"Default ring" means no rule in the CSS, so the browser's own focus outline shows.
+The site's focus ring is `outline: 3px solid var(--ink); outline-offset: 2px` ("Site ring" below), in paper on the ink footer. "Default ring" means no rule in the CSS, so the browser's own focus outline shows.
 
 **Buttons** (`button`, `src/styles/global.css`)
 
 | Variant | Rest | Hover | Pressed | Keyboard focus | Disabled |
 |---|---|---|---|---|---|
-| Default | Paper, 3 px ink rule, 800 17px | Ink fill, paper text | `scale: 0.97` | Default ring | `opacity: 0.35`, default cursor |
-| Toggle (`.spots`, `.sortby`, `.views`) | 2 px rule, 16px | Ink fill | `aria-pressed=true`: ink fill, paper text | Default ring | As default |
-| "Read another film" (`[data-next-film]`) | Lime fill | Ink fill | `scale: 0.97` | Default ring | Not styled |
+| Default | Paper, 3 px ink rule, 800 17px | Ink fill, paper text | `scale: 0.97` | Site ring | `opacity: 0.35`, default cursor |
+| Toggle (`.spots`, `.sortby`, `.views`) | 2 px rule, 16px | Ink fill | `aria-pressed=true`: ink fill, paper text | Site ring | As default |
+| "Read another film" (`[data-next-film]`) | Lime fill | Ink fill | `scale: 0.97` | Site ring | Not styled |
 | Scene card (`.scards button`, `all: unset`) | 3 px rule, still, time row | Time row turns lime | No scale | 3 px ink outline, 2 px offset; time row lime | Not styled |
 | Language row (`.lrow .nmb`, `all: unset`) | Swatch and name | Underline 2 px | `.lrow.on`: lime fill; no scale | Underline plus 3 px ink outline | Not styled |
-| Strip label (`.flab`) | On the band, left leader line | Band stays, count underlined | No scale | Default ring | Not styled |
-| How it works link-button (`.button`, `src/styles/how.css`) | Ink, paper text, orange 6 px shadow | Orange fill, ink text, ink shadow | Not styled | Default ring | n/a |
+| Strip label (`.flab`) | On the band, left leader line | Band stays, count underlined | No scale | Site ring | Not styled |
+| How it works link-button (`.button`, `src/styles/how.css`) | Ink, paper text, orange 6 px shadow | Orange fill, ink text, ink shadow | Not styled | Site ring | n/a |
 
 **Links**
 
 | Variant | Rest | Hover | Pressed | Keyboard focus | Disabled |
 |---|---|---|---|---|---|
 | Body text link | Inherits colour, underlined | Not styled | Not styled | Default ring | n/a |
-| Site bar (`header nav a`) | 700, no underline | 3 px underline, 6 px offset | Not styled | Default ring | Current page: 3 px underline |
+| Site bar (`header nav a`) | 700, no underline | 3 px underline, 6 px offset | Not styled | Site ring | Current page: 3 px underline |
 | Chip link (`.links a`) | Paper, 2 px rule | Lime fill | Not styled | Lime fill | Current: ink fill, paper text |
 | Year grid / prev-next / "See all" (`.ygrid a`, `.ynav a`, `.seeall`) | Paper, ruled | Lime fill | Not styled | Lime fill | n/a |
 | Ruler row (`.rrows a`) | 1 px grey bottom rule | Lime fill | Not styled | Lime fill | n/a |
-| Browse heading (`.browse h3 a`) | No underline | Underline | Not styled | Default ring | n/a |
-| Footer links | Paper on ink | Not styled | Not styled | Default ring | n/a |
+| Browse heading (`.browse h3 a`) | No underline | Underline | Not styled | Site ring | n/a |
+| Footer links | Paper on ink | Not styled | Not styled | Site ring in paper | n/a |
 | Skip link (`.skip`) | Off screen | n/a | n/a | Drops in at top left, ink block | n/a |
 
 **Cards**
@@ -176,7 +176,7 @@ Patterns the code avoids on purpose: rounded corners, blurred shadows, gradients
 
 ## 10. Known gaps
 
-- Focus is left to the browser's default ring on plain buttons, site bar links, `.flab` labels, the browse headings, footer links and How it works' `.button`; only scene cards, language rows, record cards, the search and the strip sliders draw their own.
+- Body text links (in prose and notes) still get the browser's default focus ring; every button, the site bar, browse headings, footer links and How it works' `.button` use the site ring.
 - Pressed (`:active`) states are styled only on `button` (scale); links and cards have none.
 - Disabled is styled only on `button` (opacity 0.35); inputs have no disabled state.
 - The hover card (`.hc`) and chart tooltips are pointer-only; their content reaches keyboard and screen-reader users through the hidden data tables, not the cards themselves.

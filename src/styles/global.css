@@ -232,6 +232,9 @@ button { font: inherit; font-weight: 800; font-size: 17px; border: var(--rule); 
 button:hover:not(:disabled) { background: var(--ink); color: var(--paper); }
 button:disabled { opacity: 0.35; cursor: default; } /* design-ok: the standard disabled state */
 button:active:not(:disabled) { scale: 0.97; }
+/* the site's focus ring on every control that has no focus style of its own; paper on the ink footer */
+button:focus-visible, header nav a:focus-visible, .browse h3 a:focus-visible, .button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+footer a:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; }
 /* full-width rows and text links show their press by colour; shrinking them reads as the whole row jumping */
 .scards button:active, .lrow .nmb:active { scale: none; }
 [data-check] { background: var(--ink); color: var(--paper); }
