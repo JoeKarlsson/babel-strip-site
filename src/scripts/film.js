@@ -85,14 +85,24 @@ function paint() {
 	pxPerSec = w / total;
 	ctx.fillStyle = css('--' + eraOf(year)[2]); ctx.fillRect(0, 0, w, h);
 	const hatch = hatchPattern(ctx);
-	for (const [a, b, code] of windows) {
-		// a language under MIN_LANGUAGE_SECONDS has no colour of its own; drawing it in the first language's would misname it
-		if (code !== 'en' && code !== 'uncertain' && !colorOf[code]) continue;
-		ctx.fillStyle = (shown() && code !== shown()) || code === 'en' ? '#ffffff' : code === 'uncertain' ? hatch : colorOf[code];
+	// a language under MIN_LANGUAGE_SECONDS has no colour of its own; drawing it in the first language's would misname it
+	const drawn = windows.filter(([, , code]) => code === 'en' || code === 'uncertain' || colorOf[code]);
+	const white = (code) => (shown() && code !== shown()) || code === 'en';
+	for (const [a, b, code] of drawn) {
+		ctx.fillStyle = white(code) ? '#ffffff' : code === 'uncertain' ? hatch : colorOf[code];
 		// every window at its true width: any minimum, even 1 px for other languages only, inflated them on a phone
 		// (Babel drew 78% other-language against a true 55%)
 		ctx.fillRect(a * pxPerSec, 0, (b - a) * pxPerSec, h);
 	}
+	// a dark line where a white window meets the era colour, which white is under 3:1 against (DECISIONS.md, 2026-12-08)
+	ctx.fillStyle = css('--edge');
+	const edge = (sec) => ctx.fillRect(sec * pxPerSec - 0.5, 0, 1, h);
+	let reach = 0, last = null;
+	for (const win of drawn) {
+		if (win[0] - reach > 0.05) { if (last && white(last[2])) edge(reach); if (white(win[2])) edge(win[0]); }
+		if (win[1] >= reach) { reach = win[1]; last = win; }
+	}
+	if (last && white(last[2]) && total - reach > 0.05) edge(reach);
 	paintTalk(hatch);
 	at(cur);
 }
@@ -105,6 +115,8 @@ function paintTalk(hatch) {
 		const code = minuteCodes[m], bh = Math.max(2, Math.min(words / TALK_FULL, 1) * h);
 		ctx.fillStyle = !code ? hatch : (shown() && code !== shown()) || code === 'en' ? '#ffffff' : colorOf[code] || '#111111';
 		ctx.fillRect(m * mw, h - bh, Math.max(mw - 0.5, 1), bh);
+		// a white bar stands on the era colour, so it gets a dark outline (DECISIONS.md, 2026-12-08)
+		if (code && ((shown() && code !== shown()) || code === 'en')) { ctx.strokeStyle = css('--edge'); ctx.lineWidth = 1; ctx.strokeRect(m * mw + 0.5, h - bh + 0.5, Math.max(mw - 0.5, 1) - 1, bh - 1); }
 	});
 }
 /** '1:24' under an hour, '2:02:23' after */

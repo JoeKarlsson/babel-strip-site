@@ -1,7 +1,7 @@
 // The genre, director and year pages: the group's wall (one row per film), the cards and their sort; and the index
 // pages' rulers (each group's films as dots on one share line)
 import { loadFilmIndex } from './film-index.js';
-import { css, fit, minuteColor, spotlight, watchSize } from './strip.js';
+import { css, edgeWhite, fit, minuteColor, spotlight, watchSize } from './strip.js';
 import { drawCards, nearest, pointAtFilms, SHARE_TICKS, shareScale, tickLabel } from './charts.js';
 import { eraOf } from '../lib/format.mjs';
 
@@ -37,6 +37,9 @@ if (wall) {
 				ctx.fillStyle = dim ? dimColor(ch) : minuteColor(ch);
 				ctx.fillRect(m * mw, top, (end - m) * mw + 0.35, height);
 			}
+			// the grey dimmed rows step back on purpose; only the rows in colour get the edge
+			const ms = f.minutes;
+			if (!dim) edgeWhite(ctx, ms.length, (i) => i < ms.length && ms[i] !== '.' && minuteColor(ms[i]) === css('--paper'), (i) => i >= ms.length || ms[i] === '.', mw, top, height);
 		});
 	};
 	watchSize(wall, draw);

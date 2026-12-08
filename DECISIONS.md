@@ -2,6 +2,10 @@
 
 Joe's verdicts on the site's design, newest first. Each one stands until he changes it.
 
+## 2026-12-08: English keeps its white, with a thin dark edge
+
+- 2026-12-08: English stays white on the strips with a thin dark edge so it clears 3:1 against every era colour. Joe: 'Yeah, you can fix both those issues'
+
 ## 2026-12-03: no e2e run before every push; film pages stop shifting when the font loads
 
 - Offered a pre-push hook running the e2e tests locally (the push before had failed CI on two stale e2e assertions): "doesn't that take forever that sucks It just makes everything take forever and it eats it has a super CPU intensive process". No hook; CI's e2e run stays the gate.

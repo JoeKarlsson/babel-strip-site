@@ -2,7 +2,7 @@
 // steps scroll past; with reduced motion, every step carries its own still drawing instead.
 import { hm, hms } from '../lib/format.mjs';
 import { langName, ownName } from '../lib/languages.mjs';
-import { fit, prefersReducedMotion, watchSize } from './strip.js';
+import { edgeWhite, fit, prefersReducedMotion, watchSize } from './strip.js';
 
 const { windows, minutes, duration: T } = JSON.parse(document.getElementById('walk-data').textContent);
 const INK = '#111111', TINT = '#ffffff', BAND = '#ff8126', SPEECH = '#3a3a3a';
@@ -79,6 +79,7 @@ function draw(canvas, s, [a, b]) {
 		ctx.fillStyle = INK; ctx.fillRect(pad - 2, sy - 2, w - pad * 2 + 4, sh + 4);
 		ctx.fillStyle = BAND; ctx.fillRect(pad, sy, w - pad * 2, sh);
 		minutes.forEach((code, m) => { if (!code) return; ctx.fillStyle = code === 'en' ? TINT : INK; ctx.fillRect(pad + m * mw, sy, mw + 0.35, sh); });
+		edgeWhite(ctx, minutes.length, (m) => minutes[m] === 'en', (m) => m < minutes.length && !minutes[m], mw, sy, sh, pad);
 		if (!thin && firstOther >= 0) {
 			ctx.fillStyle = INK; ctx.font = '800 18px "Bricolage Grotesque"';
 			ctx.fillRect(pad + firstOther * mw, sy - 30, 2, 30);

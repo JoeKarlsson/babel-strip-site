@@ -18,6 +18,12 @@ test('every language colour is at least 3:1 against every era colour', () => {
 	assert.deepEqual(weak, []);
 });
 
+test('the dark edge on English stands off white, every era colour and the grey past the end by 3:1', () => {
+	const edge = css.match(/--edge: (#[0-9a-f]{6})/)[1];
+	const grounds = ['#ffffff', '#d4d4d4', ...['e1', 'e2', 'e3'].map((name) => css.match(new RegExp(`--${name}: (#[0-9a-f]{6})`))[1])];
+	assert.deepEqual(grounds.filter((g) => contrast(edge, g) < 3), []);
+});
+
 test('the .c0 to .c7 swatch classes are the strip colours, in order', () => {
 	assert.deepEqual(LANG_COLORS.map((_, i) => css.match(new RegExp(`\\.c${i} \\{ background: (#[0-9a-f]{6}); \\}`))?.[1]), LANG_COLORS);
 });

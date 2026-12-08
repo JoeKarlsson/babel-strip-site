@@ -5,7 +5,7 @@ import { ERAS, eraOf, escapeHtml, filmPath, hm, pct, stillSrcset, stillUrl } fro
 import { langName, ownName, sayLanguage } from '../lib/languages.mjs';
 import { awardsHtml } from '../lib/awards.mjs';
 import { loadFilmIndex } from './film-index.js';
-import { css, drawStrip, fit, minuteColor, nearScreen, prefersReducedMotion, spotlight, standLabels, watchSize, zoomStrip } from './strip.js';
+import { css, drawStrip, edgeWhite, fit, minuteColor, nearScreen, prefersReducedMotion, spotlight, standLabels, watchSize, zoomStrip } from './strip.js';
 
 const { films, byId, chars, codeOf, maxMinutes: MAXMIN } = await loadFilmIndex();
 const say = (f, m) => sayLanguage(codeOf(f.minutes[m]));
@@ -64,6 +64,7 @@ const filmsWith = (ch) => films.filter((f) => f.minutes.includes(ch)).length;
 	function draw() {
 		const w = canvas.clientWidth, h = innerWidth < 760 ? 56 : 110, ctx = fit(canvas, w, h), mw = w / f.minutes.length, band = css('--' + eraOf(f.year)[2]);
 		[...f.minutes].forEach((ch, i) => { ctx.fillStyle = ch === 'e' ? css('--paper') : ch === '.' ? band : css('--ink'); ctx.fillRect(i * mw, 0, mw + 0.35, h); });
+		edgeWhite(ctx, f.minutes.length, (i) => f.minutes[i] === 'e', (i) => f.minutes[i] === '.', mw, 0, h);
 	}
 	function at(i) {
 		m = i;
@@ -170,7 +171,12 @@ function renderWall() {
 	const draw = () => canvases.forEach((c, i) => {
 		const w = c.clientWidth, group = groups[i], mw = w / MAXMIN, ctx = fit(c, w, group.length * ROW);
 		ctx.fillStyle = css('--' + eras[i][2]); ctx.fillRect(0, 0, w, group.length * ROW);
-		group.forEach((f, r) => [...f.minutes].forEach((ch, m) => { if (ch === '.') return; ctx.fillStyle = minuteColor(ch); ctx.fillRect(m * mw, r * ROW, mw + 0.35, ROW - 1); }));
+		group.forEach((f, r) => {
+			const ms = f.minutes;
+			[...ms].forEach((ch, m) => { if (ch === '.') return; ctx.fillStyle = minuteColor(ch); ctx.fillRect(m * mw, r * ROW, mw + 0.35, ROW - 1); });
+			// past a film's end the row stays the era colour, so that's bare ground too
+			edgeWhite(ctx, ms.length, (i) => i < ms.length && ms[i] !== '.' && minuteColor(ms[i]) === css('--paper'), (i) => i >= ms.length || ms[i] === '.', mw, r * ROW, ROW - 1);
+		});
 	});
 	// the wall's 351 strips are the page's heaviest drawing: done once it nears the screen, not during load
 	const wall = stage.querySelector('.wall');

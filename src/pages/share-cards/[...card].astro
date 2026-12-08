@@ -26,7 +26,13 @@ function runs(colours) {
 	}
 	return out;
 }
-const stripRects = (colours) => runs(colours).map(([i, j, c]) => `<rect x="${i}" width="${j - i + 0.05}" height="1" ${c === BAND ? 'class="band"' : `fill="${c}"`}/>`).join('');
+// a dark line (--edge in global.css; SVG attributes cannot read it) where white meets the era colour, which white is under 3:1 against (DECISIONS.md, 2026-12-08)
+const edge = (x) => `<path d="M${x} 0V1" stroke="#333333" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+const stripRects = (colours) => {
+	const rs = runs(colours);
+	const edges = rs.slice(1).filter(([, , c], k) => (rs[k][2] === WHITE && c === BAND) || (rs[k][2] === BAND && c === WHITE)).map(([i]) => edge(i));
+	return rs.map(([i, j, c]) => `<rect x="${i}" width="${j - i + 0.05}" height="1" ${c === BAND ? 'class="band"' : `fill="${c}"`}/>`).join('') + edges.join('');
+};
 
 let rows, key;
 if (card.film) {

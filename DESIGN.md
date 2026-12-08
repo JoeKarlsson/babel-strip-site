@@ -23,6 +23,7 @@ All custom properties are in `:root` of `src/styles/global.css` unless noted.
 | `--e3` | #c5f53d | Era 2010-2025, and the site's one highlight: hover and selected fills on links, cards, search results, the pressed language row | `src/styles/global.css` |
 | `--band` | var(--e1), or `--e2`/`--e3` via `:root.era-e2` / `.era-e3` | The current film's era colour | `src/styles/global.css`, set by `band` in `src/layouts/Base.astro` |
 | `--t1`..`--t3` | #ffffff | English on strips (one white in every era) | `src/styles/global.css` |
+| `--edge` | #333333 | The 1 px line where white (English, or every language but the spotlit one) meets bare ground: the era colour or the grey past a film's end. Dark grey rather than ink so it never reads as a minute of another language. At least 3:1 against white (12.6), #d4d4d4 (8.5), orange (5.07), blue (5.54) and lime (9.93) | `src/styles/global.css`; drawn by `edgeWhite` in `src/scripts/strip.js`, also in `src/scripts/film.js` and the share cards as #333333 |
 | Grey "film over" / no image | #d4d4d4 | Strip after the film ends, missing stills, group wall ground | `.bg-grey`, `.fcards .noimg`, `.gwall` in `src/styles/global.css` |
 | Hatch | #d4d4d4 with #111 1 px diagonal | Minutes the model couldn't call | `.hatch` in `src/styles/global.css`, `src/scripts/film.js` |
 | Script grey | #9a9a9a | The script on page-vs-screen charts | `.bg-script` in `src/styles/global.css` |
@@ -127,7 +128,7 @@ The site's focus ring is `outline: 3px solid var(--ink); outline-offset: 2px` ("
 
 **Distinctive pieces**
 
-- **The strip:** a canvas, one block per minute; white English, ink (or a language colour on film pages) other languages, era colour no one talking, grey after the end, hatch uncertain. 2 px ink border. Playhead 3 px paper with 2 px ink outline.
+- **The strip:** a canvas, one block per minute; white English, ink (or a language colour on film pages) other languages, era colour no one talking, grey after the end, hatch uncertain. A 1 px `--edge` line wherever white meets the era colour or the grey; white talk-lane bars get a 1 px `--edge` outline; the hover card's close-up separates minutes with `--edge` hairlines. 2 px ink border. Playhead 3 px paper with 2 px ink outline.
 - **The wall:** all 351 films as 5 px canvas rows in three era sections, each with an ink label column (150 px). A hovered row pops out as a taller copy with a 3 px rule and 6 px shadow.
 - **Award chips (`.award`):** paper chip, 2 px rule, 15px 800 text with an 18 px icon; short form 13px on cards.
 - **Tooltip (`.tip`):** ink box, paper 15px text, max 340 px, optional 220 px still.
@@ -161,6 +162,7 @@ From `DECISIONS.md`, newest first:
 - **Don't** use tables for data on the numbers page; every chart has a key for every mark and colour, and its figures sit in a hidden table for screen readers (2026-12-01, 2026-12-02).
 - **Do** keep the darker language colours, each at least 3:1 against every era colour (2026-12-01).
 - **Do** keep a film page's strip inside its era-coloured band, labels standing straight above where each language is first heard (2026-12-01).
+- **Do** keep English white, with a thin dark `--edge` line wherever it meets the era colour or the grey, so it clears 3:1 (2026-12-08).
 - **Do** keep English one white in every era (2026-11-30).
 - **Don't** reuse Bechdel Script Test's or the blog post's look; the code is reused, not the palette (2026-11-30).
 - **Don't** use white text in black boxes as a caption style; burned-in subtitles on real stills are the caption look (2026-11-30).
@@ -180,6 +182,6 @@ Patterns the code avoids on purpose: rounded corners, blurred shadows, gradients
 - Pressed (`:active`) states are styled only on `button` (scale); links and cards have none.
 - Disabled is styled only on `button` (opacity 0.35); inputs have no disabled state.
 - The hover card (`.hc`) and chart tooltips are pointer-only; their content reaches keyboard and screen-reader users through the hidden data tables, not the cards themselves.
-- English white on the era bands is 2.49:1 on orange, 2.28:1 on blue and 1.27:1 on lime, and "film over" grey #d4d4d4 on white is 1.48:1: under the 3:1 non-text contrast the language colours were held to. White-for-English is Joe's call (2026-11-30); flagged, not changed.
+- White against the era colours (2.49:1 orange, 2.28:1 blue, 1.27:1 lime) and the grey (1.48:1) is separated by the `--edge` line on the strips (2026-12-08). Not edged: the wall's 1 px gaps between rows (era colour above and below each row), the dimmed rows on group walls, and the speech windows How it works draws on its orange band before they become minutes.
 - Share cards (`src/pages/share-cards/[...card].astro`) have their own scoped styles (58px question, 3 px text outlines in #111) and are only summarised here.
 - Canvas drawing colours are duplicated as literals in scripts (`src/scripts/site.js`, `how.js`, `groups.js`, `strip.js`) rather than read from the CSS variables; a palette change has to touch both.

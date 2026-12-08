@@ -3,7 +3,7 @@ import { findClosestFilm } from '../lib/closest-film.mjs';
 import { escapeHtml, filmPath, pct, stillUrl } from '../lib/format.mjs';
 import { searchFilms } from '../lib/search.mjs';
 import { loadFilmIndex } from './film-index.js';
-import { drawStrip, fit, nearScreen, watchSize } from './strip.js';
+import { drawStrip, edgeWhite, fit, nearScreen, watchSize } from './strip.js';
 
 // ---------- search: title or year, up to eight results, arrow keys and Enter ----------
 const box = document.querySelector('.search'), input = box.querySelector('input'), list = box.querySelector('.results'), status = box.querySelector('[role=status]');
@@ -58,6 +58,7 @@ nearScreen(reel).then(loadFilmIndex).then(({ films }) => {
 		const w = reel.clientWidth, h = 36, ctx = fit(reel, w, h), mw = w / f.minutes.length;
 		ctx.fillStyle = band; ctx.fillRect(0, 0, w, h);
 		[...f.minutes].forEach((ch, m) => { if (ch === '.') return; ctx.fillStyle = ch === 'e' ? '#ffffff' : '#111111'; ctx.fillRect(m * mw, 0, mw + 0.35, h); });
+		edgeWhite(ctx, f.minutes.length, (i) => f.minutes[i] === 'e', (i) => f.minutes[i] === '.', mw, 0, h);
 	});
 	reel.addEventListener('click', () => { location.href = reelLink.href; });
 });

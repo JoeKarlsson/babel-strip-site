@@ -4,7 +4,7 @@
 
 /* ink past the measured box draws rather than clips, so a wrong measurement shows as a misaligned strip, not a cut bracket */
 .wordmark-svg { overflow: visible; }
-:root { --ink: #111111; --paper: #ffffff; --muted: #474747; --pale: #d4d4d4; --e1: #ff8126; --e2: #4db3ff; --e3: #c5f53d; --t1: #ffffff; --t2: #ffffff; --t3: #ffffff; --band: var(--e1); --rule: 3px solid var(--ink); }
+:root { --ink: #111111; --paper: #ffffff; --muted: #474747; --pale: #d4d4d4; --e1: #ff8126; --e2: #4db3ff; --e3: #c5f53d; --t1: #ffffff; --t2: #ffffff; --t3: #ffffff; --band: var(--e1); --rule: 3px solid var(--ink); --edge: #333333; }
 * { box-sizing: border-box; }
 /* Arial (Liberation Sans on Linux) scaled to Bricolage's width, so text wraps the same before and after the web font swaps in;
    size-adjust is Bricolage's width over Arial's on the site's own text at phone sizes, measured in Chromium (Bricolage widens as it gets smaller: 1.04 at 19 px regular, 0.98 to 1.02 bold from 44 px down to 17 px) */

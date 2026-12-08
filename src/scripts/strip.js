@@ -34,6 +34,16 @@ export function fit(canvas, w, h) {
 const TINT = '--paper';
 export const minuteColor = (ch) => ch === 'e' ? css(TINT) : spotlight.char && ch !== spotlight.char ? css(TINT) : css('--ink');
 
+/**
+ * A 1 px dark line wherever a white minute meets bare ground, the era colour or the grey past a film's end: white is under
+ * 3:1 against both (DECISIONS.md, 2026-12-08). Dark grey, not ink, so it never reads as a moment of another language.
+ * Minutes 0 to n - 1 start at x0, mw wide; bare(n) says what follows the last.
+ */
+export function edgeWhite(ctx, n, white, bare, mw, top, h, x0 = 0) {
+	ctx.fillStyle = css('--edge');
+	for (let i = 1; i <= n; i++) if ((white(i - 1) && bare(i)) || (bare(i - 1) && white(i))) ctx.fillRect(x0 + i * mw - 0.5, top, 1, h);
+}
+
 /** A film's strip, `scaleTo` minutes wide (the longest film, to compare films; its own length otherwise) */
 export function drawStrip(canvas, f, w, h, scaleTo = f.minutes.length, playhead = -1) {
 	const band = eraOf(f.year)[2], ctx = fit(canvas, w, h), mw = w / scaleTo, ms = f.minutes;
@@ -48,6 +58,7 @@ export function drawStrip(canvas, f, w, h, scaleTo = f.minutes.length, playhead 
 		ctx.fillStyle = color; ctx.fillRect(m * mw, 0, (end - m) * mw, h);
 		m = end;
 	}
+	edgeWhite(ctx, ms.length, (i) => i < ms.length && ms[i] !== '.' && minuteColor(ms[i]) === css(TINT), (i) => i < ms.length ? ms[i] === '.' : scaleTo > ms.length, mw, 0, h);
 	if (playhead >= 0) markMinute(ctx, playhead, mw, h);
 }
 
@@ -66,6 +77,9 @@ export function markMinute(ctx, playhead, mw, h, at = Number.isInteger(playhead)
 export function zoomStrip(canvas, f, m, w, h, span = 31) {
 	const band = eraOf(f.year)[2], ctx = fit(canvas, w, h), mw = w / span, first = m - Math.floor(span / 2), ms = f.minutes;
 	ctx.fillStyle = '#d4d4d4'; ctx.fillRect(0, 0, w, h); // before the start or after the end: no colour from the key
+	// the hairlines between the film's minutes in the edge colour, so white stands off the era colour and the grey (DECISIONS.md, 2026-12-08)
+	const k0 = Math.max(0, -first), k1 = Math.min(span, ms.length - first);
+	ctx.fillStyle = css('--edge'); ctx.fillRect(k0 * mw - 1, 0, (k1 - k0) * mw + 1, h);
 	for (let k = 0; k < span; k++) {
 		const i = first + k;
 		if (i < 0 || i >= ms.length) continue;
