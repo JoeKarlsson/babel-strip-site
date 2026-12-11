@@ -4,12 +4,15 @@ name: Site
 # One job builds dist/; the browser tests, each Lighthouse page and the link check then run side by side on that
 # same build, so a run takes as long as its slowest check rather than the sum of them.
 # A change to only the decisions log or the mockups skips CI: neither is part of the built site.
+# Weekly it builds and checks only the outside links, since a link can die between commits; a dead one fails the run.
 on:
   push:
     branches: [main]
     paths-ignore: [DECISIONS.md, '.mockups/**']
   pull_request:
     paths-ignore: [DECISIONS.md, '.mockups/**']
+  schedule:
+    - cron: '23 6 * * 1'
   workflow_dispatch:
 
 permissions:
@@ -17,8 +20,9 @@ permissions:
 
 # A run takes 13 jobs and the account runs 20 at once, so pushes close together queued behind runs whose commits the
 # newest run deploys anyway. A newer push cancels them; a cancelled Pages deploy leaves the live site as it was.
+# The weekly link check gets its own group, so it never cancels a push's deploy.
 concurrency:
-  group: site-${{ github.ref }}
+  group: site-${{ github.event_name == 'schedule' && 'links' || 'change' }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -104,6 +108,7 @@ jobs:
   e2e:
     name: End-to-end and accessibility tests (desktop, Pixel, iPhone), part ${{ matrix.shard }} of 3
     needs: build
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     container: mcr.microsoft.com/playwright:v1.65.1-resolute
     timeout-minutes: 20
@@ -139,6 +144,7 @@ jobs:
   lighthouse:
     name: Lighthouse ${{ matrix.url }} (mobile, every category 90 or above)
     needs: build
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     container: mcr.microsoft.com/playwright:v1.65.1-resolute
     timeout-minutes: 15
