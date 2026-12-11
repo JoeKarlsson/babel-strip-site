@@ -22,12 +22,12 @@
 		"check-links": "node scripts/check-external-links.mjs"
 	},
 	"dependencies": {
-		"astro": "7.4.13"
+		"astro": "7.4.14"
 	},
 	"devDependencies": {
 		"@axe-core/playwright": "4.14.1",
 		"@lhci/cli": "0.17.0",
-		"@playwright/test": "1.65.1",
+		"@playwright/test": "1.65.2",
 		"sharp": "0.35.6"
 	},
 	"overrides": {
