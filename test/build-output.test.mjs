@@ -168,3 +168,23 @@ test("the footer's Explore column links every page in the Browse row", () => {
 	assert.ok(browse.length >= 5, `${browse.length} links in the Browse row`);
 	for (const href of browse) assert.ok(footer.includes(href), `the footer has no link to ${href}`);
 });
+
+// Google dropped the hubs as "Crawled - currently not indexed" (Search Console, 2026-12-18): a crawler must reach each
+// one, and read the numbers, from the HTML alone, before any script runs.
+const HUBS = ['/films/', '/genres/', '/directors/', '/years/', '/languages/', '/numbers/', '/how-it-works/'];
+test('every indexable page links every hub in its HTML', () => {
+	for (const { path, html } of indexable) for (const hub of HUBS) assert.ok(html.includes(`href="${hub}"`), `${path} has no link to ${hub}`);
+});
+
+test("the numbers page ships every chart's figures in its HTML, each table captioned after its section, and links every film", () => {
+	const html = pages.find(({ path }) => path === '/numbers/').html;
+	const holders = [...html.matchAll(/<div class="data sr-only" data-for="([^"]+)">([^]*?)<\/div>/g)];
+	assert.ok(holders.length >= 11, `${holders.length} chart tables`);
+	for (const [, id, table] of holders) {
+		assert.ok((table.match(/<tr>/g) ?? []).length > 1, `${id}: no rows`);
+		const caption = table.match(/<caption>([^<]+), as a table<\/caption>/)?.[1];
+		const section = html.slice(0, html.indexOf(`data-for="${id}"`)).match(/<h2[^>]*>([^<]+)<\/h2>(?![^]*<h2)/)?.[1];
+		assert.equal(caption?.replaceAll("&#39;", "'"), section, `${id}: caption`);
+	}
+	for (const f of films) assert.ok(html.includes(`href="/films/${f.slug}/"`), `/numbers/ has no link to ${f.title}`);
+});

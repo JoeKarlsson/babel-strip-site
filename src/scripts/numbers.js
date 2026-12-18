@@ -8,10 +8,10 @@ import { everyFilm, viewButtons } from './every-film.js';
 import { DECADES, decadeOf, escapeHtml as esc, filmPath, pct, stillUrl } from '../lib/format.mjs';
 import { langName } from '../lib/languages.mjs';
 import { awardsHtml } from '../lib/awards.mjs';
+import { mins } from '../lib/numbers-tables.mjs';
 
 const D = JSON.parse(document.getElementById('numbers-data').textContent);
 const INK = css('--ink'), PAPER = css('--paper'), ERA = [css('--e1'), css('--e2'), css('--e3')];
-const mins = (m) => m < 1 ? `${Math.round(m * 60)} s` : `${Math.round(m)} min`;
 /** hex mixed with white: k 1 is the colour itself, 0.5 halfway to white */
 const tint = (hex, k) => `#${[1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * k + 255 * (1 - k)).toString(16).padStart(2, '0')).join('')}`;
 const lighten = (hex) => tint(hex, 0.5);
@@ -232,31 +232,6 @@ const charts = {
 	},
 };
 
-// Each chart's numbers as a table for screen readers (WCAG 1.1.1), hidden from sight; Joe didn't want tables on the page
-// (DECISIONS.md, 2026-12-02). Most links leave the Tab order, but the genre and director names keep it, since a hover is
-// the only other way to their pages; their table shows while it has the focus (numbers.css), so the keyboard sees where it is.
-const KEYBOARD_TABLES = new Set(['c-genre', 'c-dir']);
-const film = (t, y, slug) => `<a href="${filmPath(slug)}">${esc(t)} (${y})</a>`;
-const num = (v) => `<td class="n">${v}</td>`;
-const tables = {
-	'c-year': () => [['Film', 'Not in English'], [...D.dots].sort((a, b) => b.y - a.y || a.t.localeCompare(b.t)).map((d) => [film(d.t, d.y, d.slug), num(pct(d.s))])],
-	'c-cer': () => [['Ceremony', 'Nominees', 'Mostly not in English'], D.ceremonies.filter((c) => c.foreign.length).map((c) => [c.c, num(c.n), c.foreign.map((f) => `${film(f.t, c.c - 1, f.slug)}, ${pct(f.s)}${f.won ? ', won' : ''}`).join('; ')])],
-	'c-imdb': () => [['Film', 'Language IMDb lists', 'Heard'], D.listed.toSorted((a, b) => b.sec - a.sec).map((l) => [film(D.dots[l.i].t, D.dots[l.i].y, D.dots[l.i].slug), esc(l.lang), num(l.sec ? mins(l.sec / 60) : 'not detected')])],
-	'c-page': () => [['Film', 'In the script', 'In the film'], D.scripts.map((f) => [film(f.t, f.y, f.slug), num(pct(f.p)), num(pct(f.m))])],
-	'c-dec': () => [['Decade', 'Films', 'Under 1%', '1 to 10%', 'Over 10%'], D.decades.toReversed().map((d) => [d.d, num(d.n), ...d.bands.map((k) => num(`${k} (${Math.round(k / d.n * 100)}%)`))])],
-	'c-pos': () => [['Part of the film', 'Share of its non-English talk'], D.position.map((v, i) => [`${i * 5}–${i * 5 + 5}%`, num(pct(v))])],
-	'c-lang': () => [['Language', ...DECADES, 'Total'], D.languages.map((l) => [l.path ? `<a href="${l.path}">${esc(l.name)}</a>` : esc(l.name), ...l.decades.map((m) => num(m ? mins(m) : '–')), num(mins(l.total))])],
-	'c-conc': () => [['Film', 'Minutes not in English'], D.minutes.map((f) => [film(f.t, f.y, f.slug), num(mins(f.min))])],
-	'c-genre': () => [['Genre', 'Films', 'Not in English'], D.genres.map((g) => [`<a href="${g.path}">${esc(g.name)}</a>`, num(g.n), num(pct(g.share))])],
-	'c-trust': () => [['Decade', 'Clips agreeing', 'Films', 'Talk left unsure (median)'], D.trust.toReversed().map((a) => [a.decade, num(`${a.agree} of ${a.clear}`), num(a.films), num(pct(a.uncertain))])],
-	'c-dir': () => [['Director', 'Not in English', 'Films'], D.directors.map((d) => [`<a href="${d.path}">${esc(d.name)}</a>`, num(pct(d.share)), d.films.map((f) => `${film(f.t, f.y, f.slug)}, ${pct(f.s)}`).join('; ')])],
-};
-function addTable(holder) {
-	const [head, rows] = tables[holder.dataset.for]();
-	holder.innerHTML = `<table><caption>${esc(holder.closest('.box').querySelector('h2').textContent)}, as a table</caption><thead><tr>${head.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(([first, ...rest]) => `<tr><th scope="row">${first}</th>${rest.map((c) => c.startsWith('<td') ? c : `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-	for (const a of holder.querySelectorAll('a')) if (!(KEYBOARD_TABLES.has(holder.dataset.for) && a.closest('th'))) a.tabIndex = -1;
-}
-
 // each chart draws in a task of its own, one after another right after load: all twelve in one task blocked a phone's
 // main thread for over 100 ms, and drawing each only as it neared the screen left the page short, so Safari's Back
 // returned to the wrong chart
@@ -284,11 +259,6 @@ const cameBack = performance.getEntriesByType('navigation')[0]?.type === 'back_f
 	const saved = cameBack && JSON.parse(sessionStorage.getItem(SCROLL_KEY) ?? 'null');
 	const box = saved && document.querySelectorAll('main .box')[saved.i];
 	if (box) scrollTo({ top: box.getBoundingClientRect().top + scrollY - saved.top, behavior: 'instant' });
-	// the tables take no room on screen, so they come after the charts, one task each
-	for (const holder of document.querySelectorAll('.data[data-for]')) {
-		await new Promise((resolve) => setTimeout(resolve));
-		addTable(holder);
-	}
 })();
 
 // A film's mark shows the film's card (its still, awards, strip and languages, with what this chart says about it);
