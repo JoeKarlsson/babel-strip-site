@@ -26,10 +26,26 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  # Dependabot can bump package.json but not a container image, so the image tag comes from there
+  playwright-version:
     runs-on: ubuntu-latest
-    # Playwright's image ships its browsers and their system libraries. Keep the tag (here, e2e and lighthouse) in step with @playwright/test.
-    container: mcr.microsoft.com/playwright:v1.65.1-resolute
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.read.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - id: read
+        run: |
+          version=$(jq -er '.devDependencies["@playwright/test"]' package.json)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: playwright-version
+    runs-on: ubuntu-latest
+    # Playwright's image ships its browsers and their system libraries.
+    container: mcr.microsoft.com/playwright:v${{ needs.playwright-version.outputs.version }}-resolute
     timeout-minutes: 15
     outputs:
       lighthouse-urls: ${{ steps.lighthouse-urls.outputs.urls }}
@@ -107,10 +123,10 @@ jobs:
 
   e2e:
     name: End-to-end and accessibility tests (desktop, Pixel, iPhone), part ${{ matrix.shard }} of 3
-    needs: build
+    needs: [playwright-version, build]
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
-    container: mcr.microsoft.com/playwright:v1.65.1-resolute
+    container: mcr.microsoft.com/playwright:v${{ needs.playwright-version.outputs.version }}-resolute
     timeout-minutes: 20
     # Playwright splits the tests across these jobs, so they take about as long as a Lighthouse job
     strategy:
@@ -143,10 +159,10 @@ jobs:
 
   lighthouse:
     name: Lighthouse ${{ matrix.url }} (mobile, every category 90 or above)
-    needs: build
+    needs: [playwright-version, build]
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
-    container: mcr.microsoft.com/playwright:v1.65.1-resolute
+    container: mcr.microsoft.com/playwright:v${{ needs.playwright-version.outputs.version }}-resolute
     timeout-minutes: 15
     strategy:
       # Every page's result is wanted even when one fails
